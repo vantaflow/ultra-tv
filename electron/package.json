@@ -55,7 +55,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "khalilbenaz",
+        "owner": "vantaflow",
         "repo": "ultra-tv",
         "releaseType": "draft"
       }
