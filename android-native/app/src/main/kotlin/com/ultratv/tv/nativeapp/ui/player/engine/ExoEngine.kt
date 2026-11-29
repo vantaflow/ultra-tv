@@ -92,10 +92,13 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
             val u = lastUrl
             if (u != null && HlsRetry.shouldRetry(error.errorCode, cur?.mimeType, hlsRetried)) {
                 hlsRetried = true
+                // Même position (film déjà avancé) et même état lecture / pause qu'au moment de l'erreur.
+                val keepPlaying = player.playWhenReady
+                val at = if (config.isLive) lastStartMs else maxOf(lastStartMs, player.currentPosition)
                 com.ultratv.tv.nativeapp.UtvLog.i(com.ultratv.tv.nativeapp.UtvLog.PLAY, "conteneur inconnu : nouvel essai en HLS url=${com.ultratv.tv.nativeapp.UtvLog.maskUrl(u)}")
                 openItem(MediaItem.Builder().setUri(u).setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8).apply {
                     if (config.isLive) setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(config.buffer.liveOffsetMs).build())
-                }.build(), lastStartMs)
+                }.build(), at, keepPlaying)
                 return
             }
             com.ultratv.tv.nativeapp.UtvLog.e(com.ultratv.tv.nativeapp.UtvLog.PLAY, "erreur lecture moteur=exo code=${error.errorCodeName} http=${status ?: "-"} cause=${error.cause?.javaClass?.simpleName ?: "-"} url=${com.ultratv.tv.nativeapp.UtvLog.maskUrl(player.currentMediaItem?.localConfiguration?.uri?.toString())} vidéo=${player.videoFormat?.sampleMimeType ?: "-"} audio=${player.audioFormat?.sampleMimeType ?: "-"}")
@@ -364,11 +367,11 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
         openItem(item, startPositionMs)
     }
 
-    private fun openItem(item: MediaItem, startPositionMs: Long) {
+    private fun openItem(item: MediaItem, startPositionMs: Long, play: Boolean = true) {
         player.setMediaItem(item)
         player.prepare()
         if (startPositionMs > 5_000) player.seekTo(startPositionMs)
-        player.play()
+        if (play) player.play() else player.pause()
     }
 
     override fun play() = player.play()
