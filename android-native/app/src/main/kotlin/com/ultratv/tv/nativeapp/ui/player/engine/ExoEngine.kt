@@ -88,6 +88,19 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
         override fun onRenderedFirstFrame() { firstFrameRendered = true; _events.tryEmit(EngineEvent.FirstFrame); applyFrameRate() }
         override fun onPlayerError(error: PlaybackException) {
             val status = (error.cause as? HttpDataSource.InvalidResponseCodeException)?.responseCode
+            val cur = player.currentMediaItem?.localConfiguration
+            val u = lastUrl
+            if (u != null && HlsRetry.shouldRetry(error.errorCode, cur?.mimeType, hlsRetried)) {
+                hlsRetried = true
+                // Même position (film déjà avancé) et même état lecture / pause qu'au moment de l'erreur.
+                val keepPlaying = player.playWhenReady
+                val at = if (config.isLive) lastStartMs else maxOf(lastStartMs, player.currentPosition)
+                com.ultratv.tv.nativeapp.UtvLog.i(com.ultratv.tv.nativeapp.UtvLog.PLAY, "conteneur inconnu : nouvel essai en HLS url=${com.ultratv.tv.nativeapp.UtvLog.maskUrl(u)}")
+                openItem(MediaItem.Builder().setUri(u).setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8).apply {
+                    if (config.isLive) setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(config.buffer.liveOffsetMs).build())
+                }.build(), at, keepPlaying)
+                return
+            }
             com.ultratv.tv.nativeapp.UtvLog.e(com.ultratv.tv.nativeapp.UtvLog.PLAY, "erreur lecture moteur=exo code=${error.errorCodeName} http=${status ?: "-"} cause=${error.cause?.javaClass?.simpleName ?: "-"} url=${com.ultratv.tv.nativeapp.UtvLog.maskUrl(player.currentMediaItem?.localConfiguration?.uri?.toString())} vidéo=${player.videoFormat?.sampleMimeType ?: "-"} audio=${player.audioFormat?.sampleMimeType ?: "-"}")
             _events.tryEmit(EngineEvent.Error(PlaybackPlanner.classifyExo(error.errorCode, status), status))
         }
@@ -320,6 +333,10 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
     override val supportsProtected: Boolean get() = true
 
     @Volatile private var streamHeaders: Map<String, String> = emptyMap()
+    /** Nouvel essai en HLS d'un lien sans extension (voir [HlsRetry]) : URL et reprise du dernier [open]. */
+    private var lastUrl: String? = null
+    private var lastStartMs = 0L
+    private var hlsRetried = false
 
     override fun load(url: String, startPositionMs: Long) = open(url, startPositionMs, null)
     override fun loadProtected(url: String, startPositionMs: Long, props: com.ultratv.tv.nativeapp.data.m3u.StreamProps) = open(url, startPositionMs, props)
@@ -343,11 +360,18 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
         else MediaItem.Builder().setUri(url).apply {
             if (config.isLive) setLiveConfiguration(MediaItem.LiveConfiguration.Builder().setTargetOffsetMs(config.buffer.liveOffsetMs).build())
         }.build()
+        lastUrl = if (props?.isProtected == true) null else url
+        lastStartMs = startPositionMs
+        hlsRetried = false
         com.ultratv.tv.nativeapp.UtvLog.i(com.ultratv.tv.nativeapp.UtvLog.PLAY, "ouverture moteur=exo live=${config.isLive} protégé=${props?.isProtected == true} reprise=${startPositionMs / 1000}s url=${com.ultratv.tv.nativeapp.UtvLog.maskUrl(url)}")
+        openItem(item, startPositionMs)
+    }
+
+    private fun openItem(item: MediaItem, startPositionMs: Long, play: Boolean = true) {
         player.setMediaItem(item)
         player.prepare()
         if (startPositionMs > 5_000) player.seekTo(startPositionMs)
-        player.play()
+        if (play) player.play() else player.pause()
     }
 
     override fun play() = player.play()
