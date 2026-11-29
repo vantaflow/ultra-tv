@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 Chaque version Android peut finir par une sous-section `### In English` : quelques puces courtes en anglais, reprises en tête des notes de la release GitHub (« English summary ») par `.github/release-notes.sh` ; le reste de la section y figure en français. Uniquement des puces sous ce titre, sans autre sous-titre.
 
+## [1.3.80] — 2026-11-29 (Android)
+
+### Corrigé
+- Chaînes dont le lien n'a pas d'extension et redirige vers un flux HLS (par exemple les chaînes RAI, via leur « relinker ») : elles affichaient « Ce format ne peut pas être lu ». Sur cette erreur, le lecteur réessaie une fois en HLS, à la même position (#297).
+
+### In English
+- Channels whose link has no extension and redirects to an HLS stream (e.g. RAI channels) no longer fail with "This format cannot be played" (#297).
+
 ## [Worker] — 2026-11-24
 
 ### Ajouté
@@ -115,6 +123,11 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 - Mise à jour des dépendances (Dependabot) : Bump the android-mineures group in /android-native with 7 updates (#254).
 
 ## [Non publié]
+
+## [Bureau 1.2.79] — 2026-11-29
+
+### Bureau
+- Séries et films dont le son est converti (E-AC3, AC3, DTS) : changer de sous-titre ne fait plus passer à l'épisode suivant. Quand le fournisseur coupe le flux converti (une seule connexion autorisée alors que l'extraction du sous-titre en ouvre une seconde), la lecture repart de la même position au lieu de prendre la coupure pour la fin de l'épisode (#295). Au-delà de 3 coupures en 2 minutes, la lecture s'arrête sur une erreur.
 
 ## [Bureau 1.2.78] — 2026-11-24
 
