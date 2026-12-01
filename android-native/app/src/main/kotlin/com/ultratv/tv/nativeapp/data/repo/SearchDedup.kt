@@ -11,10 +11,6 @@ import java.util.Locale
  * (préfixes, qualité, langue, année entre parenthèses retirés, accents/casse/ponctuation ignorés) + l'année.
  */
 object SearchDedup {
-    private val tagTokens = setOf(
-        "multi", "vostfr", "vost", "vf", "vff", "vfq", "vfi", "vo", "truefrench", "french", "subbed", "dubbed",
-        "4k", "8k", "uhd", "fhd", "hd", "sd", "hevc", "x265", "x264", "h265", "h264", "bluray", "bdrip", "webrip", "hdrip", "dvdrip", "hdtv", "1080p", "720p", "2160p",
-    )
     private val combining = Regex("\\p{Mn}+")
     private val punctuation = Regex("[^\\p{L}\\p{N}]+")
 
@@ -23,14 +19,8 @@ object SearchDedup {
         Normalizer.normalize(ArabicFold.fold(s), Normalizer.Form.NFD).replace(combining, "").lowercase(Locale.ROOT)
             .replace(punctuation, " ").trim()
 
-    /** Titre canonique + année (nulle si inconnue). */
-    fun key(rawName: String, knownYear: Int?): String {
-        val c = TitleCleaner.clean(rawName)
-        var words = fold(c.title).split(' ').filter { it.isNotEmpty() }
-        while (words.size > 1 && words.last() in tagTokens) words = words.dropLast(1)
-        while (words.size > 1 && words.first() in tagTokens) words = words.drop(1)
-        return words.joinToString(" ") + "|" + (knownYear ?: c.year ?: 0)
-    }
+    /** Titre canonique + année (nulle si inconnue) : la même clé que le regroupement des versions ([TitleGroup]). */
+    fun key(rawName: String, knownYear: Int?): String = TitleGroup.keyOf(rawName, knownYear, false)
 
     /** Garde la première occurrence de chaque œuvre, en préférant celle qui a une affiche ; l'ordre d'origine est conservé. */
     fun <T> dedupe(items: List<T>, key: (T) -> String, hasPoster: (T) -> Boolean): List<T> {
