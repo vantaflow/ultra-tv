@@ -1865,4 +1865,16 @@
     <string name="dg_ch_sort_number">Numaraya göre</string>
     <string name="dg_ch_sort_az">A → Z</string>
     <string name="dg_ch_sort_recent">Son izlenenler önce</string>
+    <string name="ver_title">Sürüm · %1$s mevcut</string>
+    <string name="ver_all">Tümü (%1$s) ›</string>
+    <string name="ver_quality_unknown">Bilinmeyen kalite</string>
+    <string name="ver_chip_selected">seçili</string>
+    <string name="ver_panel_title">Tüm sürümler</string>
+    <string name="ver_panel_count_movie">Listenizde bu filmin %1$s kopyası var</string>
+    <string name="ver_panel_count_series">Listenizde bu dizinin %1$s kopyası var</string>
+    <string name="ver_panel_hint_movie">OK sürümü seçer, Geri kapatır. Seçim bu film için hatırlanır.</string>
+    <string name="ver_panel_hint_series">OK sürümü seçer, Geri kapatır. Seçim bu dizi için hatırlanır.</string>
+    <string name="ver_seen">İzlendi %1$s%%</string>
+    <string name="ver_series_note">Sezonlar ve bölümler seçilen sürümü izler.</string>
+    <string name="ver_episodes_suffix">%1$s sürümü</string>
 </resources>

@@ -9,4 +9,16 @@
     <string name="dg_ch_sort_number">Per numero</string>
     <string name="dg_ch_sort_az">A → Z</string>
     <string name="dg_ch_sort_recent">Visti di recente per primi</string>
+    <string name="ver_title">Versione · %1$s disponibili</string>
+    <string name="ver_all">Tutte (%1$s) ›</string>
+    <string name="ver_quality_unknown">Qualità sconosciuta</string>
+    <string name="ver_chip_selected">scelta</string>
+    <string name="ver_panel_title">Tutte le versioni</string>
+    <string name="ver_panel_count_movie">%1$s copie di questo film nella tua lista</string>
+    <string name="ver_panel_count_series">%1$s copie di questa serie nella tua lista</string>
+    <string name="ver_panel_hint_movie">OK sceglie la versione, Indietro chiude. La scelta viene ricordata per questo film.</string>
+    <string name="ver_panel_hint_series">OK sceglie la versione, Indietro chiude. La scelta viene ricordata per questa serie.</string>
+    <string name="ver_seen">Visto al %1$s%%</string>
+    <string name="ver_series_note">Stagioni ed episodi seguono la versione scelta.</string>
+    <string name="ver_episodes_suffix">versione %1$s</string>
 </resources>
