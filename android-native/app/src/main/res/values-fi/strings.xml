@@ -1587,6 +1587,9 @@
     <string name="uxv2_sport_combat">Kamppailulajit</string>
     <string name="uxv2_sport_motor">Moottoriurheilu</string>
     <string name="uxv2_sport_rugby">Rugby</string>
+    <string name="uxv2_sport_amfootball">Amerikkalainen jalkapallo</string>
+    <string name="uxv2_sport_baseball">Baseball</string>
+    <string name="uxv2_sport_hockey">Jääkiekko</string>
     <plurals name="uxv2_sources">
         <item quantity="one">%1$s lähde</item>
         <item quantity="other">%1$s lähdettä</item>

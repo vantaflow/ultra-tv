@@ -94,11 +94,30 @@ class LeagueRepository @Inject constructor(private val api: ExtMetaApi, private 
         return LeagueResult.Ok(v)
     }
 
-    suspend fun schedule(league: String, now: Long = System.currentTimeMillis()) =
-        load("s/$league", "sports/league?id=$league&view=schedule", SCHEDULE_MS, now, LeagueParser::events)
+    /**
+     * Calendrier : NBA, NHL, NFL et MLB d'abord chez ESPN depuis l'appareil (un appel par mois touché par la fenêtre
+     * [WINDOW_BACK_MS] en arrière, [WINDOW_AHEAD_MS] en avant, comme `windowed` du Worker), le Worker en secours.
+     */
+    suspend fun schedule(league: String, now: Long = System.currentTimeMillis()): LeagueResult<List<LeagueMatch>> {
+        val path = ESPN_SPORT[league] ?: return load("s/$league", "sports/league?id=$league&view=schedule", SCHEDULE_MS, now, LeagueParser::events)
+        return mutex.withLock {
+            val months = monthsOf(now - WINDOW_BACK_MS, now + WINDOW_AHEAD_MS)
+            val got = months.mapNotNull { m ->
+                (viaEspn("s/$league/$m", "$path/scoreboard?dates=$m&limit=$ESPN_LIMIT", SCHEDULE_MS, now) { EspnParser.events(it, league) } as? LeagueResult.Ok)?.value
+            }
+            if (got.isEmpty()) loadLocked("s/$league", "sports/league?id=$league&view=schedule", SCHEDULE_MS, now, LeagueParser::events)
+            else LeagueResult.Ok(windowed(got.flatten(), now))
+        }
+    }
 
-    suspend fun live(league: String, now: Long = System.currentTimeMillis()) =
-        load("l/$league", "sports/league?id=$league&view=live", LIVE_MS, now, LeagueParser::events)
+    /** Direct : le tableau des scores du jour chez ESPN pour NBA, NHL, NFL et MLB, le Worker en secours. */
+    suspend fun live(league: String, now: Long = System.currentTimeMillis()): LeagueResult<List<LeagueMatch>> {
+        val path = ESPN_SPORT[league] ?: return load("l/$league", "sports/league?id=$league&view=live", LIVE_MS, now, LeagueParser::events)
+        return mutex.withLock {
+            viaEspn("l/$league", "$path/scoreboard?limit=$ESPN_LIMIT", LIVE_MS, now) { EspnParser.events(it, league) }
+                ?: loadLocked("l/$league", "sports/league?id=$league&view=live", LIVE_MS, now, LeagueParser::events)
+        }
+    }
 
     /** Tout le football en cours ou terminé du jour (sélections, qualifications…) : scores des directs hors ligues suivies. */
     suspend fun day(now: Long = System.currentTimeMillis()): LeagueResult<List<LeagueMatch>> = mutex.withLock {
@@ -107,16 +126,28 @@ class LeagueRepository @Inject constructor(private val api: ExtMetaApi, private 
             ?: loadLocked("d/all", "sports/day", LIVE_MS, now, LeagueParser::events)
     }
 
-    suspend fun table(league: String, now: Long = System.currentTimeMillis()) =
-        load("t/$league", "sports/league?id=$league&view=table", TABLE_MS, now, LeagueParser::table)
+    /** Classement : ESPN (« /apis/v2/… /standings ») pour NBA, NHL, NFL et MLB, le Worker en secours. */
+    suspend fun table(league: String, now: Long = System.currentTimeMillis()): LeagueResult<List<StandingRow>> {
+        val sport = ESPN_SPORT[league] ?: return load("t/$league", "sports/league?id=$league&view=table", TABLE_MS, now, LeagueParser::table)
+        return mutex.withLock {
+            // Le classement n'a pas la même racine que le calendrier : /apis/v2 et non /apis/site/v2.
+            viaEspn("t/$league", sport.replace("/apis/site/v2/", "/apis/v2/") + "/standings", TABLE_MS, now, EspnParser::table)
+                ?: loadLocked("t/$league", "sports/league?id=$league&view=table", TABLE_MS, now, LeagueParser::table)
+        }
+    }
 
     suspend fun sheet(matchId: String, finished: Boolean, now: Long = System.currentTimeMillis()): LeagueResult<MatchSheet> = mutex.withLock {
         // L'identifiant est opaque (« 123 », « fd-123 », « jo-2026-12 »…) : jamais validé comme un nombre, seulement encodé.
         val ttl = if (finished) SHEET_DONE_MS else SHEET_LIVE_MS
         val workerPath = "sports/match?id=${java.net.URLEncoder.encode(matchId, "UTF-8")}"
         val espnId = ESPN_ID.matchEntire(matchId)?.groupValues?.get(1)
+        // « es-nba-N » (NBA, NHL, NFL, MLB) : feuille du sport concerné, chez ESPN aussi.
+        val naMatch = ESPN_NA_ID.matchEntire(matchId)
+        val naPath = naMatch?.let { ESPN_SPORT[it.groupValues[1]] }
         // « es-N » : feuille lue en direct chez ESPN depuis l'appareil, le Worker en secours.
-        (if (espnId != null) viaEspn("m/$matchId", "summary?event=$espnId", ttl, now, EspnParser::sheet) else null)
+        (if (espnId != null) viaEspn("m/$matchId", "summary?event=$espnId", ttl, now, EspnParser::sheet)
+        else if (naMatch != null && naPath != null) viaEspn("m/$matchId", "$naPath/summary?event=${naMatch.groupValues[2]}", ttl, now) { EspnParser.sheet(it, naMatch.groupValues[1]) }
+        else null)
             ?: loadLocked("m/$matchId", workerPath, ttl, now, LeagueParser::sheet)
     }
 
@@ -130,5 +161,37 @@ class LeagueRepository @Inject constructor(private val api: ExtMetaApi, private 
         const val MAX_ENTRIES = 200
         const val ESPN_BACKOFF_MAX_MS = 5 * 60_000L
         private val ESPN_ID = Regex("^es-([1-9][0-9]{0,9})$")
+        private val ESPN_NA_ID = Regex("^es-(nba|nhl|nfl|mlb)-([1-9][0-9]{0,9})$")
+        const val WINDOW_BACK_MS = 7 * 86_400_000L
+        const val WINDOW_AHEAD_MS = 21 * 86_400_000L
+        const val WINDOW_SIDE = 40
+        private const val ESPN_LIMIT = 400
+
+        /** Ligues lues directement chez ESPN : clé du Worker -> chemin absolu du sport (sans /scoreboard). */
+        private val ESPN_SPORT = mapOf(
+            "nba" to "/apis/site/v2/sports/basketball/nba",
+            "nhl" to "/apis/site/v2/sports/hockey/nhl",
+            "nfl" to "/apis/site/v2/sports/football/nfl",
+            "mlb" to "/apis/site/v2/sports/baseball/mlb",
+        )
+
+        /** Mois (« AAAAMM », UTC) touchés par [from]..[to] : ESPN refuse parfois les plages de dates, jamais un mois. */
+        internal fun monthsOf(from: Long, to: Long): List<String> {
+            val a = java.time.Instant.ofEpochMilli(from).atZone(java.time.ZoneOffset.UTC).toLocalDate().withDayOfMonth(1)
+            val b = java.time.Instant.ofEpochMilli(to).atZone(java.time.ZoneOffset.UTC).toLocalDate().withDayOfMonth(1)
+            val out = mutableListOf<String>()
+            var d = a
+            while (!d.isAfter(b) && out.size < 4) { out += "%04d%02d".format(d.year, d.monthValue); d = d.plusMonths(1) }
+            return out
+        }
+
+        /** Fenêtre utile (7 jours en arrière, 21 en avant) : les [WINDOW_SIDE] derniers matchs passés et les [WINDOW_SIDE] premiers à venir. */
+        internal fun windowed(all: List<LeagueMatch>, now: Long): List<LeagueMatch> {
+            val inWindow = all.distinctBy { it.id }
+                .filter { it.startMs == null || (it.startMs >= now - WINDOW_BACK_MS && it.startMs <= now + WINDOW_AHEAD_MS) }
+                .sortedBy { it.startMs ?: Long.MAX_VALUE }
+            val (past, next) = inWindow.partition { it.startMs != null && it.startMs < now }
+            return past.takeLast(WINDOW_SIDE) + next.take(WINDOW_SIDE)
+        }
     }
 }

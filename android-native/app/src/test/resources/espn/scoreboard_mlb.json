@@ -1,0 +1,130 @@
+{
+ "events": [
+  {
+   "id": "401907973",
+   "date": "2026-10-02T00:00Z",
+   "name": "Philadelphia Phillies at Atlanta Braves",
+   "status": {
+    "displayClock": "0:00",
+    "period": 9,
+    "type": {
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401907973",
+     "date": "2026-10-02T00:00Z",
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "6",
+       "team": {
+        "id": "15",
+        "displayName": "Atlanta Braves",
+        "shortDisplayName": "Braves",
+        "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/atl.png"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "2",
+       "team": {
+        "id": "22",
+        "displayName": "Philadelphia Phillies",
+        "shortDisplayName": "Phillies",
+        "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/phi.png"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401907990",
+   "date": "2026-10-03T17:00Z",
+   "name": "Chicago White Sox at Cleveland Guardians",
+   "status": {
+    "displayClock": "0:00",
+    "period": 9,
+    "type": {
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401907990",
+     "date": "2026-10-03T17:00Z",
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "5",
+        "displayName": "Cleveland Guardians",
+        "shortDisplayName": "Guardians",
+        "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/cle.png"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "3",
+       "team": {
+        "id": "4",
+        "displayName": "Chicago White Sox",
+        "shortDisplayName": "White Sox",
+        "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/chw.png"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401908026",
+   "date": "2026-10-17T00:00Z",
+   "name": "Tampa Bay Rays at Cleveland Guardians",
+   "status": {
+    "displayClock": "0:00",
+    "period": 1,
+    "type": {
+     "name": "STATUS_POSTPONED",
+     "state": "post",
+     "shortDetail": "Postponed"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401908026",
+     "date": "2026-10-17T00:00Z",
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "5",
+        "displayName": "Cleveland Guardians",
+        "shortDisplayName": "Guardians",
+        "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/cle.png"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "30",
+        "displayName": "Tampa Bay Rays",
+        "shortDisplayName": "Rays",
+        "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/tb.png"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1591,6 +1591,9 @@
 <string name="uxv2_sport_combat">Dövüş</string>
 <string name="uxv2_sport_motor">Motor sporları</string>
 <string name="uxv2_sport_rugby">Ragbi</string>
+<string name="uxv2_sport_amfootball">Amerikan futbolu</string>
+<string name="uxv2_sport_baseball">Beyzbol</string>
+<string name="uxv2_sport_hockey">Buz hokeyi</string>
 <plurals name="uxv2_sources">
         <item quantity="one">%1$s kaynak</item>
         <item quantity="other">%1$s kaynak</item>

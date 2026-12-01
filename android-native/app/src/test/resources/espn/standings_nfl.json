@@ -1,0 +1,307 @@
+{
+ "name": "National Football League",
+ "children": [
+  {
+   "name": "American Football Conference",
+   "standings": {
+    "entries": [
+     {
+      "team": {
+       "id": "2",
+       "displayName": "Buffalo Bills",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "+108",
+        "value": 108.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "1",
+        "value": 1.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "1",
+        "value": 1.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+108",
+        "value": 108.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W7",
+        "value": 7.0
+       },
+       {
+        "name": "ties",
+        "displayValue": "0",
+        "value": 0.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "10",
+        "value": 10.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "30",
+       "displayName": "Jacksonville Jaguars",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nfl/500/jax.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "+137",
+        "value": 137.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "3",
+        "value": 3.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "2",
+        "value": 2.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+137",
+        "value": 137.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W1",
+        "value": 1.0
+       },
+       {
+        "name": "ties",
+        "displayValue": "0",
+        "value": 0.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "8",
+        "value": 8.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "4",
+       "displayName": "Cincinnati Bengals",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nfl/500/cin.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "+93",
+        "value": 93.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "3",
+        "value": 3.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "3",
+        "value": 3.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+93",
+        "value": 93.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W1",
+        "value": 1.0
+       },
+       {
+        "name": "ties",
+        "displayValue": "0",
+        "value": 0.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "8",
+        "value": 8.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "National Football Conference",
+   "standings": {
+    "entries": [
+     {
+      "team": {
+       "id": "25",
+       "displayName": "San Francisco 49ers",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nfl/500/sf.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "+113",
+        "value": 113.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "1",
+        "value": 1.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "1",
+        "value": 1.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+113",
+        "value": 113.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W4",
+        "value": 4.0
+       },
+       {
+        "name": "ties",
+        "displayValue": "0",
+        "value": 0.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "10",
+        "value": 10.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "3",
+       "displayName": "Chicago Bears",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nfl/500/chi.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "+69",
+        "value": 69.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "2",
+        "value": 2.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "2",
+        "value": 2.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+69",
+        "value": 69.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W6",
+        "value": 6.0
+       },
+       {
+        "name": "ties",
+        "displayValue": "0",
+        "value": 0.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "9",
+        "value": 9.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "8",
+       "displayName": "Detroit Lions",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nfl/500/det.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "+64",
+        "value": 64.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "3",
+        "value": 3.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "5",
+        "value": 5.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+64",
+        "value": 64.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "L1",
+        "value": -1.0
+       },
+       {
+        "name": "ties",
+        "displayValue": "0",
+        "value": 0.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "8",
+        "value": 8.0
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

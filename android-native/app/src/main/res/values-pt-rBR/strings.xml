@@ -1632,6 +1632,9 @@
     <string name="uxv2_sport_combat">Lutas</string>
     <string name="uxv2_sport_motor">Automobilismo</string>
     <string name="uxv2_sport_rugby">Rúgbi</string>
+    <string name="uxv2_sport_amfootball">Futebol americano</string>
+    <string name="uxv2_sport_baseball">Beisebol</string>
+    <string name="uxv2_sport_hockey">Hóquei</string>
     <plurals name="uxv2_sources">
         <item quantity="one">%1$s fonte</item>
         <item quantity="many">%1$s de fontes</item>

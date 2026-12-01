@@ -18,6 +18,10 @@ object SportMatching {
     private val LIVE_PREFIX = Regex("""^\s*(?:live|direct|en direct|en vivo|en directo|na zywo|na żywo|مباشر)\s*[:|•\-–]\s*""", RegexOption.IGNORE_CASE)
     private val TRAILING = Regex("""\s*(?:[-–|]\s*)?(?:\d{1,2}\s*[:h]\s*\d{2}|hd|fhd|4k|live|en direct|en vivo|direct)\s*$""", RegexOption.IGNORE_CASE)
     private val SEP = Regex("""\s+(?:vs\.?|v|versus|contre|x|ضد|[-–—/×])\s+""", RegexOption.IGNORE_CASE)
+    private val AT_SEP = Regex("""\s+(?:at|@)\s+""", RegexOption.IGNORE_CASE)
+    /** Premiers mots qui font d'un « X at Y » une émission et non une rencontre (« Live at Wembley »). */
+    private val AT_STOP = setOf("live", "direct", "replay", "highlights", "recap", "resume", "studio", "concert", "night", "game", "match", "show", "report", "preview", "tonight", "watch", "life", "work", "home")
+    private val TIME_LIKE = Regex("""\d{1,2}(?:[:h.]\d{2})?\s*(?:am|pm|h|hrs)?""", RegexOption.IGNORE_CASE)
     private val QUALITY_WORDS = setOf("hd", "fhd", "4k", "live", "direct", "vivo", "directo")
 
     /** Mots sans valeur d'identité dans un nom d'équipe (statuts de clubs, articles). */
@@ -231,6 +235,23 @@ object SportMatching {
         return competitions.firstOrNull { (_, ps) -> ps.any { padded.contains(it) } }?.first
     }
 
+    /**
+     * Style nord-américain « Bruins at Leafs » / « Bruins @ Leafs » (A se déplace chez B) : [A, B], ou null. Prudent : seulement
+     * sans autre séparateur, avec deux côtés de 2 à 40 caractères, de 1 à 5 mots, commençant par une majuscule ou un chiffre
+     * (« Live at the Olympics » : « the » n'est pas un nom d'équipe), sans chiffres seuls ni mot d'émission en tête.
+     */
+    internal fun atSplit(text: String): List<String>? {
+        if (SEP.containsMatchIn(text)) return null
+        val p = AT_SEP.split(text).map { it.trim() }
+        if (p.size != 2) return null
+        for (side in p) {
+            if (side.length !in 2..40 || !(side[0].isUpperCase() || side[0].isDigit()) || side.all { it.isDigit() || it == ' ' }) return null
+            if (side.split(' ').size > 5 || TIME_LIKE.matches(side)) return null
+        }
+        if (SportDetector.fold(p[0]).substringBefore(' ') in AT_STOP) return null
+        return p
+    }
+
     /** Analyse un titre de programme : compétition, équipes (clé indépendante de l'ordre) ou titre replié sans bruit. */
     fun parse(title: String): ParsedEvent = synchronized(parsed) { parsed[title] } ?: parseUncached(title).also { r ->
         synchronized(parsed) { parsed[title] = r }
@@ -252,10 +273,11 @@ object SportMatching {
             if (i in 2..40) {
                 val head = s.substring(0, i)
                 val tail = s.substring(i + 1).trim()
-                if (!SEP.containsMatchIn(head) && SEP.containsMatchIn(tail)) { comp = comp ?: competitionOf(head); s = tail }
+                if (!SEP.containsMatchIn(head) && atSplit(head) == null && (SEP.containsMatchIn(tail) || atSplit(tail) != null)) { comp = comp ?: competitionOf(head); s = tail }
             }
         }
         var parts = SEP.split(s).map { it.trim() }
+        if (parts.size < 2) atSplit(s)?.let { parts = it } // « A at B » : la clé ne dépend pas de l'ordre
         if (parts.size >= 3 && competitionOf(parts[0]) != null) { comp = comp ?: competitionOf(parts[0]); parts = parts.drop(1) }
         // « Liechtenstein - Azerbaijan - U21 » : un suffixe (catégorie, compétition) après le second séparateur n'est pas une équipe.
         if (parts.size == 3 && isSuffix(parts[2])) parts = parts.take(2)
