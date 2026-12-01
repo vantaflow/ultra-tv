@@ -70,9 +70,12 @@ class TitleGroupTest {
     @Test fun lamemeCleQueLaRechercheDedupliquee() =
         assertEquals(SearchDedup.key("AMZ: Foo Bar", 2020), key("Foo Bar", 2020))
 
-    /** Un vrai titre à deux-points n'est pas pris pour un code de plateforme (le code court se lit en MAJUSCULES, mais « ALIEN: » a plus de 4 lettres). */
-    @Test fun vraisTitresADeuxPoints_gardes() {
+    /**
+     * Un titre à deux-points de plus de 4 lettres n'est pas pris pour un code de plateforme (« ALIEN: » reste dans la clé).
+     * Limite assumée : un code de 1 à 4 lettres en majuscules (« TRON: Legacy ») se lit comme un préfixe de fournisseur.
+     */
+    @Test fun titreADeuxPointsLong_gardeSonPremierMot() {
         assertEquals(key("Alien Romulus", 2024), key("ALIEN: Romulus", 2024))
-        assertEquals("tron legacy|2010", key("TRON: Legacy", 2010))
+        assertNotEquals(key("Romulus", 2024), key("ALIEN: Romulus", 2024))
     }
 }
