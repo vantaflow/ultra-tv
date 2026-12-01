@@ -282,7 +282,27 @@ val MIGRATION_23_24 = object : Migration(23, 24) {
     }
 }
 
-val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24)
+/**
+ * 24 → 25 (versions d'un titre) : colonnes `groupKey` (clé de regroupement des copies), `repScore`, `repAll`, `repCat` (représentant du groupe
+ * dans toute la source / dans sa catégorie) sur `movie` et `series`, plus leurs index. Aucune ligne n'est réécrite ici : la clé exige le
+ * code Kotlin ([com.ultratv.tv.nativeapp.data.repo.TitleGroup]) et 180 000 lignes bloqueraient le démarrage ; [GroupKeyBackfill] remplit
+ * les clés vides en tâche de fond puis recalcule les représentants. Jusque-là chaque copie reste son propre représentant (`repAll` = `repCat` = 1) :
+ * on voit des doublons, jamais un titre disparu.
+ */
+val MIGRATION_24_25 = object : Migration(24, 25) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        for (t in listOf("movie", "series")) {
+            db.execSQL("ALTER TABLE `$t` ADD COLUMN `groupKey` TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE `$t` ADD COLUMN `repScore` INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE `$t` ADD COLUMN `repAll` INTEGER NOT NULL DEFAULT 1")
+            db.execSQL("ALTER TABLE `$t` ADD COLUMN `repCat` INTEGER NOT NULL DEFAULT 1")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_${t}_providerId_groupKey` ON `$t` (`providerId`, `groupKey`)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_${t}_providerId_repAll` ON `$t` (`providerId`, `repAll`)")
+        }
+    }
+}
+
+val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21, MIGRATION_21_22, MIGRATION_22_23, MIGRATION_23_24, MIGRATION_24_25)
 
 /** Profil « Principal » (id 1) : posé par la migration 14 → 15 ET par [DefaultProfileCallback] sur une installation neuve. */
 const val DEFAULT_PROFILE_SEED_SQL =

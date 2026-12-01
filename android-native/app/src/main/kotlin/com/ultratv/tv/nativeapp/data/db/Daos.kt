@@ -27,6 +27,10 @@ interface ProviderRawDao {
     @Query("SELECT id FROM provider ORDER BY active DESC, id ASC LIMIT 1")
     suspend fun firstActiveId(): Long?
 
+    /** Identifiants de toutes les sources (remplissage des clés de regroupement, source par source : voir GroupKeyBackfill). */
+    @Query("SELECT id FROM provider")
+    suspend fun allIds(): List<Long>
+
     @Query("SELECT * FROM provider WHERE kind = :kind AND baseUrl = :baseUrl AND username = :username LIMIT 1")
     suspend fun findByIdentity(kind: String, baseUrl: String, username: String): ProviderEntity?
 
@@ -595,40 +599,40 @@ interface MovieDao {
     suspend fun categoriesByRemote(pid: Long, rids: List<String>): List<TitleCategory>
 
     /** Derniers ajoutés d'une bibliothèque (rangée courte de « Mes bibliothèques »). */
-    @Query("SELECT * FROM movie WHERE providerId = :pid AND categoryId = :cat ORDER BY addedKey DESC LIMIT :limit")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repCat = 1 AND categoryId = :cat ORDER BY addedKey DESC LIMIT :limit")
     suspend fun latestInCategory(pid: Long, cat: String, limit: Int): List<MovieEntity>
 
     /** Films « à la une » (rotation) : les mieux notés qui ont une affiche. */
-    @Query("SELECT * FROM movie WHERE providerId = :pid AND poster IS NOT NULL AND poster != '' AND rating IS NOT NULL AND rating <= 10 ORDER BY rating DESC LIMIT :limit")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repAll = 1 AND poster IS NOT NULL AND poster != '' AND rating IS NOT NULL AND rating <= 10 ORDER BY rating DESC LIMIT :limit")
     fun observeHeroes(pid: Long, limit: Int): Flow<List<MovieEntity>>
 
     /** Film « à la une » : le mieux noté qui a une affiche. */
-    @Query("SELECT * FROM movie WHERE providerId = :pid AND poster IS NOT NULL AND poster != '' AND rating IS NOT NULL AND rating <= 10 ORDER BY rating DESC LIMIT 1")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repAll = 1 AND poster IS NOT NULL AND poster != '' AND rating IS NOT NULL AND rating <= 10 ORDER BY rating DESC LIMIT 1")
     fun observeHero(pid: Long): Flow<MovieEntity?>
 
-    @Query("SELECT * FROM movie WHERE providerId = :pid ORDER BY id LIMIT :limit")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repAll = 1 ORDER BY id LIMIT :limit")
     fun observeTop(pid: Long, limit: Int): Flow<List<MovieEntity>>
 
     /** Derniers ajoutés : l'identifiant Xtream (stream_id) croît à chaque ajout du fournisseur. */
-    @Query("SELECT * FROM movie WHERE providerId = :pid ORDER BY addedKey DESC LIMIT :limit")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repAll = 1 ORDER BY addedKey DESC LIMIT :limit")
     fun observeLatest(pid: Long, limit: Int): Flow<List<MovieEntity>>
 
     /** Instantané des derniers ajoutés (chaîne « Nouveautés » de Google TV : relue à la FIN d'une synchro, pas observée). */
-    @Query("SELECT * FROM movie WHERE providerId = :pid ORDER BY addedKey DESC LIMIT :limit")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repAll = 1 ORDER BY addedKey DESC LIMIT :limit")
     suspend fun latest(pid: Long, limit: Int): List<MovieEntity>
 
     /** « Films les mieux notés » (accueil) : note valide et affiche présente. */
-    @Query("SELECT * FROM movie WHERE providerId = :pid AND poster IS NOT NULL AND poster != '' AND rating > 0 AND rating <= 10 ORDER BY rating DESC, addedKey DESC LIMIT :limit")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repAll = 1 AND poster IS NOT NULL AND poster != '' AND rating > 0 AND rating <= 10 ORDER BY rating DESC, addedKey DESC LIMIT :limit")
     fun observeTopRated(pid: Long, limit: Int): Flow<List<MovieEntity>>
 
     /** « Parce que vous avez regardé… » : même genre (texte de la fiche), les mieux notés d'abord. */
-    @Query("SELECT * FROM movie WHERE providerId = :pid AND id != :excludeId AND genre LIKE '%' || :genre || '%' AND poster IS NOT NULL AND poster != '' ORDER BY rating IS NULL, rating DESC, addedKey DESC LIMIT :limit")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repAll = 1 AND id != :excludeId AND genre LIKE '%' || :genre || '%' AND poster IS NOT NULL AND poster != '' ORDER BY rating IS NULL, rating DESC, addedKey DESC LIMIT :limit")
     suspend fun byGenre(pid: Long, genre: String, excludeId: Long, limit: Int): List<MovieEntity>
 
     /** Page acteur / réalisateur : films dont la distribution (liste ou fiche) ou le réalisateur cite ce nom. */
     @Query("""
         SELECT m.* FROM movie m LEFT JOIN vod_info v ON v.providerId = m.providerId AND v.remoteId = m.remoteId
-        WHERE m.providerId = :pid AND (m.`cast` LIKE '%' || :name || '%' OR v.`cast` LIKE '%' || :name || '%' OR v.director LIKE '%' || :name || '%')
+        WHERE m.providerId = :pid AND m.repAll = 1 AND (m.`cast` LIKE '%' || :name || '%' OR v.`cast` LIKE '%' || :name || '%' OR v.director LIKE '%' || :name || '%')
         ORDER BY m.year IS NULL, m.year DESC LIMIT :limit
     """)
     suspend fun byPerson(pid: Long, name: String, limit: Int): List<MovieEntity>
@@ -646,11 +650,11 @@ interface MovieDao {
     suspend fun infoCastRows(pid: Long): List<CastRow>
 
     /** Repli : même catégorie du fournisseur, les mieux notés d'abord. */
-    @Query("SELECT * FROM movie WHERE providerId = :pid AND id != :excludeId AND categoryId = :cat AND poster IS NOT NULL AND poster != '' ORDER BY rating IS NULL, rating DESC, addedKey DESC LIMIT :limit")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repCat = 1 AND id != :excludeId AND categoryId = :cat AND poster IS NOT NULL AND poster != '' ORDER BY rating IS NULL, rating DESC, addedKey DESC LIMIT :limit")
     suspend fun sameCategory(pid: Long, cat: String, excludeId: Long, limit: Int): List<MovieEntity>
 
     /** Rangée d'une catégorie (accueil Films) : les plus récents d'abord. */
-    @Query("SELECT * FROM movie WHERE providerId = :pid AND categoryId = :cat ORDER BY addedKey DESC LIMIT :limit")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repCat = 1 AND categoryId = :cat ORDER BY addedKey DESC LIMIT :limit")
     fun observeRow(pid: Long, cat: String, limit: Int): Flow<List<MovieEntity>>
 
     @Query("SELECT * FROM movie WHERE providerId = :pid AND categoryId = :cat ORDER BY id")
@@ -669,6 +673,38 @@ interface MovieDao {
     @Query("SELECT * FROM movie WHERE id IN (:ids)")
     suspend fun byIds(ids: List<Long>): List<MovieEntity>
 
+    /** Nombre de films DISTINCTS (un par groupe de copies) : affichage seulement ; la garde de synchro garde [observeCount] (lignes réelles). */
+    @Query("SELECT COUNT(*) FROM movie WHERE providerId = :pid AND repAll = 1")
+    fun observeDistinctCount(pid: Long): Flow<Int>
+
+    /** Toutes les copies d'un groupe ([TitleGroup.keyOf]) dans une source, la plus ancienne d'abord. */
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND groupKey = :key ORDER BY id")
+    suspend fun byGroup(pid: Long, key: String): List<MovieEntity>
+
+    /*
+     * Représentant d'un groupe : plus grand repScore (affiche, qualité), puis plus petit identifiant. Quatre requêtes (rétrograder puis
+     * promouvoir, pour « Tous » puis pour chaque catégorie) qui n'écrivent QUE les lignes dont le drapeau change : les déclencheurs
+     * de l'index plein texte ne partent que pour elles. Fonction pure des données : idempotente, sans ordre à respecter. Une ligne sans clé (groupKey vide, avant le remplissage de [GroupKeyBackfill]) n'est jamais rétrogradée.
+     */
+    @Query("UPDATE movie SET repAll = 0 WHERE providerId = :pid AND repAll = 1 AND groupKey != '' AND EXISTS (SELECT 1 FROM movie o WHERE o.providerId = movie.providerId AND o.groupKey = movie.groupKey AND (o.repScore > movie.repScore OR (o.repScore = movie.repScore AND o.id < movie.id)))")
+    suspend fun demoteAll(pid: Long)
+
+    @Query("UPDATE movie SET repAll = 1 WHERE providerId = :pid AND repAll = 0 AND NOT EXISTS (SELECT 1 FROM movie o WHERE o.providerId = movie.providerId AND o.groupKey = movie.groupKey AND (o.repScore > movie.repScore OR (o.repScore = movie.repScore AND o.id < movie.id)))")
+    suspend fun promoteAll(pid: Long)
+
+    @Query("UPDATE movie SET repCat = 0 WHERE providerId = :pid AND repCat = 1 AND groupKey != '' AND EXISTS (SELECT 1 FROM movie o WHERE o.providerId = movie.providerId AND o.groupKey = movie.groupKey AND o.categoryId IS movie.categoryId AND (o.repScore > movie.repScore OR (o.repScore = movie.repScore AND o.id < movie.id)))")
+    suspend fun demoteInCategory(pid: Long)
+
+    @Query("UPDATE movie SET repCat = 1 WHERE providerId = :pid AND repCat = 0 AND NOT EXISTS (SELECT 1 FROM movie o WHERE o.providerId = movie.providerId AND o.groupKey = movie.groupKey AND o.categoryId IS movie.categoryId AND (o.repScore > movie.repScore OR (o.repScore = movie.repScore AND o.id < movie.id)))")
+    suspend fun promoteInCategory(pid: Long)
+
+    /** Lignes d'une source sans clé de regroupement (après la migration 24 → 25), par tranches, via l'index (providerId, groupKey) : voir [GroupKeyBackfill]. */
+    @Query("SELECT id, providerId, name, year, poster FROM movie WHERE providerId = :pid AND groupKey = '' LIMIT :limit")
+    suspend fun pendingGroupKeys(pid: Long, limit: Int): List<GroupKeyRow>
+
+    @Query("UPDATE movie SET groupKey = :key, repScore = :score WHERE id = :id")
+    suspend fun setGroupKey(id: Long, key: String, score: Int)
+
     /** Rapprochement Trakt : colonnes minimales, par tranches (pagination par clé, sans OFFSET). */
     @Query("SELECT id, title, poster, year, rating FROM movie WHERE providerId = :pid AND id > :afterId ORDER BY id LIMIT :limit")
     suspend fun liteChunk(pid: Long, afterId: Long, limit: Int): List<CatalogLite>
@@ -681,7 +717,7 @@ interface MovieDao {
     suspend fun setSortKey(id: Long, key: String)
 
 
-    @Query("SELECT * FROM movie WHERE providerId = :pid AND (:useLang = 0 OR lang IN (:langs)) ORDER BY id")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repAll = 1 AND (:useLang = 0 OR lang IN (:langs)) ORDER BY id")
     fun pagedAll(pid: Long, useLang: Int, langs: List<String>): androidx.paging.PagingSource<Int, MovieEntity>
 
     /*
@@ -689,23 +725,23 @@ interface MovieDao {
      * un index (providerId, rating) / (providerId, addedKey) / rowid — un ORDER BY CASE … obligeait SQLite à retrier
      * toute la table (180 000 lignes) à chaque page. Dans une catégorie, déjà bornée par son index, un seul tri suffit.
      */
-    @Query("SELECT * FROM movie WHERE providerId = :pid AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY id")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repAll = 1 AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY id")
     fun pagedFilteredByProvider(pid: Long, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, MovieEntity>
 
-    @Query("SELECT * FROM movie WHERE providerId = :pid AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY addedKey DESC, id DESC")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repAll = 1 AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY addedKey DESC, id DESC")
     fun pagedFilteredByRecent(pid: Long, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, MovieEntity>
 
-    @Query("SELECT * FROM movie WHERE providerId = :pid AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY rating DESC, id DESC")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repAll = 1 AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY rating DESC, id DESC")
     fun pagedFilteredByRating(pid: Long, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, MovieEntity>
 
     /** Tri « A–Z » ([titleSortKeyOf] : sans article ni accents). Pas d'index : tri à la demande, choisi explicitement. */
-    @Query("SELECT * FROM movie WHERE providerId = :pid AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY sortKey, id")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repAll = 1 AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY sortKey, id")
     fun pagedFilteredByTitle(pid: Long, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, MovieEntity>
 
-    @Query("SELECT * FROM movie WHERE providerId = :pid AND categoryId = :cat AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY CASE WHEN :sort = 2 THEN rating END DESC, CASE WHEN :sort = 1 THEN addedKey END DESC, CASE WHEN :sort = 3 THEN sortKey END, id")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repCat = 1 AND categoryId = :cat AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY CASE WHEN :sort = 2 THEN rating END DESC, CASE WHEN :sort = 1 THEN addedKey END DESC, CASE WHEN :sort = 3 THEN sortKey END, id")
     fun pagedFilteredInCategory(pid: Long, cat: String, useLang: Int, langs: List<String>, sort: Int, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, MovieEntity>
 
-    @Query("SELECT * FROM movie WHERE providerId = :pid AND categoryId = :cat AND (:useLang = 0 OR lang IN (:langs)) ORDER BY id")
+    @Query("SELECT * FROM movie WHERE providerId = :pid AND repCat = 1 AND categoryId = :cat AND (:useLang = 0 OR lang IN (:langs)) ORDER BY id")
     fun pagedForCategory(pid: Long, cat: String, useLang: Int, langs: List<String>): androidx.paging.PagingSource<Int, MovieEntity>
 
 
@@ -713,33 +749,33 @@ interface MovieDao {
      * Titres d'un genre automatique (table title_genre) : la sous-requête EXISTS filtre les lignes dans l'ORDRE de l'index de
      * tri (rowid / (providerId, addedKey) / (providerId, rating)) — pas de tri complet, et une page s'arrête dès qu'elle est pleine.
      */
-    @Query("SELECT * FROM movie m WHERE m.providerId = :pid AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = m.providerId AND g.kind = 'MOVIE' AND g.remoteId = m.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY id")
+    @Query("SELECT * FROM movie m WHERE m.providerId = :pid AND m.repAll = 1 AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = m.providerId AND g.kind = 'MOVIE' AND g.remoteId = m.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY id")
     fun pagedGenreByProvider(pid: Long, genre: String, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, MovieEntity>
 
-    @Query("SELECT * FROM movie m WHERE m.providerId = :pid AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = m.providerId AND g.kind = 'MOVIE' AND g.remoteId = m.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY addedKey DESC, id DESC")
+    @Query("SELECT * FROM movie m WHERE m.providerId = :pid AND m.repAll = 1 AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = m.providerId AND g.kind = 'MOVIE' AND g.remoteId = m.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY addedKey DESC, id DESC")
     fun pagedGenreByRecent(pid: Long, genre: String, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, MovieEntity>
 
-    @Query("SELECT * FROM movie m WHERE m.providerId = :pid AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = m.providerId AND g.kind = 'MOVIE' AND g.remoteId = m.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY rating DESC, id DESC")
+    @Query("SELECT * FROM movie m WHERE m.providerId = :pid AND m.repAll = 1 AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = m.providerId AND g.kind = 'MOVIE' AND g.remoteId = m.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY rating DESC, id DESC")
     fun pagedGenreByRating(pid: Long, genre: String, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, MovieEntity>
 
-    @Query("SELECT * FROM movie m WHERE m.providerId = :pid AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = m.providerId AND g.kind = 'MOVIE' AND g.remoteId = m.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY sortKey, id")
+    @Query("SELECT * FROM movie m WHERE m.providerId = :pid AND m.repAll = 1 AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = m.providerId AND g.kind = 'MOVIE' AND g.remoteId = m.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY sortKey, id")
     fun pagedGenreByTitle(pid: Long, genre: String, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, MovieEntity>
 
     /** Rangée d'un genre automatique (vue « Rangées ») : les plus récents d'abord. */
-    @Query("SELECT * FROM movie m WHERE m.providerId = :pid AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = m.providerId AND g.kind = 'MOVIE' AND g.remoteId = m.remoteId AND g.genre = :genre) ORDER BY addedKey DESC LIMIT :limit")
+    @Query("SELECT * FROM movie m WHERE m.providerId = :pid AND m.repAll = 1 AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = m.providerId AND g.kind = 'MOVIE' AND g.remoteId = m.remoteId AND g.genre = :genre) ORDER BY addedKey DESC LIMIT :limit")
     fun observeGenreRow(pid: Long, genre: String, limit: Int): Flow<List<MovieEntity>>
 
     /** Films proches par genre automatique (title_genre), hors film de départ : pour « Parce que vous avez regardé ». */
-    @Query("SELECT * FROM movie m WHERE m.providerId = :pid AND m.id != :excludeId AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = m.providerId AND g.kind = 'MOVIE' AND g.remoteId = m.remoteId AND g.genre = :genre) ORDER BY rating DESC, id DESC LIMIT :limit")
+    @Query("SELECT * FROM movie m WHERE m.providerId = :pid AND m.repAll = 1 AND m.id != :excludeId AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = m.providerId AND g.kind = 'MOVIE' AND g.remoteId = m.remoteId AND g.genre = :genre) ORDER BY rating DESC, id DESC LIMIT :limit")
     suspend fun byAutoGenre(pid: Long, genre: String, excludeId: Long, limit: Int): List<MovieEntity>
 
     @Query("UPDATE movie SET plot = :plot, cast = :cast, genre = :genre, duration = :duration, backdrop = :backdrop WHERE id = :id")
     suspend fun updateDetails(id: Long, plot: String?, cast: String?, genre: String?, duration: String?, backdrop: String?)
 
-    @Query("SELECT lang AS lang, COUNT(*) AS n FROM movie WHERE providerId = :pid GROUP BY lang")
+    @Query("SELECT lang AS lang, COUNT(*) AS n FROM movie WHERE providerId = :pid AND repAll = 1 GROUP BY lang")
     fun observeLangCounts(pid: Long): Flow<List<LangCount>>
 
-    @Query("SELECT categoryId AS categoryId, COUNT(*) AS n, 0 AS sections FROM movie WHERE providerId = :pid GROUP BY categoryId")
+    @Query("SELECT categoryId AS categoryId, COUNT(*) AS n, 0 AS sections FROM movie WHERE providerId = :pid AND repCat = 1 GROUP BY categoryId")
     fun observeCategoryCounts(pid: Long): Flow<List<CategoryCount>>
 
     @Query("""
@@ -799,29 +835,29 @@ interface SeriesDao {
     suspend fun categoriesByRemote(pid: Long, rids: List<String>): List<TitleCategory>
 
     /** Derniers ajoutées d'une bibliothèque (rangée courte de « Mes bibliothèques »). */
-    @Query("SELECT * FROM series WHERE providerId = :pid AND categoryId = :cat ORDER BY addedKey DESC LIMIT :limit")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repCat = 1 AND categoryId = :cat ORDER BY addedKey DESC LIMIT :limit")
     suspend fun latestInCategory(pid: Long, cat: String, limit: Int): List<SeriesEntity>
 
     /** Séries « à la une » (rotation) : les mieux notées qui ont une image paysage. */
-    @Query("SELECT * FROM series WHERE providerId = :pid AND backdrop IS NOT NULL AND backdrop != '' AND rating IS NOT NULL AND rating <= 10 ORDER BY rating DESC LIMIT :limit")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repAll = 1 AND backdrop IS NOT NULL AND backdrop != '' AND rating IS NOT NULL AND rating <= 10 ORDER BY rating DESC LIMIT :limit")
     fun observeHeroes(pid: Long, limit: Int): Flow<List<SeriesEntity>>
 
     /** Série « à la une » : la mieux notée qui a une image paysage (backdrop_path). */
-    @Query("SELECT * FROM series WHERE providerId = :pid AND backdrop IS NOT NULL AND rating IS NOT NULL AND rating <= 10 ORDER BY rating DESC LIMIT 1")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repAll = 1 AND backdrop IS NOT NULL AND rating IS NOT NULL AND rating <= 10 ORDER BY rating DESC LIMIT 1")
     fun observeHero(pid: Long): Flow<SeriesEntity?>
 
-    @Query("SELECT * FROM series WHERE providerId = :pid ORDER BY id LIMIT :limit")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repAll = 1 ORDER BY id LIMIT :limit")
     fun observeTop(pid: Long, limit: Int): Flow<List<SeriesEntity>>
 
     /** Dernières ajoutées : l'identifiant Xtream (series_id) croît à chaque ajout du fournisseur. */
-    @Query("SELECT * FROM series WHERE providerId = :pid ORDER BY addedKey DESC LIMIT :limit")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repAll = 1 ORDER BY addedKey DESC LIMIT :limit")
     fun observeLatest(pid: Long, limit: Int): Flow<List<SeriesEntity>>
 
-    @Query("SELECT * FROM series WHERE providerId = :pid ORDER BY addedKey DESC LIMIT :limit")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repAll = 1 ORDER BY addedKey DESC LIMIT :limit")
     suspend fun latest(pid: Long, limit: Int): List<SeriesEntity>
 
     /** Page acteur : séries dont la distribution cite ce nom. */
-    @Query("SELECT * FROM series WHERE providerId = :pid AND `cast` LIKE '%' || :name || '%' ORDER BY year IS NULL, year DESC LIMIT :limit")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repAll = 1 AND `cast` LIKE '%' || :name || '%' ORDER BY year IS NULL, year DESC LIMIT :limit")
     suspend fun byPerson(pid: Long, name: String, limit: Int): List<SeriesEntity>
 
     /** Recherche d'acteurs : distributions des séries, avec la catégorie pour le filtre du profil. */
@@ -829,11 +865,11 @@ interface SeriesDao {
     suspend fun castRows(pid: Long): List<CastRow>
 
     /** « Séries les mieux notées » (accueil) : note valide et affiche présente. */
-    @Query("SELECT * FROM series WHERE providerId = :pid AND poster IS NOT NULL AND poster != '' AND rating > 0 AND rating <= 10 ORDER BY rating DESC, addedKey DESC LIMIT :limit")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repAll = 1 AND poster IS NOT NULL AND poster != '' AND rating > 0 AND rating <= 10 ORDER BY rating DESC, addedKey DESC LIMIT :limit")
     fun observeTopRated(pid: Long, limit: Int): Flow<List<SeriesEntity>>
 
     /** Rangée d'une catégorie (accueil Séries) : les plus récentes d'abord. */
-    @Query("SELECT * FROM series WHERE providerId = :pid AND categoryId = :cat ORDER BY addedKey DESC LIMIT :limit")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repCat = 1 AND categoryId = :cat ORDER BY addedKey DESC LIMIT :limit")
     fun observeRow(pid: Long, cat: String, limit: Int): Flow<List<SeriesEntity>>
 
     @Query("SELECT * FROM series WHERE providerId = :pid AND categoryId = :cat ORDER BY id")
@@ -852,6 +888,38 @@ interface SeriesDao {
     @Query("SELECT * FROM series WHERE id IN (:ids)")
     suspend fun byIds(ids: List<Long>): List<SeriesEntity>
 
+    /** Nombre de séries DISTINCTS (un par groupe de copies) : affichage seulement ; la garde de synchro garde [observeCount] (lignes réelles). */
+    @Query("SELECT COUNT(*) FROM series WHERE providerId = :pid AND repAll = 1")
+    fun observeDistinctCount(pid: Long): Flow<Int>
+
+    /** Toutes les copies d'un groupe ([TitleGroup.keyOf]) dans une source, la plus ancienne d'abord. */
+    @Query("SELECT * FROM series WHERE providerId = :pid AND groupKey = :key ORDER BY id")
+    suspend fun byGroup(pid: Long, key: String): List<SeriesEntity>
+
+    /*
+     * Représentant d'un groupe : plus grand repScore (affiche, qualité), puis plus petit identifiant. Quatre requêtes (rétrograder puis
+     * promouvoir, pour « Tous » puis pour chaque catégorie) qui n'écrivent QUE les lignes dont le drapeau change : les déclencheurs
+     * de l'index plein texte ne partent que pour elles. Fonction pure des données : idempotente, sans ordre à respecter. Une ligne sans clé (groupKey vide, avant le remplissage de [GroupKeyBackfill]) n'est jamais rétrogradée.
+     */
+    @Query("UPDATE series SET repAll = 0 WHERE providerId = :pid AND repAll = 1 AND groupKey != '' AND EXISTS (SELECT 1 FROM series o WHERE o.providerId = series.providerId AND o.groupKey = series.groupKey AND (o.repScore > series.repScore OR (o.repScore = series.repScore AND o.id < series.id)))")
+    suspend fun demoteAll(pid: Long)
+
+    @Query("UPDATE series SET repAll = 1 WHERE providerId = :pid AND repAll = 0 AND NOT EXISTS (SELECT 1 FROM series o WHERE o.providerId = series.providerId AND o.groupKey = series.groupKey AND (o.repScore > series.repScore OR (o.repScore = series.repScore AND o.id < series.id)))")
+    suspend fun promoteAll(pid: Long)
+
+    @Query("UPDATE series SET repCat = 0 WHERE providerId = :pid AND repCat = 1 AND groupKey != '' AND EXISTS (SELECT 1 FROM series o WHERE o.providerId = series.providerId AND o.groupKey = series.groupKey AND o.categoryId IS series.categoryId AND (o.repScore > series.repScore OR (o.repScore = series.repScore AND o.id < series.id)))")
+    suspend fun demoteInCategory(pid: Long)
+
+    @Query("UPDATE series SET repCat = 1 WHERE providerId = :pid AND repCat = 0 AND NOT EXISTS (SELECT 1 FROM series o WHERE o.providerId = series.providerId AND o.groupKey = series.groupKey AND o.categoryId IS series.categoryId AND (o.repScore > series.repScore OR (o.repScore = series.repScore AND o.id < series.id)))")
+    suspend fun promoteInCategory(pid: Long)
+
+    /** Lignes d'une source sans clé de regroupement (après la migration 24 → 25), par tranches, via l'index (providerId, groupKey) : voir [GroupKeyBackfill]. */
+    @Query("SELECT id, providerId, name, year, poster FROM series WHERE providerId = :pid AND groupKey = '' LIMIT :limit")
+    suspend fun pendingGroupKeys(pid: Long, limit: Int): List<GroupKeyRow>
+
+    @Query("UPDATE series SET groupKey = :key, repScore = :score WHERE id = :id")
+    suspend fun setGroupKey(id: Long, key: String, score: Int)
+
     /** Rapprochement Trakt : colonnes minimales, par tranches (pagination par clé, sans OFFSET). */
     @Query("SELECT id, title, poster, year, rating FROM series WHERE providerId = :pid AND id > :afterId ORDER BY id LIMIT :limit")
     suspend fun liteChunk(pid: Long, afterId: Long, limit: Int): List<CatalogLite>
@@ -864,7 +932,7 @@ interface SeriesDao {
     suspend fun setSortKey(id: Long, key: String)
 
 
-    @Query("SELECT * FROM series WHERE providerId = :pid AND (:useLang = 0 OR lang IN (:langs)) ORDER BY id")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repAll = 1 AND (:useLang = 0 OR lang IN (:langs)) ORDER BY id")
     fun pagedAll(pid: Long, useLang: Int, langs: List<String>): androidx.paging.PagingSource<Int, SeriesEntity>
 
     /*
@@ -872,23 +940,23 @@ interface SeriesDao {
      * un index (providerId, rating) / (providerId, addedKey) / rowid — un ORDER BY CASE … obligeait SQLite à retrier
      * toute la table (180 000 lignes) à chaque page. Dans une catégorie, déjà bornée par son index, un seul tri suffit.
      */
-    @Query("SELECT * FROM series WHERE providerId = :pid AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY id")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repAll = 1 AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY id")
     fun pagedFilteredByProvider(pid: Long, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, SeriesEntity>
 
-    @Query("SELECT * FROM series WHERE providerId = :pid AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY addedKey DESC, id DESC")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repAll = 1 AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY addedKey DESC, id DESC")
     fun pagedFilteredByRecent(pid: Long, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, SeriesEntity>
 
-    @Query("SELECT * FROM series WHERE providerId = :pid AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY rating DESC, id DESC")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repAll = 1 AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY rating DESC, id DESC")
     fun pagedFilteredByRating(pid: Long, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, SeriesEntity>
 
     /** Tri « A–Z » ([titleSortKeyOf] : sans article ni accents). Pas d'index : tri à la demande, choisi explicitement. */
-    @Query("SELECT * FROM series WHERE providerId = :pid AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY sortKey, id")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repAll = 1 AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY sortKey, id")
     fun pagedFilteredByTitle(pid: Long, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, SeriesEntity>
 
-    @Query("SELECT * FROM series WHERE providerId = :pid AND categoryId = :cat AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY CASE WHEN :sort = 2 THEN rating END DESC, CASE WHEN :sort = 1 THEN addedKey END DESC, CASE WHEN :sort = 3 THEN sortKey END, id")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repCat = 1 AND categoryId = :cat AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY CASE WHEN :sort = 2 THEN rating END DESC, CASE WHEN :sort = 1 THEN addedKey END DESC, CASE WHEN :sort = 3 THEN sortKey END, id")
     fun pagedFilteredInCategory(pid: Long, cat: String, useLang: Int, langs: List<String>, sort: Int, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, SeriesEntity>
 
-    @Query("SELECT * FROM series WHERE providerId = :pid AND categoryId = :cat AND (:useLang = 0 OR lang IN (:langs)) ORDER BY id")
+    @Query("SELECT * FROM series WHERE providerId = :pid AND repCat = 1 AND categoryId = :cat AND (:useLang = 0 OR lang IN (:langs)) ORDER BY id")
     fun pagedForCategory(pid: Long, cat: String, useLang: Int, langs: List<String>): androidx.paging.PagingSource<Int, SeriesEntity>
 
 
@@ -896,26 +964,26 @@ interface SeriesDao {
      * Titres d'un genre automatique (table title_genre) : la sous-requête EXISTS filtre les lignes dans l'ORDRE de l'index de
      * tri (rowid / (providerId, addedKey) / (providerId, rating)) — pas de tri complet, et une page s'arrête dès qu'elle est pleine.
      */
-    @Query("SELECT * FROM series s WHERE s.providerId = :pid AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = s.providerId AND g.kind = 'SERIES' AND g.remoteId = s.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY id")
+    @Query("SELECT * FROM series s WHERE s.providerId = :pid AND s.repAll = 1 AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = s.providerId AND g.kind = 'SERIES' AND g.remoteId = s.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY id")
     fun pagedGenreByProvider(pid: Long, genre: String, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, SeriesEntity>
 
-    @Query("SELECT * FROM series s WHERE s.providerId = :pid AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = s.providerId AND g.kind = 'SERIES' AND g.remoteId = s.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY addedKey DESC, id DESC")
+    @Query("SELECT * FROM series s WHERE s.providerId = :pid AND s.repAll = 1 AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = s.providerId AND g.kind = 'SERIES' AND g.remoteId = s.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY addedKey DESC, id DESC")
     fun pagedGenreByRecent(pid: Long, genre: String, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, SeriesEntity>
 
-    @Query("SELECT * FROM series s WHERE s.providerId = :pid AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = s.providerId AND g.kind = 'SERIES' AND g.remoteId = s.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY rating DESC, id DESC")
+    @Query("SELECT * FROM series s WHERE s.providerId = :pid AND s.repAll = 1 AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = s.providerId AND g.kind = 'SERIES' AND g.remoteId = s.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY rating DESC, id DESC")
     fun pagedGenreByRating(pid: Long, genre: String, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, SeriesEntity>
 
-    @Query("SELECT * FROM series s WHERE s.providerId = :pid AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = s.providerId AND g.kind = 'SERIES' AND g.remoteId = s.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY sortKey, id")
+    @Query("SELECT * FROM series s WHERE s.providerId = :pid AND s.repAll = 1 AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = s.providerId AND g.kind = 'SERIES' AND g.remoteId = s.remoteId AND g.genre = :genre) AND (:useLang = 0 OR lang IN (:langs)) AND (:minRating <= 0 OR (rating >= :minRating AND rating <= 10)) AND (:yearFrom = 0 OR year >= :yearFrom) AND (:yearTo = 0 OR year <= :yearTo) ORDER BY sortKey, id")
     fun pagedGenreByTitle(pid: Long, genre: String, useLang: Int, langs: List<String>, minRating: Int, yearFrom: Int, yearTo: Int): androidx.paging.PagingSource<Int, SeriesEntity>
 
     /** Rangée d'un genre automatique (vue « Rangées ») : les plus récents d'abord. */
-    @Query("SELECT * FROM series s WHERE s.providerId = :pid AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = s.providerId AND g.kind = 'SERIES' AND g.remoteId = s.remoteId AND g.genre = :genre) ORDER BY addedKey DESC LIMIT :limit")
+    @Query("SELECT * FROM series s WHERE s.providerId = :pid AND s.repAll = 1 AND EXISTS (SELECT 1 FROM title_genre g WHERE g.providerId = s.providerId AND g.kind = 'SERIES' AND g.remoteId = s.remoteId AND g.genre = :genre) ORDER BY addedKey DESC LIMIT :limit")
     fun observeGenreRow(pid: Long, genre: String, limit: Int): Flow<List<SeriesEntity>>
 
-    @Query("SELECT lang AS lang, COUNT(*) AS n FROM series WHERE providerId = :pid GROUP BY lang")
+    @Query("SELECT lang AS lang, COUNT(*) AS n FROM series WHERE providerId = :pid AND repAll = 1 GROUP BY lang")
     fun observeLangCounts(pid: Long): Flow<List<LangCount>>
 
-    @Query("SELECT categoryId AS categoryId, COUNT(*) AS n, 0 AS sections FROM series WHERE providerId = :pid GROUP BY categoryId")
+    @Query("SELECT categoryId AS categoryId, COUNT(*) AS n, 0 AS sections FROM series WHERE providerId = :pid AND repCat = 1 GROUP BY categoryId")
     fun observeCategoryCounts(pid: Long): Flow<List<CategoryCount>>
 
     @Query("""
@@ -1084,6 +1152,10 @@ interface WatchHistoryDao {
     /** Progression des épisodes d'une série (fiche série : barre de progression, « Reprendre »). */
     @Query("SELECT * FROM watch_history WHERE profileId = :profileId AND providerId = :pid AND kind = 'EPISODE' AND parentRemoteId = :parent ORDER BY watchedAt DESC")
     fun observeEpisodesOf(profileId: Long, pid: Long, parent: String): Flow<List<WatchHistoryEntity>>
+
+    /** Dernier épisode regardé d'une série (version d'une série : progression propre à la copie). */
+    @Query("SELECT * FROM watch_history WHERE profileId = :profileId AND providerId = :pid AND kind = 'EPISODE' AND parentRemoteId = :parent ORDER BY watchedAt DESC LIMIT 1")
+    suspend fun lastEpisodeOf(profileId: Long, pid: Long, parent: String): WatchHistoryEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(h: WatchHistoryEntity)
@@ -1282,3 +1354,18 @@ interface VodInfoDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(v: VodInfoEntity)
 }
+
+/** Recalcule les représentants de groupe (« Tous » et par catégorie) d'une source : à appeler après chaque écriture / suppression de films. */
+suspend fun MovieDao.refreshGroupReps(pid: Long) { demoteAll(pid); promoteAll(pid); demoteInCategory(pid); promoteInCategory(pid) }
+
+/** Idem pour les séries. */
+suspend fun SeriesDao.refreshGroupReps(pid: Long) { demoteAll(pid); promoteAll(pid); demoteInCategory(pid); promoteInCategory(pid) }
+
+/** Ligne à remplir par [GroupKeyBackfill]. */
+data class GroupKeyRow(val id: Long, val providerId: Long, val name: String, val year: Int?, val poster: String?)
+
+/** Recalcule les représentants de groupe (« Tous » et par catégorie) d'une source : à appeler après chaque écriture / suppression de films. */
+suspend fun MovieDao.refreshGroupReps(pid: Long) { demoteAll(pid); promoteAll(pid); demoteInCategory(pid); promoteInCategory(pid) }
+
+/** Idem pour les séries. */
+suspend fun SeriesDao.refreshGroupReps(pid: Long) { demoteAll(pid); promoteAll(pid); demoteInCategory(pid); promoteInCategory(pid) }

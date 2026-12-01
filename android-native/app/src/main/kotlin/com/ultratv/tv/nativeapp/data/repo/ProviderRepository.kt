@@ -10,6 +10,7 @@ import com.ultratv.tv.nativeapp.data.db.ProviderDao
 import com.ultratv.tv.nativeapp.data.db.ProviderEntity
 import com.ultratv.tv.nativeapp.data.db.SeriesDao
 import com.ultratv.tv.nativeapp.data.db.SyncPart
+import com.ultratv.tv.nativeapp.data.db.refreshGroupReps
 import com.ultratv.tv.nativeapp.data.prefs.UserPreferencesStore
 import com.ultratv.tv.nativeapp.data.sync.SyncPolicy
 import com.ultratv.tv.nativeapp.data.m3u.M3uParser
@@ -886,6 +887,11 @@ class ProviderRepository @Inject constructor(
             stalkerSkips[p.id]?.count?.takeIf { it > 0 }?.let { syncStatus.setPartial(SyncStatusBus.Partial(p.id, p.name, it)) }
             return written
         } finally {
+            // Versions d'un titre : représentants de groupe recalculés après toute écriture de films / séries, même partielle.
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                if (SyncPart.VOD in due) runCatching { movieDao.refreshGroupReps(p.id) }
+                if (SyncPart.SERIES in due) runCatching { seriesDao.refreshGroupReps(p.id) }
+            }
             syncStatus.clear()
             // Téléchargements d'avance non consommés (synchro échouée ou annulée) : fichiers temporaires supprimés.
             catsAhead.values.forEach { it.cancel() }
@@ -1624,7 +1630,13 @@ class ProviderRepository @Inject constructor(
                 }
                 // Chaînes ajoutées à la main de ces catégories : supprimées par insertCategory, remises en place.
                 if (kind == "LIVE") ManualChannels.reinject(db, p.id)
-            } finally { if (ownStatus) syncStatus.clear() }
+            } finally {
+                if (ownStatus) syncStatus.clear()
+                // Versions d'un titre : une catégorie réactivée ajoute des copies, représentants recalculés.
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                    if (kind == "MOVIE") runCatching { movieDao.refreshGroupReps(p.id) } else if (kind == "SERIES") runCatching { seriesDao.refreshGroupReps(p.id) }
+                }
+            }
         }
         // Nouvelles chaînes du direct : leur guide tout de suite (regroupé), pas à la synchro de la nuit.
         if (kind == "LIVE" && p.kind == "XTREAM") scheduleEpgRefresh(providerId)
