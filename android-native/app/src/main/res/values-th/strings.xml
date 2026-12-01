@@ -1876,4 +1876,16 @@
     <string name="dg_ch_sort_number">ตามหมายเลข</string>
     <string name="dg_ch_sort_az">A → Z</string>
     <string name="dg_ch_sort_recent">ช่องที่ดูล่าสุดก่อน</string>
+    <string name="ver_title">เวอร์ชัน · มี %1$s เวอร์ชัน</string>
+    <string name="ver_all">ทั้งหมด (%1$s) ›</string>
+    <string name="ver_quality_unknown">ไม่ทราบคุณภาพ</string>
+    <string name="ver_chip_selected">ที่เลือก</string>
+    <string name="ver_panel_title">ทุกเวอร์ชัน</string>
+    <string name="ver_panel_count_movie">มีภาพยนตร์เรื่องนี้ %1$s สำเนาในรายการของคุณ</string>
+    <string name="ver_panel_count_series">มีซีรีส์เรื่องนี้ %1$s สำเนาในรายการของคุณ</string>
+    <string name="ver_panel_hint_movie">กด OK เพื่อเลือกเวอร์ชัน กดย้อนกลับเพื่อปิด ระบบจะจำตัวเลือกสำหรับภาพยนตร์เรื่องนี้</string>
+    <string name="ver_panel_hint_series">กด OK เพื่อเลือกเวอร์ชัน กดย้อนกลับเพื่อปิด ระบบจะจำตัวเลือกสำหรับซีรีส์เรื่องนี้</string>
+    <string name="ver_seen">ดูแล้ว %1$s%%</string>
+    <string name="ver_series_note">ซีซันและตอนเป็นไปตามเวอร์ชันที่เลือก</string>
+    <string name="ver_episodes_suffix">เวอร์ชัน %1$s</string>
 </resources>

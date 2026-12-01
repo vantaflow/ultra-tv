@@ -1903,4 +1903,16 @@
     <string name="dg_ch_sort_number">Podle čísla</string>
     <string name="dg_ch_sort_az">A → Z</string>
     <string name="dg_ch_sort_recent">Naposledy sledované první</string>
+    <string name="ver_title">Verze · dostupné: %1$s</string>
+    <string name="ver_all">Všechny (%1$s) ›</string>
+    <string name="ver_quality_unknown">Neznámá kvalita</string>
+    <string name="ver_chip_selected">vybraná</string>
+    <string name="ver_panel_title">Všechny verze</string>
+    <string name="ver_panel_count_movie">Kopie tohoto filmu ve vašem seznamu: %1$s</string>
+    <string name="ver_panel_count_series">Kopie tohoto seriálu ve vašem seznamu: %1$s</string>
+    <string name="ver_panel_hint_movie">OK vybere verzi, Zpět zavře. Volba se pro tento film zapamatuje.</string>
+    <string name="ver_panel_hint_series">OK vybere verzi, Zpět zavře. Volba se pro tento seriál zapamatuje.</string>
+    <string name="ver_seen">Zhlédnuto %1$s%%</string>
+    <string name="ver_series_note">Řady a epizody se řídí zvolenou verzí.</string>
+    <string name="ver_episodes_suffix">verze %1$s</string>
 </resources>

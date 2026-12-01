@@ -1895,4 +1895,16 @@
     <string name="dg_ch_sort_number">Etter nummer</string>
     <string name="dg_ch_sort_az">A → Å</string>
     <string name="dg_ch_sort_recent">Sist sett først</string>
+    <string name="ver_title">Versjon · %1$s tilgjengelige</string>
+    <string name="ver_all">Alle (%1$s) ›</string>
+    <string name="ver_quality_unknown">Ukjent kvalitet</string>
+    <string name="ver_chip_selected">valgt</string>
+    <string name="ver_panel_title">Alle versjoner</string>
+    <string name="ver_panel_count_movie">%1$s kopier av denne filmen i listen din</string>
+    <string name="ver_panel_count_series">%1$s kopier av denne serien i listen din</string>
+    <string name="ver_panel_hint_movie">OK velger versjonen, Tilbake lukker. Valget huskes for denne filmen.</string>
+    <string name="ver_panel_hint_series">OK velger versjonen, Tilbake lukker. Valget huskes for denne serien.</string>
+    <string name="ver_seen">Sett %1$s%%</string>
+    <string name="ver_series_note">Sesonger og episoder følger den valgte versjonen.</string>
+    <string name="ver_episodes_suffix">versjon %1$s</string>
 </resources>
