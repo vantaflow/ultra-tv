@@ -1363,9 +1363,3 @@ suspend fun SeriesDao.refreshGroupReps(pid: Long) { demoteAll(pid); promoteAll(p
 
 /** Ligne à remplir par [GroupKeyBackfill]. */
 data class GroupKeyRow(val id: Long, val providerId: Long, val name: String, val year: Int?, val poster: String?)
-
-/** Recalcule les représentants de groupe (« Tous » et par catégorie) d'une source : à appeler après chaque écriture / suppression de films. */
-suspend fun MovieDao.refreshGroupReps(pid: Long) { demoteAll(pid); promoteAll(pid); demoteInCategory(pid); promoteInCategory(pid) }
-
-/** Idem pour les séries. */
-suspend fun SeriesDao.refreshGroupReps(pid: Long) { demoteAll(pid); promoteAll(pid); demoteInCategory(pid); promoteInCategory(pid) }
