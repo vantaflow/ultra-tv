@@ -167,7 +167,7 @@ class EspnNorthAmericaTest {
         val r = repo.schedule("nba", nov5) as LeagueResult.Ok
         assertEquals(listOf("es-nba-401909903", "es-nba-401909904"), r.value.map { it.id }) // le match du 2 déc. est hors fenêtre
         assertEquals(
-            listOf("/apis/site/v2/sports/basketball/nba/scoreboard?dates=202610&limit=400", "/apis/site/v2/sports/basketball/nba/scoreboard?dates=202611&limit=400"),
+            listOf("/apis/site/v2/sports/basketball/nba/scoreboard?dates=202610&limit=1000", "/apis/site/v2/sports/basketball/nba/scoreboard?dates=202611&limit=1000"),
             e.calls,
         )
         assertTrue(w.calls.isEmpty())
@@ -198,7 +198,7 @@ class EspnNorthAmericaTest {
         val repo = LeagueRepository(w, e)
         assertEquals(3, ((repo.live("nhl", dec1) as LeagueResult.Ok).value).size)
         assertEquals(6, ((repo.table("nhl", dec1) as LeagueResult.Ok).value).size)
-        assertEquals(listOf("/apis/site/v2/sports/hockey/nhl/scoreboard?limit=400", "/apis/v2/sports/hockey/nhl/standings"), e.calls)
+        assertEquals(listOf("/apis/site/v2/sports/hockey/nhl/scoreboard?limit=1000", "/apis/v2/sports/hockey/nhl/standings"), e.calls)
         assertTrue(w.calls.isEmpty())
     }
 
