@@ -7,6 +7,7 @@ import com.ultratv.tv.nativeapp.data.db.MovieDao
 import com.ultratv.tv.nativeapp.data.db.ProviderDao
 import com.ultratv.tv.nativeapp.data.db.SeriesDao
 import com.ultratv.tv.nativeapp.data.db.UltraDb
+import com.ultratv.tv.nativeapp.data.db.refreshGroupReps
 import com.ultratv.tv.nativeapp.data.prefs.UserPreferencesStore
 import com.ultratv.tv.nativeapp.data.sync.SyncCoordinator
 import kotlinx.coroutines.flow.first
@@ -84,6 +85,8 @@ class LanguageManager @Inject constructor(
                     if (on.isNotEmpty()) { reopened = true; langDisabled.remove(p.id, kind, on) }
                 }
             }
+            // Copies retirées avec les catégories d'une langue : représentants de groupe recalculés.
+            if (purged) { movieDao.refreshGroupReps(p.id); seriesDao.refreshGroupReps(p.id) }
             if (reopened) resync += p.id
         }
         return Outcome(purged, resync)

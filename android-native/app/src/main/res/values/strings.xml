@@ -2072,4 +2072,16 @@
     <string name="dg_ch_sort_number">By number</string>
     <string name="dg_ch_sort_az">A → Z</string>
     <string name="dg_ch_sort_recent">Recently watched first</string>
+    <string name="ver_title">Version · %1$s available</string>
+    <string name="ver_all">All (%1$s) ›</string>
+    <string name="ver_quality_unknown">Unknown quality</string>
+    <string name="ver_chip_selected">selected</string>
+    <string name="ver_panel_title">All versions</string>
+    <string name="ver_panel_count_movie">%1$s copies of this movie in your list</string>
+    <string name="ver_panel_count_series">%1$s copies of this series in your list</string>
+    <string name="ver_panel_hint_movie">OK picks the version, Back closes. Your choice is remembered for this movie.</string>
+    <string name="ver_panel_hint_series">OK picks the version, Back closes. Your choice is remembered for this series.</string>
+    <string name="ver_seen">Watched %1$s%%</string>
+    <string name="ver_series_note">Seasons and episodes follow the chosen version.</string>
+    <string name="ver_episodes_suffix">%1$s version</string>
 </resources>

@@ -103,7 +103,51 @@ class MovieDetailViewModel @Inject constructor(
     private val ratingsClient: com.ultratv.tv.nativeapp.data.tmdb.RatingsClient,
     private val fanart: com.ultratv.tv.nativeapp.data.extmeta.FanartRepository,
     private val profiles: com.ultratv.tv.nativeapp.data.profile.ProfileRepository,
+    private val titleVersions: com.ultratv.tv.nativeapp.data.versions.TitleVersions,
 ) : ViewModel() {
+
+    /** Versions (copies) du film : toutes celles du groupe, la choisie en tête ; null tant qu'inconnues, une seule copie = rangée absente. */
+    private val _versions = MutableStateFlow<com.ultratv.tv.nativeapp.data.versions.VersionSet?>(null)
+    val versions: StateFlow<com.ultratv.tv.nativeapp.data.versions.VersionSet?> = _versions.asStateFlow()
+
+    /** Copie d'où l'on vient (celle de la carte ouverte) : « Ma liste » reste attachée à elle, quelle que soit la version affichée. */
+    @Volatile var openedRemoteId: String? = null; private set
+
+    /**
+     * Choix d'une version : retenu pour ce titre (profil courant), puis la fiche affiche cette copie (en-tête, reprise, détails) ;
+     * « Regarder » lance alors cette copie. La progression reste attachée à la copie regardée.
+     */
+    fun selectVersion(remoteId: String) {
+        val set = _versions.value ?: return
+        val opt = set.options.firstOrNull { it.remoteId == remoteId } ?: return
+        if (opt.remoteId == set.selected.remoteId) return
+        val providerId = _m.value?.providerId ?: return
+        titleVersions.choose("MOVIE", providerId, set.groupKey, opt.remoteId)
+        _versions.value = set.copy(selected = opt)
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            val e = uiAttempt("movie", "version") { catalog.movieById(opt.entityId) }.getOrNull() ?: return@launch
+            _m.value = e
+            loadRest(e)
+        }
+    }
+
+    /**
+     * Versions du titre ouvert : les copies du même groupe (jamais celles d'une catégorie verrouillée ou masquée, sauf la copie ouverte).
+     * Renvoie la copie à AFFICHER : la version retenue pour ce titre, sinon celle commencée, sinon le représentant du groupe.
+     */
+    private suspend fun resolveShown(opened: MovieEntity): MovieEntity {
+        val vs = uiAttempt("movie", "versions") {
+            val hidden = kotlinx.coroutines.withTimeoutOrNull(3_000) { profiles.hiddenCategoryKeys.first() }
+            val locked = catalog.lockedCategoryIds(opened.providerId, "MOVIE")
+            titleVersions.forMovie(opened) { cat -> hidden != null && detailLockOf("MOVIE", opened.providerId, cat, locked, hidden, false) == DetailLock.NONE }
+        }.getOrNull()
+        _versions.value = vs
+        val chosen = if (vs == null || vs.selected.entityId == opened.id) opened
+            else uiAttempt("movie", "version") { catalog.movieById(vs.selected.entityId) }.getOrNull() ?: opened
+        _m.value = chosen
+        return chosen
+    }
 
     /** Logo et fond Fanart.tv (par identifiant TMDB) ; null tant qu'inconnus, hors appairage ou sans clé côté Worker. */
     private val _fanart = MutableStateFlow<com.ultratv.tv.nativeapp.data.extmeta.FanartArt?>(null)
@@ -152,6 +196,8 @@ class MovieDetailViewModel @Inject constructor(
 
     private var lastId = 0L
     private var loadJob: kotlinx.coroutines.Job? = null
+    /** Copie ouverte (celle de la carte) : le verrou parental s'évalue sur elle, la version affichée peut en différer. */
+    private var openedMovie: MovieEntity? = null
 
     /** Contrôle parental : tant que ce n'est pas [DetailLock.NONE], rien n'est chargé ni affiché (ni fond, ni affiche, ni synopsis). */
     private val _lock = MutableStateFlow(DetailLock.NONE)
@@ -164,9 +210,9 @@ class MovieDetailViewModel @Inject constructor(
         if (_lock.value != DetailLock.PIN) return
         unlocked = true
         _lock.value = DetailLock.NONE
-        val movie = _m.value ?: return
+        val movie = openedMovie ?: _m.value ?: return
         loadJob?.cancel()
-        loadJob = viewModelScope.launch { loadRest(movie) }
+        loadJob = viewModelScope.launch { loadRest(resolveShown(movie)) }
     }
 
     /** Sources complémentaires déjà signalées pendant cette visite (une ligne de journal par source, jamais une par appel). */
@@ -199,7 +245,10 @@ class MovieDetailViewModel @Inject constructor(
         loadJob = viewModelScope.launch {
             val read = uiAttempt("movie", "chargement") { catalog.movieById(id) }
             val m = read.getOrNull()
-            _m.value = m
+            // Retour du lecteur : la copie affichée (version choisie) reste en place jusqu'à la relecture des versions, sans saut d'en-tête.
+            if (!alreadyShown || m == null) _m.value = m
+            openedMovie = m
+            if (m != null) openedRemoteId = m.remoteId
             when {
                 read.isFailure -> {
                     _resume.value = 0L; _infoLoading.value = false
@@ -221,10 +270,12 @@ class MovieDetailViewModel @Inject constructor(
                 val hiddenKeys = kotlinx.coroutines.withTimeoutOrNull(3_000) { profiles.detailBlockedCategoryKeys.first() } ?: return@uiAttempt DetailLock.PIN
                 detailLockOf("MOVIE", movie.providerId, movie.categoryId, catalog.lockedCategoryIds(movie.providerId, "MOVIE"), hiddenKeys, unlocked)
             }.getOrDefault(if (unlocked) DetailLock.NONE else DetailLock.PIN)
+            // Versions : seulement fiche non protégée (une copie verrouillée ou masquée ne dévoile jamais une autre copie à sa place).
+            val shown = if (lk == DetailLock.NONE) resolveShown(movie) else movie
             _lock.value = lk
             _load.value = DetailLoad.Ready
             if (lk != DetailLock.NONE) return@launch
-            loadRest(movie)
+            loadRest(shown)
         }
     }
 
@@ -232,7 +283,9 @@ class MovieDetailViewModel @Inject constructor(
     private suspend fun loadRest(movie: MovieEntity): Unit = kotlinx.coroutines.coroutineScope {
         launch {
             _resume.value = uiAttempt("movie", "reprise") { history.resumePositionMs(movie.providerId, "MOVIE", movie.remoteId) }.getOrDefault(0L)
+            // Jamais une autre copie du même titre (versions), ni deux copies d'un même titre proche.
             _similar.value = uiAttempt("movie", "similaires") { catalog.similarMovies(movie.providerId, movie.remoteId, 12)?.second }.getOrNull().orEmpty()
+                .filter { movie.groupKey.isBlank() || it.groupKey != movie.groupKey }.distinctBy { it.groupKey.ifBlank { "#${it.id}" } }
         }
         // Détails (get_vod_info) en paresseux : cache Room d'abord, réseau seulement si périmé.
         _infoLoading.value = true
@@ -335,11 +388,19 @@ private fun MovieDetailBody(
             .filter { it.isNotEmpty() && T.presentable(it) != null }.distinct().take(6)
     }
     val skeleton = infoLoading && info == null
+    var versionsPanel by remember { mutableStateOf(false) }
+    // Versions (copies) du film : la rangée n'existe que s'il y en a au moins deux ; l'en-tête suit la version choisie.
+    val versionSet by vm.versions.collectAsState()
+    val versionsUi = remember(versionSet, D.lang) {
+        com.ultratv.tv.nativeapp.ui.detail.buildVersionsUi(versionSet, D, D.hourShort.replace("%d", "").trim(), D.minShort.replace("%d", "").trim())
+    }
+    // « Ma liste » reste attachée à la copie d'où l'on vient, quelle que soit la version affichée.
+    val favId = vm.openedRemoteId ?: movie.remoteId
 
     if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) {
         val M = com.ultratv.tv.nativeapp.ui.mobile.LocalMobileStrings.current
         val fav: com.ultratv.tv.nativeapp.ui.common.FavoriteToggleViewModel = hiltViewModel()
-        LaunchedEffect(movie.remoteId) { fav.set("MOVIE", movie.remoteId) }
+        LaunchedEffect(favId) { fav.set("MOVIE", favId) }
         val isFav by fav.isFav.collectAsState()
         // Bande-annonce : clé YouTube de la source (ou TMDB), lue dans l'appli par le lecteur intégré.
         val trailerKey = T.presentable(info?.trailer)?.let(com.ultratv.tv.nativeapp.data.tmdb.TmdbTrailer::keyOf)
@@ -357,6 +418,7 @@ private fun MovieDetailBody(
             }
             // Trakt : watchlist, vu / non vu, note (rien si le compte n'est pas lié).
             com.ultratv.tv.nativeapp.ui.trakt.TraktMovieActionsMobile(movie)
+            if (versionsUi != null) com.ultratv.tv.nativeapp.ui.detail.VersionGroup(versionsUi, onSelect = vm::selectVersion, onOpenAll = { versionsPanel = true }, chipMaxWidth = 240.dp)
             if (skeleton) { Skeleton(Modifier.fillMaxWidth().height(16.dp)); Skeleton(Modifier.fillMaxWidth().height(16.dp)); Skeleton(Modifier.width(200.dp).height(16.dp)) }
             else plot?.let { com.ultratv.tv.nativeapp.ui.mobile.ExpandableText(it) }
             if (people.isNotEmpty()) {
@@ -372,13 +434,18 @@ private fun MovieDetailBody(
             }
         }
         if (trailerOpen && trailerKey != null) com.ultratv.tv.nativeapp.ui.trailer.TrailerPlayer(trailerKey, title, onClose = { trailerOpen = false })
+        if (versionsPanel && versionsUi != null) com.ultratv.tv.nativeapp.ui.detail.VersionPanel(
+            versionsUi, titleLine = title, seriesNoun = false,
+            onPick = { vm.selectVersion(it); versionsPanel = false }, onClose = { versionsPanel = false },
+        )
         return
     }
 
     val similar by vm.similar.collectAsState()
     val playRequester = remember { FocusRequester() }
     var focused by remember { mutableStateOf(false) }
-    RequestInitialFocus(playRequester, hasFocus = { focused }, key = movie.id)
+    // Clé = identité de la fiche (l'écran), pas la copie affichée : choisir une version ne rejoue pas le focus initial.
+    RequestInitialFocus(playRequester, hasFocus = { focused }, key = movieId)
     val directors = remember(info) { T.presentable(info?.director).orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() && T.presentable(it) != null }.distinct().take(2) }
     val trailerKey = T.presentable(info?.trailer)?.let(com.ultratv.tv.nativeapp.data.tmdb.TmdbTrailer::keyOf)
     var trailerOpen by remember { mutableStateOf(false) }
@@ -390,8 +457,10 @@ private fun MovieDetailBody(
         D.resumeAt(formatClock(resume)),
         minutes?.let { mins -> ((mins * 60_000L - resume) / 60_000L).toInt().takeIf { it > 0 }?.let { D.remainingMin(it) } },
     ).joinToString(" · ")
-    val chips = remember(year, genre, quality, langBadge, seenBadge) {
-        listOfNotNull(year) + genre?.split(',', '/', '|', ';')?.map { it.trim() }?.filter { it.isNotEmpty() }?.distinct()?.take(3).orEmpty() + listOfNotNull(quality, langBadge, seenBadge)
+    // La pastille de qualité suit la version choisie (lue aussi dans le nom de sa catégorie), sinon celle du nom de la copie.
+    val shownQuality = versionsUi?.selected?.badge ?: quality
+    val chips = remember(year, genre, shownQuality, langBadge, seenBadge) {
+        listOfNotNull(year) + genre?.split(',', '/', '|', ';')?.map { it.trim() }?.filter { it.isNotEmpty() }?.distinct()?.take(3).orEmpty() + listOfNotNull(shownQuality, langBadge, seenBadge)
     }
     val ratingCells = buildList {
         (extRatings?.imdb ?: rating)?.let { add(com.ultratv.tv.nativeapp.ui.detail.RatingCell(String.format(java.util.Locale.ROOT, "%.1f", it), "IMDb")) }
@@ -406,6 +475,7 @@ private fun MovieDetailBody(
         trailerLabel = D.trailerLabel, progress = progress, progressLine = progressLine,
         cast = people.map { n -> com.ultratv.tv.nativeapp.ui.detail.CastUi(n, if (n in directors) D.directorLabel else null, photos[n.lowercase()]) },
         castTitle = D.castTitle, backDescription = MS.a11yBack, logo = art?.logo,
+        versions = versionsUi,
     )
     val similarSlot: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(16.design)) {
@@ -428,11 +498,12 @@ private fun MovieDetailBody(
             onTrailer = if (trailerKey != null) ({ trailerOpen = true }) else null,
             onBack = onBack, onOpenPerson = onOpenPerson,
             playRequester = playRequester, onPlayFocusChanged = { focused = it },
-            favorite = { com.ultratv.tv.nativeapp.ui.detail.FavoriteIconButton("MOVIE", movie.remoteId) },
+            favorite = { com.ultratv.tv.nativeapp.ui.detail.FavoriteIconButton("MOVIE", favId) },
             // Téléchargement hors ligne (file, pause, reprise, progression) puis Trakt (rien si le compte n'est pas lié).
             actionsExtra = { com.ultratv.tv.nativeapp.ui.downloads.MovieDownloadPill(movie) },
             afterActions = { com.ultratv.tv.nativeapp.ui.trakt.TraktMovieActions(movie) },
             below = if (similar.isNotEmpty()) similarSlot else null,
+            onSelectVersion = vm::selectVersion,
         )
         // Bande-annonce : surcouche plein écran (rendue par-dessus l'écran, focus piégé, Retour revient à la fiche).
         if (trailerOpen && trailerKey != null) com.ultratv.tv.nativeapp.ui.trailer.TrailerPlayer(trailerKey, title, onClose = { trailerOpen = false })

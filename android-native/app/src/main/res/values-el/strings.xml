@@ -1898,4 +1898,16 @@
     <string name="dg_ch_sort_number">Κατά αριθμό</string>
     <string name="dg_ch_sort_az">Α → Ω</string>
     <string name="dg_ch_sort_recent">Πρόσφατα προβληθέντα πρώτα</string>
+    <string name="ver_title">Έκδοση · %1$s διαθέσιμες</string>
+    <string name="ver_all">Όλες (%1$s) ›</string>
+    <string name="ver_quality_unknown">Άγνωστη ποιότητα</string>
+    <string name="ver_chip_selected">επιλεγμένη</string>
+    <string name="ver_panel_title">Όλες οι εκδόσεις</string>
+    <string name="ver_panel_count_movie">%1$s αντίγραφα αυτής της ταινίας στη λίστα σας</string>
+    <string name="ver_panel_count_series">%1$s αντίγραφα αυτής της σειράς στη λίστα σας</string>
+    <string name="ver_panel_hint_movie">Το OK επιλέγει την έκδοση, το Πίσω κλείνει. Η επιλογή διατηρείται για αυτή την ταινία.</string>
+    <string name="ver_panel_hint_series">Το OK επιλέγει την έκδοση, το Πίσω κλείνει. Η επιλογή διατηρείται για αυτή τη σειρά.</string>
+    <string name="ver_seen">Προβλήθηκε %1$s%%</string>
+    <string name="ver_series_note">Οι σεζόν και τα επεισόδια ακολουθούν την επιλεγμένη έκδοση.</string>
+    <string name="ver_episodes_suffix">έκδοση %1$s</string>
 </resources>

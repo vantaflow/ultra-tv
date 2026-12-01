@@ -2119,4 +2119,16 @@
     <string name="dg_ch_sort_number">حسب الرقم</string>
     <string name="dg_ch_sort_az">أ ← ي</string>
     <string name="dg_ch_sort_recent">الأحدث مشاهدة أولاً</string>
+    <string name="ver_title">النسخة · %1$s متاحة</string>
+    <string name="ver_all">الكل (%1$s) ‹</string>
+    <string name="ver_quality_unknown">جودة غير معروفة</string>
+    <string name="ver_chip_selected">مختارة</string>
+    <string name="ver_panel_title">كل النسخ</string>
+    <string name="ver_panel_count_movie">%1$s نسخ من هذا الفيلم في قائمتك</string>
+    <string name="ver_panel_count_series">%1$s نسخ من هذا المسلسل في قائمتك</string>
+    <string name="ver_panel_hint_movie">موافق يختار النسخة، رجوع يغلق. يُحفظ الاختيار لهذا الفيلم.</string>
+    <string name="ver_panel_hint_series">موافق يختار النسخة، رجوع يغلق. يُحفظ الاختيار لهذا المسلسل.</string>
+    <string name="ver_seen">تمت مشاهدة %1$s%%</string>
+    <string name="ver_series_note">المواسم والحلقات تتبع النسخة المختارة.</string>
+    <string name="ver_episodes_suffix">نسخة %1$s</string>
 </resources>

@@ -151,19 +151,19 @@ class IncrementalTable<T>(
         val MOVIES = IncrementalTable<MovieEntity>(
             "movie",
             listOf("providerId", "remoteId", "name", "poster", "categoryId", "streamUrl", "container", "year", "rating", "plot",
-                "title", "sortKey", "backdrop", "genre", "cast", "duration", "lang", "addedKey"),
+                "title", "sortKey", "backdrop", "genre", "cast", "duration", "lang", "addedKey", "groupKey", "repScore"),
             keepIfNull = setOf("plot", "backdrop", "genre", "cast", "duration"),
             values = { m -> listOf(m.providerId, m.remoteId, m.name, m.poster, m.categoryId, m.streamUrl, m.container, m.year, m.rating, m.plot,
-                m.title, m.sortKey, m.backdrop, m.genre, m.cast, m.duration, m.lang, m.addedKey) },
+                m.title, m.sortKey, m.backdrop, m.genre, m.cast, m.duration, m.lang, m.addedKey, m.groupKey, m.repScore) },
             remoteIdOf = { it.remoteId },
         )
         val SERIES = IncrementalTable<SeriesEntity>(
             "series",
             listOf("providerId", "remoteId", "name", "poster", "categoryId", "year", "rating", "plot",
-                "title", "sortKey", "backdrop", "genre", "cast", "lang", "addedKey"),
+                "title", "sortKey", "backdrop", "genre", "cast", "lang", "addedKey", "groupKey", "repScore"),
             keepIfNull = setOf("plot", "backdrop", "genre", "cast"),
             values = { s -> listOf(s.providerId, s.remoteId, s.name, s.poster, s.categoryId, s.year, s.rating, s.plot,
-                s.title, s.sortKey, s.backdrop, s.genre, s.cast, s.lang, s.addedKey) },
+                s.title, s.sortKey, s.backdrop, s.genre, s.cast, s.lang, s.addedKey, s.groupKey, s.repScore) },
             remoteIdOf = { it.remoteId },
         )
     }
