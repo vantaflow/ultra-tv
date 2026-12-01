@@ -972,7 +972,7 @@ class GoogleTvSync @Inject constructor(
 
     private companion object {
         /** Sur-échantillonnage des requêtes « toutes les copies » (voir CatalogRepository.latestMoviesCopies). */
-        const val COPIES = com.ultratv.tv.nativeapp.data.repo.CatalogRepository.COPIES
+        const val COPIES = com.ultratv.tv.nativeapp.data.repo.CATALOG_COPIES
         const val K_ASK_BROWSABLE = "ask_browsable_keys"
         const val K_OPTIONAL_KEYS = "optional_channel_keys"
         const val K_NEWS_CHANNEL = "news_channel_id"
