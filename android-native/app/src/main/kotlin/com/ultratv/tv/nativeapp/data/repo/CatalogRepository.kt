@@ -59,6 +59,18 @@ class CatalogRepository @Inject constructor(
     fun topRatedMovies(pid: Long, limit: Int): Flow<List<MovieEntity>> = movieDao.observeTopRated(pid, limit)
     fun topRatedSeries(pid: Long, limit: Int): Flow<List<com.ultratv.tv.nativeapp.data.db.SeriesEntity>> = seriesDao.observeTopRated(pid, limit)
 
+    /*
+     * Variantes « toutes les copies » pour les rangées filtrées en Kotlin par le profil (HomeGuard) : [COPIES] fois plus de lignes que
+     * demandé, car plusieurs copies d'un même titre se suivent ; l'appelant filtre PUIS choisit la copie
+     * ([com.ultratv.tv.nativeapp.data.versions.bestCopies]) et tronque. Un titre n'est ainsi jamais perdu parce que sa meilleure copie est masquée.
+     */
+    fun heroSeriesCopies(pid: Long, limit: Int): Flow<List<com.ultratv.tv.nativeapp.data.db.SeriesEntity>> = seriesDao.observeHeroesCopies(pid, limit * COPIES)
+    fun heroMovieCopies(pid: Long, limit: Int): Flow<List<MovieEntity>> = movieDao.observeHeroesCopies(pid, limit * COPIES)
+    fun latestMoviesCopies(pid: Long, limit: Int): Flow<List<MovieEntity>> = movieDao.observeLatestCopies(pid, limit * COPIES)
+    fun latestSeriesCopies(pid: Long, limit: Int): Flow<List<com.ultratv.tv.nativeapp.data.db.SeriesEntity>> = seriesDao.observeLatestCopies(pid, limit * COPIES)
+    fun topRatedMoviesCopies(pid: Long, limit: Int): Flow<List<MovieEntity>> = movieDao.observeTopRatedCopies(pid, limit * COPIES)
+    fun topRatedSeriesCopies(pid: Long, limit: Int): Flow<List<com.ultratv.tv.nativeapp.data.db.SeriesEntity>> = seriesDao.observeTopRatedCopies(pid, limit * COPIES)
+
     /** Image paysage TMDB déjà connue (cache de l'enrichissement), sans requête réseau. */
     suspend fun cachedTmdbBackdrop(m: MovieEntity): String? = tmdb.cachedBackdrop(com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE, m.providerId, m.remoteId)
 
@@ -439,6 +451,9 @@ data class SearchResults(
     val fuzzy: Boolean = false,
 ) {
     companion object {
+        /** Sur-échantillonnage des requêtes « toutes les copies » (voir [latestMoviesCopies]). */
+        const val COPIES = 3
+
         /** Fusion de résultats de plusieurs sources : mêmes listes concaténées dans l'ordre des sources (le classement est refait à l'affichage). */
         fun merge(all: List<SearchResults>): SearchResults = SearchResults(
             channels = all.flatMap { it.channels },

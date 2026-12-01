@@ -1,5 +1,6 @@
 package com.ultratv.tv.nativeapp.data.tv
 
+import com.ultratv.tv.nativeapp.data.versions.bestCopies
 import android.content.BroadcastReceiver
 import android.content.ContentUris
 import android.content.Context
@@ -313,23 +314,23 @@ class GoogleTvSync @Inject constructor(
         fun stamp(pid: Long) = providerDao.observeCatalogStamp(pid).distinctUntilChanged()
         optional(TvHomeChannel.NEW_MOVIES, 5_000) { _, pid ->
             combine(stamp(pid), rowGuard(pid)) { _, g -> g }.map { g ->
-                TvChannelPlan.selectVod(movies.latest(pid, TvChannelPlan.FETCH).map(::vodOf), g).map { TvChannelPlan.vodProgram("NEWMOVIES", it) }
+                TvChannelPlan.selectVod(movies.latestCopies(pid, TvChannelPlan.FETCH * COPIES).bestCopies { TvChannelPlan.allowed(vodOf(it), g) }.map(::vodOf), g).map { TvChannelPlan.vodProgram("NEWMOVIES", it) }
             }
         }
         optional(TvHomeChannel.NEW_SERIES, 5_000) { _, pid ->
             combine(stamp(pid), rowGuard(pid)) { _, g -> g }.map { g ->
-                TvChannelPlan.selectVod(seriesDao.latest(pid, TvChannelPlan.FETCH).map(::vodOf), g).map { TvChannelPlan.vodProgram("NEWSERIES", it) }
+                TvChannelPlan.selectVod(seriesDao.latestCopies(pid, TvChannelPlan.FETCH * COPIES).bestCopies { TvChannelPlan.allowed(vodOf(it), g) }.map(::vodOf), g).map { TvChannelPlan.vodProgram("NEWSERIES", it) }
             }
         }
         optional(TvHomeChannel.TOP_RATED_MOVIES, 5_000) { _, pid ->
             combine(stamp(pid), rowGuard(pid)) { _, g -> g }.map { g ->
-                TvChannelPlan.selectVod(movies.observeTopRated(pid, TvChannelPlan.FETCH).first().map(::vodOf), g).map { TvChannelPlan.vodProgram("TOPMOVIES", it) }
+                TvChannelPlan.selectVod(movies.observeTopRatedCopies(pid, TvChannelPlan.FETCH * COPIES).first().bestCopies { TvChannelPlan.allowed(vodOf(it), g) }.map(::vodOf), g).map { TvChannelPlan.vodProgram("TOPMOVIES", it) }
             }
         }
         optional(TvHomeChannel.TOP10, 5_000) { _, pid ->
             combine(traktMatcher.get().rows(flowOf(pid)), stamp(pid), rowGuard(pid)) { rows, _, g -> rows to g }.map { (rows, g) ->
                 val trending = trendingVods(rows.trending)
-                val top = movies.observeTopRated(pid, TvChannelPlan.FETCH).first().map(::vodOf)
+                val top = movies.observeTopRatedCopies(pid, TvChannelPlan.FETCH * COPIES).first().bestCopies { TvChannelPlan.allowed(vodOf(it), g) }.map(::vodOf)
                 TvChannelPlan.top10(trending, top, g).map { TvChannelPlan.vodProgram("TOP10", it) }
             }
         }
@@ -459,8 +460,8 @@ class GoogleTvSync @Inject constructor(
 
     /** Derniers ajouts que les rangées de l'accueil montrent au profil actif (ni masqués, ni verrouillés, ni adultes). */
     private suspend fun latestNow(pid: Long, guard: com.ultratv.tv.nativeapp.ui.home.HomeGuard): List<NewsChannelPlan.Item> {
-        val ms = movies.latest(pid, NewsChannelPlan.FETCH)
-        val ss = seriesDao.latest(pid, NewsChannelPlan.FETCH)
+        val ms = movies.latestCopies(pid, NewsChannelPlan.FETCH * COPIES).bestCopies { guard.allows("MOVIE", it.providerId, it.categoryId, it.title) }
+        val ss = seriesDao.latestCopies(pid, NewsChannelPlan.FETCH * COPIES).bestCopies { guard.allows("SERIES", it.providerId, it.categoryId, it.title) }
         return NewsChannelPlan.select(
             NewsChannelPlan.visible(ms.map { NewsChannelPlan.Item(NewsChannelPlan.Kind.MOVIE, it.providerId, it.remoteId, it.title, it.poster, it.addedKey, it.backdrop, it.categoryId) }, guard),
             NewsChannelPlan.visible(ss.map { NewsChannelPlan.Item(NewsChannelPlan.Kind.SERIES, it.providerId, it.remoteId, it.title, it.poster, it.addedKey, it.backdrop, it.categoryId) }, guard),
@@ -970,6 +971,8 @@ class GoogleTvSync @Inject constructor(
     }
 
     private companion object {
+        /** Sur-échantillonnage des requêtes « toutes les copies » (voir CatalogRepository.latestMoviesCopies). */
+        const val COPIES = com.ultratv.tv.nativeapp.data.repo.CatalogRepository.COPIES
         const val K_ASK_BROWSABLE = "ask_browsable_keys"
         const val K_OPTIONAL_KEYS = "optional_channel_keys"
         const val K_NEWS_CHANNEL = "news_channel_id"

@@ -18,9 +18,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Remplissage DIFFÉRÉ de `groupKey` / `repScore` des films et séries déjà en base avant la migration 25 → 26 (celle-ci n'ajoute que les
+ * Remplissage DIFFÉRÉ de `groupKey` / `repScore` des films et séries déjà en base avant la migration 24 → 25 (celle-ci n'ajoute que les
  * colonnes : calculer 180 000 clés en Kotlin pendant l'ouverture de la base bloquerait le démarrage d'une box). En tâche de fond, par
- * lots (une transaction chacun, une courte pause entre deux), puis recalcul des représentants de chaque source touchée.
+ * lots (clés calculées HORS transaction, puis écriture du lot en transaction courte, une pause entre deux), puis recalcul des
+ * représentants de CHAQUE source à chaque lancement (auto-cicatrisation : appli tuée entre une suppression et le recalcul), par tranches courtes.
  *
  * Fiable parce qu'AUTO-CICATRISANT : le travail restant se lit dans la base (`groupKey` vide), pas dans un drapeau mémorisé ; une
  * interruption (appli tuée) est reprise au lancement suivant. Les synchros écrivent directement la clé : elles ne créent plus de ligne vide.
@@ -45,36 +46,39 @@ class GroupKeyBackfill @Inject constructor(
         }
     }
 
-    /** Remplit films puis séries, recalcule les représentants des sources touchées ; renvoie le nombre de lignes remplies. */
+    /** Remplit films puis séries, recalcule les représentants de toutes les sources ; renvoie le nombre de lignes remplies. */
     suspend fun runNow(batch: Int = BATCH, pauseMs: Long = PAUSE_MS): Int = lock.withLock {
-        val moviePids = HashSet<Long>(); val seriesPids = HashSet<Long>()
         var total = 0
+        val ids = providers.allIds()
         // Source par source : la requête passe par l'index (providerId, groupKey) ; sans lui, chaque lancement relirait toute la table.
-        for (pid in providers.allIds()) {
+        for (pid in ids) {
             while (true) {
                 val rows = movieDao.pendingGroupKeys(pid, batch)
                 if (rows.isEmpty()) break
                 write(rows, series = false) { id, key, score -> movieDao.setGroupKey(id, key, score) }
-                moviePids += pid; total += rows.size
+                total += rows.size
                 if (pauseMs > 0) delay(pauseMs)
             }
             while (true) {
                 val rows = seriesDao.pendingGroupKeys(pid, batch)
                 if (rows.isEmpty()) break
                 write(rows, series = true) { id, key, score -> seriesDao.setGroupKey(id, key, score) }
-                seriesPids += pid; total += rows.size
+                total += rows.size
                 if (pauseMs > 0) delay(pauseMs)
             }
         }
-        moviePids.forEach { movieDao.refreshGroupReps(it) }
-        seriesPids.forEach { seriesDao.refreshGroupReps(it) }
+        // Toujours, même sans clé vide : un recalcul interrompu (appli tuée) se rattrape ici. Tranches courtes, jamais un long verrou d'écriture.
+        for (pid in ids) {
+            movieDao.refreshGroupReps(pid, pauseMs = pauseMs)
+            seriesDao.refreshGroupReps(pid, pauseMs = pauseMs)
+        }
         total
     }
 
+    /** Clés et scores calculés HORS transaction (CPU), puis le lot écrit en une transaction courte (verrou d'écriture tenu le moins possible). */
     private suspend fun write(rows: List<GroupKeyRow>, series: Boolean, set: suspend (Long, String, Int) -> Unit) {
-        db.withTransaction {
-            for (r in rows) set(r.id, TitleGroup.keyOf(r.name, r.year, series), VersionQuality.score(r.poster, r.name))
-        }
+        val computed = rows.map { Triple(it.id, TitleGroup.keyOf(it.name, it.year, series), VersionQuality.score(it.poster, it.name)) }
+        db.withTransaction { for ((id, key, score) in computed) set(id, key, score) }
     }
 
     private companion object {
