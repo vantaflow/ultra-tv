@@ -2050,4 +2050,16 @@
     <string name="dg_ch_sort_number">Por número</string>
     <string name="dg_ch_sort_az">A → Z</string>
     <string name="dg_ch_sort_recent">Vistos recientemente primero</string>
+    <string name="ver_title">Versión · %1$s disponibles</string>
+    <string name="ver_all">Todas (%1$s) ›</string>
+    <string name="ver_quality_unknown">Calidad desconocida</string>
+    <string name="ver_chip_selected">elegida</string>
+    <string name="ver_panel_title">Todas las versiones</string>
+    <string name="ver_panel_count_movie">%1$s copias de esta película en tu lista</string>
+    <string name="ver_panel_count_series">%1$s copias de esta serie en tu lista</string>
+    <string name="ver_panel_hint_movie">OK elige la versión, Atrás cierra. La elección se recuerda para esta película.</string>
+    <string name="ver_panel_hint_series">OK elige la versión, Atrás cierra. La elección se recuerda para esta serie.</string>
+    <string name="ver_seen">Visto al %1$s %%</string>
+    <string name="ver_series_note">Las temporadas y los episodios siguen la versión elegida.</string>
+    <string name="ver_episodes_suffix">versión %1$s</string>
 </resources>

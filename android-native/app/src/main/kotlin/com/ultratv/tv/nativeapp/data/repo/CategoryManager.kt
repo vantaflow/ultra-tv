@@ -9,6 +9,7 @@ import com.ultratv.tv.nativeapp.data.db.MovieDao
 import com.ultratv.tv.nativeapp.data.db.SeriesDao
 import com.ultratv.tv.nativeapp.data.db.UltraDb
 import com.ultratv.tv.nativeapp.data.db.observeCategoryCounts
+import com.ultratv.tv.nativeapp.data.db.refreshGroupReps
 import com.ultratv.tv.nativeapp.data.sync.SyncCoordinator
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -68,6 +69,8 @@ class CategoryManager @Inject constructor(
                 if (!enabled) when (kind) { "LIVE" -> channelDao.deleteForCategories(pid, chunk); "MOVIE" -> movieDao.deleteForCategories(pid, chunk); else -> seriesDao.deleteForCategories(pid, chunk) }
             }
         }
+        // Copies retirées avec la catégorie : un titre dont le représentant a disparu doit en retrouver un.
+        if (!enabled) { if (kind == "MOVIE") movieDao.refreshGroupReps(pid) else if (kind == "SERIES") seriesDao.refreshGroupReps(pid) }
         if (enabled) sync.requestCategories(pid, kind, ids)
     }
 

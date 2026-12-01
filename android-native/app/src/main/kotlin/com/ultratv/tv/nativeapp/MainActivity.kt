@@ -123,6 +123,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var recordingScheduler: dagger.Lazy<com.ultratv.tv.nativeapp.data.recording.RecordingScheduler>
     @Inject lateinit var cloudSync: dagger.Lazy<com.ultratv.tv.nativeapp.data.config.CloudSyncManager>
     @Inject lateinit var remindersScheduler: dagger.Lazy<com.ultratv.tv.nativeapp.data.reminders.RemindersScheduler>
+    @Inject lateinit var groupKeyBackfill: dagger.Lazy<com.ultratv.tv.nativeapp.data.repo.GroupKeyBackfill>
     @Inject lateinit var googleTv: dagger.Lazy<com.ultratv.tv.nativeapp.data.tv.GoogleTvSync>
     @Inject lateinit var phoneRemote: dagger.Lazy<com.ultratv.tv.nativeapp.data.remote.RemoteController>
     @Inject lateinit var remoteBus: com.ultratv.tv.nativeapp.data.remote.RemoteBus
@@ -436,6 +437,10 @@ class MainActivity : ComponentActivity() {
             if (!shownInTime) RemoteLog.warn("startup", "synchro de démarrage lancée sans premier écran (plafond ${com.ultratv.tv.nativeapp.ui.startup.StartupSyncGate.CAP_MS} ms)")
             // Marge après l'affichage : laisse l'accueil faire son premier rendu.
             if (shownInTime) kotlinx.coroutines.delay(1_500)
+
+            // Versions d'un titre : clés de regroupement des copies remplies en tâche de fond, par lots, APRÈS le premier écran
+            // (sans effet une fois fait ; reprise au lancement suivant si interrompue). Le remplissage lui-même attend encore quelques secondes.
+            runCatching { groupKeyBackfill.get().ensure(delayMs = 5_000) }
 
             // (Re-)apply the background sync schedule from the stored prefs
             // every time the app starts so a re-install / OS restart picks up

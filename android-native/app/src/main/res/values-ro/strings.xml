@@ -1917,4 +1917,16 @@
     <string name="dg_ch_sort_number">După număr</string>
     <string name="dg_ch_sort_az">A → Z</string>
     <string name="dg_ch_sort_recent">Cele văzute recent primele</string>
+    <string name="ver_title">Versiune · %1$s disponibile</string>
+    <string name="ver_all">Toate (%1$s) ›</string>
+    <string name="ver_quality_unknown">Calitate necunoscută</string>
+    <string name="ver_chip_selected">aleasă</string>
+    <string name="ver_panel_title">Toate versiunile</string>
+    <string name="ver_panel_count_movie">%1$s copii ale acestui film în lista ta</string>
+    <string name="ver_panel_count_series">%1$s copii ale acestui serial în lista ta</string>
+    <string name="ver_panel_hint_movie">OK alege versiunea, Înapoi închide. Alegerea este reținută pentru acest film.</string>
+    <string name="ver_panel_hint_series">OK alege versiunea, Înapoi închide. Alegerea este reținută pentru acest serial.</string>
+    <string name="ver_seen">Vizionat %1$s%%</string>
+    <string name="ver_series_note">Sezoanele și episoadele urmează versiunea aleasă.</string>
+    <string name="ver_episodes_suffix">versiunea %1$s</string>
 </resources>

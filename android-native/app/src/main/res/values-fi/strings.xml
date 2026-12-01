@@ -1868,4 +1868,16 @@
     <string name="dg_ch_sort_number">Numeron mukaan</string>
     <string name="dg_ch_sort_az">A → Ö</string>
     <string name="dg_ch_sort_recent">Viimeksi katsotut ensin</string>
+    <string name="ver_title">Versio · %1$s saatavilla</string>
+    <string name="ver_all">Kaikki (%1$s) ›</string>
+    <string name="ver_quality_unknown">Tuntematon laatu</string>
+    <string name="ver_chip_selected">valittu</string>
+    <string name="ver_panel_title">Kaikki versiot</string>
+    <string name="ver_panel_count_movie">Listallasi on %1$s kopiota tästä elokuvasta</string>
+    <string name="ver_panel_count_series">Listallasi on %1$s kopiota tästä sarjasta</string>
+    <string name="ver_panel_hint_movie">OK valitsee version, Takaisin sulkee. Valinta muistetaan tälle elokuvalle.</string>
+    <string name="ver_panel_hint_series">OK valitsee version, Takaisin sulkee. Valinta muistetaan tälle sarjalle.</string>
+    <string name="ver_seen">Katsottu %1$s%%</string>
+    <string name="ver_series_note">Tuotantokaudet ja jaksot seuraavat valittua versiota.</string>
+    <string name="ver_episodes_suffix">versio %1$s</string>
 </resources>

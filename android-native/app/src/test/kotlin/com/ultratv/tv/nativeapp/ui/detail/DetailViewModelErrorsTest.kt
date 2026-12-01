@@ -85,7 +85,7 @@ class DetailViewModelErrorsTest {
     private class Wiring(
         val catalog: CatalogRepository, val history: HistoryRepository, val tmdb: TmdbRepository, val trakt: TraktLibraryRepository,
         val ratings: RatingsClient, val fanart: FanartRepository, val tvMaze: TvMazeRepository, val seasons: TmdbSeasonRepository,
-        val profiles: ProfileRepository,
+        val profiles: ProfileRepository, val versions: com.ultratv.tv.nativeapp.data.versions.TitleVersions,
     )
 
     private lateinit var w: Wiring
@@ -122,6 +122,10 @@ class DetailViewModelErrorsTest {
             catalog, HistoryRepository(db.watchHistoryDao(), profiles, db.seriesDao()), tmdb, trakt,
             RatingsClient(ok, DeviceTokenStore(ctx.getSharedPreferences("t", Context.MODE_PRIVATE), FakeCipher()), prefs),
             FanartRepository(ext), TvMazeRepository(ext), TmdbSeasonRepository(tmdbApi, tmdb, ctx), profiles,
+            com.ultratv.tv.nativeapp.data.versions.TitleVersions(
+                db.movieDao(), db.seriesDao(), db.categoryDao(), db.watchHistoryDao(), profiles,
+                com.ultratv.tv.nativeapp.data.versions.VersionChoiceStore(ctx.getSharedPreferences("vc", Context.MODE_PRIVATE)) { 1L },
+            ),
         )
         providerId = runBlocking {
             // DAO brut : mot de passe en clair en base (le Keystore Android n'existe pas sur la JVM de test).
@@ -142,8 +146,8 @@ class DetailViewModelErrorsTest {
         UiLog.sink = null; Locale.setDefault(savedLocale); runCatching { db.close() }
     }
 
-    private fun movieVm() = MovieDetailViewModel(w.catalog, PlaybackContext(), w.history, w.tmdb, w.trakt, w.ratings, w.fanart, w.profiles).also { vms += it }
-    private fun seriesVm() = SeriesDetailViewModel(w.catalog, PlaybackContext(), w.history, w.tmdb, w.trakt, w.ratings, w.fanart, w.tvMaze, w.seasons, w.profiles).also { vms += it }
+    private fun movieVm() = MovieDetailViewModel(w.catalog, PlaybackContext(), w.history, w.tmdb, w.trakt, w.ratings, w.fanart, w.profiles, w.versions).also { vms += it }
+    private fun seriesVm() = SeriesDetailViewModel(w.catalog, PlaybackContext(), w.history, w.tmdb, w.trakt, w.ratings, w.fanart, w.tvMaze, w.seasons, w.profiles, w.versions).also { vms += it }
 
     private fun addMovie(id: Long = 10, cat: String? = null) = runBlocking {
         db.movieDao().upsertAll(listOf(MovieEntity(id = id, providerId = providerId, remoteId = if (id == 10L) "55" else "5$id", name = "Orbite basse", poster = null, categoryId = cat, streamUrl = "http://h:8080/movie/jean/s3cret/55.mkv", container = "mkv", year = 2024, rating = null, plot = null)))

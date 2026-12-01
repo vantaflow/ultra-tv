@@ -44,6 +44,7 @@ import com.ultratv.tv.nativeapp.data.db.EpisodeEntity
 import com.ultratv.tv.nativeapp.i18n.LocalDs
 import com.ultratv.tv.nativeapp.i18n.LocalStrings
 import com.ultratv.tv.nativeapp.i18n.trailerLabel
+import com.ultratv.tv.nativeapp.i18n.versionSeriesNote
 import com.ultratv.tv.nativeapp.ui.common.FavoriteButton
 import com.ultratv.tv.nativeapp.ui.common.RequestInitialFocus
 import com.ultratv.tv.nativeapp.ui.common.design
@@ -95,6 +96,8 @@ private fun SeriesDetailBody(
     val trailerUrl by vm.trailer.collectAsState()
     val logo by vm.logo.collectAsState()
     val epLine by vm.episodeLine.collectAsState()
+    val versionSet by vm.versions.collectAsState()
+    var versionsPanel by remember { mutableStateOf(false) }
     // Bande-annonce : lue dans l'appli (lecteur intégré), jamais dans l'appli ou le site YouTube.
     val trailerKey = remember(trailerUrl) { trailerUrl?.let(com.ultratv.tv.nativeapp.data.tmdb.TmdbTrailer::keyOf) }
     var trailerOpen by remember { mutableStateOf(false) }
@@ -137,12 +140,19 @@ private fun SeriesDetailBody(
         playOnline(u, t)
     }
 
+    // Versions (copies) de la série : la rangée n'existe que s'il y en a au moins deux ; les saisons et épisodes suivent la version choisie.
+    val versionsUi = remember(versionSet, D.lang) {
+        com.ultratv.tv.nativeapp.ui.detail.buildVersionsUi(versionSet, D, D.hourShort.replace("%d", "").trim(), D.minShort.replace("%d", "").trim(), com.ultratv.tv.nativeapp.data.versions.VersionLogic.SERIES_SLOTS)
+    }
+    // « Ma liste » reste attachée à la copie d'où l'on vient, quelle que soit la version affichée.
+    val favId = vm.openedRemoteId ?: series.remoteId
+
     if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) {
         val M = com.ultratv.tv.nativeapp.ui.mobile.LocalMobileStrings.current
         val tc = com.ultratv.tv.nativeapp.data.repo.TitleCleaner
         val twoPane = com.ultratv.tv.nativeapp.ui.mobile.usesTwoPane(com.ultratv.tv.nativeapp.ui.common.LocalUiWidthDp.current)
         val fav: com.ultratv.tv.nativeapp.ui.common.FavoriteToggleViewModel = hiltViewModel()
-        LaunchedEffect(series.remoteId) { fav.set("SERIES", series.remoteId) }
+        LaunchedEffect(favId) { fav.set("SERIES", favId) }
         val isFav by fav.isFav.collectAsState()
         val info: @Composable ColumnScope.() -> Unit = {
             Text(tc.tidy(series.title), color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 31.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
@@ -157,6 +167,9 @@ private fun SeriesDetailBody(
             com.ultratv.tv.nativeapp.ui.mobile.MobileActionTile(Icons.Heart, if (isFav) M.inMyList else M.myList, { fav.toggle() }, Modifier.fillMaxWidth(), active = isFav, fill = isFav)
             if (trailerKey != null) com.ultratv.tv.nativeapp.ui.mobile.MobileActionTile(com.ultratv.tv.nativeapp.ui.mobile.MobileIcons.Trailer, D.trailerLabel, { trailerOpen = true }, Modifier.fillMaxWidth())
             com.ultratv.tv.nativeapp.ui.trakt.TraktSeriesButton(series, eps, activeSeason, touch = true)
+            if (versionsUi != null) com.ultratv.tv.nativeapp.ui.detail.VersionGroup(
+                versionsUi, onSelect = vm::selectVersion, onOpenAll = { versionsPanel = true }, note = D.versionSeriesNote, chipMaxWidth = 240.dp,
+            )
             tc.presentable(series.plot)?.let { com.ultratv.tv.nativeapp.ui.mobile.ExpandableText(it) }
         }
         val episodes: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
@@ -207,6 +220,10 @@ private fun SeriesDetailBody(
             com.ultratv.tv.nativeapp.ui.mobile.MobileBackButton(onBack, Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 8.dp).windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.Companion.statusBars).testTag("dt-back"))
         }
         if (trailerOpen && trailerKey != null) com.ultratv.tv.nativeapp.ui.trailer.TrailerPlayer(trailerKey, tc.tidy(series.title), onClose = { trailerOpen = false })
+        if (versionsPanel && versionsUi != null) com.ultratv.tv.nativeapp.ui.detail.VersionPanel(
+            versionsUi, titleLine = tc.tidy(series.title), seriesNoun = true,
+            onPick = { vm.selectVersion(it); versionsPanel = false }, onClose = { versionsPanel = false },
+        )
         return
     }
 
@@ -216,12 +233,13 @@ private fun SeriesDetailBody(
             progress = progress, traktSeen = traktSeen, ratings = extRatings, trailerUrl = trailerUrl, downloads = downloads, loading = loading,
             episodesError = epError, logo = logo,
             episodeLine = remember(epLine, D.lang) { com.ultratv.tv.nativeapp.ui.detail.episodeLineText(D, epLine, System.currentTimeMillis()) },
+            versions = versionsUi, favoriteRemoteId = vm.openedRemoteId,
         ),
         onSeason = { season = it },
         onPlayTarget = { target?.let { vm.playEpisode(series.name, series.remoteId, series.providerId, it, onPlayEpisode) } },
         onPlayEpisode = { vm.playEpisode(series.name, series.remoteId, series.providerId, it, onPlayEpisode) },
         onOpenPerson = onOpenPerson,
-        dlVm = dlVm, dlStrings = dlStrings, onBack = onBack, onRetryEpisodes = vm::retryEpisodes,
+        dlVm = dlVm, dlStrings = dlStrings, onBack = onBack, onRetryEpisodes = vm::retryEpisodes, onSelectVersion = vm::selectVersion,
     )
 }
 
