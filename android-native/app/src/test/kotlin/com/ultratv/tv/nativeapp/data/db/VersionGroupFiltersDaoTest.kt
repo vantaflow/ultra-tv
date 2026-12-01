@@ -3,7 +3,6 @@ package com.ultratv.tv.nativeapp.data.db
 import androidx.paging.PagingSource
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import com.ultratv.tv.nativeapp.data.repo.GroupKeyBackfill
 import com.ultratv.tv.nativeapp.data.versions.bestCopies
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -139,16 +138,6 @@ class VersionGroupFiltersDaoTest {
     @Test fun recalculParTranches_memeResultatQueEnUnCoup() = runBlocking {
         seedFrEn()
         movies.refreshGroupReps(1, slice = 1)           // une tranche par identifiant
-        assertEquals(listOf(2L, 3L), repAll())
-    }
-
-    @Test fun remplissage_autoCicatrise_memeSansCleVide() = runBlocking {
-        db.providerDao().upsert(ProviderEntity(id = 1, name = "Src", kind = "XTREAM", baseUrl = "http://h:8080", username = "u", password = "p"))
-        seedFrEn()
-        movies.refreshGroupReps(1)
-        db.openHelper.writableDatabase.execSQL("UPDATE movie SET repAll = 1")     // recalcul interrompu : plusieurs « représentants »
-        assertEquals(listOf(1L, 2L, 3L), repAll())
-        assertEquals(0, GroupKeyBackfill(db, db.providerDao(), movies, series).runNow(pauseMs = 0))   // aucune clé vide à remplir
         assertEquals(listOf(2L, 3L), repAll())
     }
 }

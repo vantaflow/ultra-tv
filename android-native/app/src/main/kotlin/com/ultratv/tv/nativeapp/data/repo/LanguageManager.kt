@@ -85,8 +85,6 @@ class LanguageManager @Inject constructor(
                     if (on.isNotEmpty()) { reopened = true; langDisabled.remove(p.id, kind, on) }
                 }
             }
-            // Copies retirées avec les catégories d'une langue : représentants de groupe recalculés.
-            if (purged) { movieDao.refreshGroupReps(p.id); seriesDao.refreshGroupReps(p.id) }
             if (reopened) resync += p.id
         }
         return Outcome(purged, resync)
