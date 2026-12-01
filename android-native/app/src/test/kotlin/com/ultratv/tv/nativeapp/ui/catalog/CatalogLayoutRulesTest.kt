@@ -34,6 +34,23 @@ class CatalogLayoutRulesTest {
         assertEquals(6, CatalogLayoutRules.effectiveForLabel(6, split = true))
     }
 
+    @Test fun debordementDeLAfficheFocalisee() {
+        // 200 de large, ×1,15 : 15 de chaque côté + contour ; 22,5 en hauteur (2:3) + contour.
+        assertEquals(25f, CatalogLayoutRules.focusOverflowX(200f, 10f), 0.01f)
+        assertEquals(32.5f, CatalogLayoutRules.focusOverflowY(200f, 10f), 0.01f)
+    }
+
+    @Test fun defilementAvecMarge() {
+        // Visible avec sa marge : pas de défilement.
+        assertEquals(0f, CatalogLayoutRules.scrollWithMargin(40f, 300f, 1000f, 30f), 0.01f)
+        // Collée en haut : on remonte de la marge manquante.
+        assertEquals(-30f, CatalogLayoutRules.scrollWithMargin(0f, 300f, 1000f, 30f), 0.01f)
+        // Dépasse en bas : on descend jusqu'à laisser la marge sous l'affiche.
+        assertEquals(130f, CatalogLayoutRules.scrollWithMargin(800f, 300f, 1000f, 30f), 0.01f)
+        // Trop grande pour la zone : début aligné (marge comprise).
+        assertEquals(170f, CatalogLayoutRules.scrollWithMargin(200f, 1000f, 1000f, 30f), 0.01f)
+    }
+
     @Test fun premiereLigne_pourLeFocusVersLaBande() {
         assertTrue(CatalogLayoutRules.isFirstRow(0, 7))
         assertTrue(CatalogLayoutRules.isFirstRow(6, 7))
