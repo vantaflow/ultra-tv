@@ -366,6 +366,19 @@ fun Modifier.rowBleedStart(bleed: androidx.compose.ui.unit.Dp): Modifier = this.
     layout(w, placeable.height) { placeable.place(-extra, 0) }
 }
 
+/**
+ * Comme [rowBleedStart], des deux côtés : la grille est élargie de [bleed] à gauche et à droite puis recentrée, les
+ * cellules restent à la même place mais la zone de rognage déborde d'autant. À combiner avec
+ * `contentPadding(horizontal = bleed)`. Le parent doit disposer de cette marge des deux côtés.
+ */
+fun Modifier.horizontalBleed(bleed: androidx.compose.ui.unit.Dp): Modifier = this.layout { measurable, constraints ->
+    val extra = bleed.roundToPx()
+    val maxW = if (constraints.hasBoundedWidth) constraints.maxWidth + 2 * extra else constraints.maxWidth
+    val placeable = measurable.measure(constraints.copy(minWidth = (constraints.minWidth + 2 * extra).coerceAtMost(maxW), maxWidth = maxW))
+    val w = (placeable.width - 2 * extra).coerceAtLeast(0)
+    layout(w, placeable.height) { placeable.place(-extra, 0) }
+}
+
 /** Débordement standard des rangées d'affiches : agrandissement au focus (≈ 6 %) + liseré. */
 val RowBleed: androidx.compose.ui.unit.Dp get() = 24.design
 
