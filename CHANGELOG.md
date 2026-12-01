@@ -8,7 +8,6 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 
 ### Modifié
 - Films et Séries (télé, affichage « liste + grille ») : les catégories passent en bande horizontale au-dessus de la grille, qui prend toute la largeur (7 affiches par ligne en mode Auto au lieu de 5). ◀ ▶ parcourent les catégories, ▼ entre dans la grille, ▲ depuis la première ligne revient à la catégorie choisie, Retour ramène à la bande (#304).
-
 - Versions d'un même titre : un film ou une série proposé par la source en plusieurs copies (qualités, langues…) n'apparaît plus qu'une fois dans les rangées, les grilles et la recherche. La fiche montre une rangée « Version » pour choisir la copie (choix retenu par profil) ; lecture, reprise, historique, téléchargements et Trakt suivent la copie choisie. Les titres déjà enregistrés sont regroupés en tâche de fond après l'ouverture du premier écran (base de données en version 25) (#306).
 
 ### Corrigé
