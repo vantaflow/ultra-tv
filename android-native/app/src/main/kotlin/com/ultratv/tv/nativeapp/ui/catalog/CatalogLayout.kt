@@ -21,7 +21,7 @@ data class CatalogLayoutPrefs(val source: CategorySource = CategorySource.GENRES
 object CatalogLayoutRules {
     /** Colonnes proposées : 0 = Auto, sinon 4 / 5 / 6. */
     val COLUMN_CHOICES = listOf(0, 4, 5, 6)
-    const val AUTO_SPLIT = 5
+    const val AUTO_SPLIT = 7
     const val AUTO_ROWS = 7
 
     /** Colonnes de la grille. Tactile : toujours adaptatif ([touchColumns]). Sinon réglage explicite, ou 5 (liste + grille) / 7 (rangées). */
@@ -32,7 +32,7 @@ object CatalogLayoutRules {
         else -> AUTO_ROWS
     }
 
-    /** Libellé « Auto (5) » : colonne choisie, ou celle que l'automatique retient. */
+    /** Libellé « Auto (7) » : colonne choisie, ou celle que l'automatique retient. */
     fun effectiveForLabel(setting: Int, split: Boolean): Int = columns(setting, split, false, 0)
 
     /** Élément suivant d'une liste, en boucle (choix par pastilles à OK). Valeur absente : le premier. */
@@ -41,6 +41,6 @@ object CatalogLayoutRules {
         return options[(i + 1).mod(options.size)]
     }
 
-    /** Colonne vers laquelle la grille bascule le focus : vrai pour la première colonne (touche gauche → liste). */
-    fun isFirstColumn(index: Int, columns: Int) = columns > 0 && index % columns == 0
+    /** Première ligne de la grille : ▲ y revient à la catégorie choisie de la bande. */
+    fun isFirstRow(index: Int, columns: Int) = columns > 0 && index in 0 until columns
 }
