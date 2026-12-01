@@ -1411,7 +1411,8 @@ private suspend fun forEachIdSlice(b: IdBounds, slice: Long, pauseMs: Long, step
 }
 
 /**
- * Recalcule les représentants de groupe (« Tous » et par catégorie) d'une source : à appeler après chaque écriture / suppression de films.
+ * Recalcule les drapeaux repAll / repCat d'une source. Plus appelé par l'appli : aucune requête ne lit ces drapeaux (la règle « meilleure
+ * copie qui passe les filtres » est appliquée dans chaque requête), les réécrire ne ferait que réindexer la recherche pour rien.
  * Écrit par tranches d'identifiants : les lectures n'utilisent plus ces drapeaux (la règle est appliquée dans chaque requête), un état
  * intermédiaire est donc sans effet visible.
  */

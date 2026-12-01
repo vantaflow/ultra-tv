@@ -67,11 +67,6 @@ class GroupKeyBackfill @Inject constructor(
                 if (pauseMs > 0) delay(pauseMs)
             }
         }
-        // Toujours, même sans clé vide : un recalcul interrompu (appli tuée) se rattrape ici. Tranches courtes, jamais un long verrou d'écriture.
-        for (pid in ids) {
-            movieDao.refreshGroupReps(pid, pauseMs = pauseMs)
-            seriesDao.refreshGroupReps(pid, pauseMs = pauseMs)
-        }
         total
     }
 

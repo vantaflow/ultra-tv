@@ -69,8 +69,6 @@ class CategoryManager @Inject constructor(
                 if (!enabled) when (kind) { "LIVE" -> channelDao.deleteForCategories(pid, chunk); "MOVIE" -> movieDao.deleteForCategories(pid, chunk); else -> seriesDao.deleteForCategories(pid, chunk) }
             }
         }
-        // Copies retirées avec la catégorie : un titre dont le représentant a disparu doit en retrouver un.
-        if (!enabled) { if (kind == "MOVIE") movieDao.refreshGroupReps(pid) else if (kind == "SERIES") seriesDao.refreshGroupReps(pid) }
         if (enabled) sync.requestCategories(pid, kind, ids)
     }
 
