@@ -16,6 +16,9 @@ val DesignStrings.sportKindTennis get() = tx(R.string.uxv2_sport_tennis)
 val DesignStrings.sportKindCombat get() = tx(R.string.uxv2_sport_combat)
 val DesignStrings.sportKindMotor get() = tx(R.string.uxv2_sport_motor)
 val DesignStrings.sportKindRugby get() = tx(R.string.uxv2_sport_rugby)
+val DesignStrings.sportKindAmFootball get() = tx(R.string.uxv2_sport_amfootball)
+val DesignStrings.sportKindBaseball get() = tx(R.string.uxv2_sport_baseball)
+val DesignStrings.sportKindHockey get() = tx(R.string.uxv2_sport_hockey)
 
 fun DesignStrings.sportLiveCount(count: String) = tx(R.string.uxv2_sport_live_count).format(count)
 

@@ -1,0 +1,40 @@
+{
+ "header": {
+  "id": "401892825",
+  "competitions": [
+   {
+    "date": "2026-11-30T18:00Z",
+    "status": {
+     "type": {
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "shortDetail": "Final"
+     }
+    },
+    "competitors": [
+     {
+      "homeAway": "home",
+      "score": "2",
+      "team": {
+       "id": "27",
+       "displayName": "Nashville Predators"
+      }
+     },
+     {
+      "homeAway": "away",
+      "score": "3",
+      "team": {
+       "id": "14",
+       "displayName": "Ottawa Senators"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "gameInfo": {
+  "venue": {
+   "fullName": "Bridgestone Arena"
+  }
+ }
+}

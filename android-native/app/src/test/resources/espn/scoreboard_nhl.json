@@ -1,0 +1,130 @@
+{
+ "events": [
+  {
+   "id": "401892624",
+   "date": "2026-11-01T18:00Z",
+   "name": "Winnipeg Jets at Carolina Hurricanes",
+   "status": {
+    "displayClock": "0:00",
+    "period": 3,
+    "type": {
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401892624",
+     "date": "2026-11-01T18:00Z",
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "7",
+       "team": {
+        "id": "7",
+        "displayName": "Carolina Hurricanes",
+        "shortDisplayName": "Hurricanes",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/car.png"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "28",
+        "displayName": "Winnipeg Jets",
+        "shortDisplayName": "Jets",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/wpg.png"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401892625",
+   "date": "2026-11-01T20:30Z",
+   "name": "Minnesota Wild at Washington Capitals",
+   "status": {
+    "displayClock": "0:00",
+    "period": 3,
+    "type": {
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "shortDetail": "Final"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401892625",
+     "date": "2026-11-01T20:30Z",
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "1",
+       "team": {
+        "id": "23",
+        "displayName": "Washington Capitals",
+        "shortDisplayName": "Capitals",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/wsh.png"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "5",
+       "team": {
+        "id": "30",
+        "displayName": "Minnesota Wild",
+        "shortDisplayName": "Wild",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/min.png"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "401892831",
+   "date": "2026-12-02T00:00Z",
+   "name": "Calgary Flames at Detroit Red Wings",
+   "status": {
+    "displayClock": "0:00",
+    "period": 0,
+    "type": {
+     "name": "STATUS_SCHEDULED",
+     "state": "pre",
+     "shortDetail": "12/1 - 7:00 PM EST"
+    }
+   },
+   "competitions": [
+    {
+     "id": "401892831",
+     "date": "2026-12-02T00:00Z",
+     "competitors": [
+      {
+       "homeAway": "home",
+       "score": "0",
+       "team": {
+        "id": "5",
+        "displayName": "Detroit Red Wings",
+        "shortDisplayName": "Red Wings",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/det.png"
+       }
+      },
+      {
+       "homeAway": "away",
+       "score": "0",
+       "team": {
+        "id": "3",
+        "displayName": "Calgary Flames",
+        "shortDisplayName": "Flames",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/cgy.png"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

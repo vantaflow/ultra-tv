@@ -1615,6 +1615,9 @@
     <string name="uxv2_sport_combat">Kampsport</string>
     <string name="uxv2_sport_motor">Motorsport</string>
     <string name="uxv2_sport_rugby">Rugby</string>
+    <string name="uxv2_sport_amfootball">Amerikansk fodbold</string>
+    <string name="uxv2_sport_baseball">Baseball</string>
+    <string name="uxv2_sport_hockey">Ishockey</string>
     <plurals name="uxv2_sources">
         <item quantity="one">%1$s kilde</item>
         <item quantity="other">%1$s kilder</item>
@@ -1895,4 +1898,16 @@
     <string name="dg_ch_sort_number">Efter nummer</string>
     <string name="dg_ch_sort_az">A → Å</string>
     <string name="dg_ch_sort_recent">Senest sete først</string>
+    <string name="ver_title">Version · %1$s tilgængelige</string>
+    <string name="ver_all">Alle (%1$s) ›</string>
+    <string name="ver_quality_unknown">Ukendt kvalitet</string>
+    <string name="ver_chip_selected">valgt</string>
+    <string name="ver_panel_title">Alle versioner</string>
+    <string name="ver_panel_count_movie">%1$s kopier af denne film på din liste</string>
+    <string name="ver_panel_count_series">%1$s kopier af denne serie på din liste</string>
+    <string name="ver_panel_hint_movie">OK vælger versionen, Tilbage lukker. Valget huskes for denne film.</string>
+    <string name="ver_panel_hint_series">OK vælger versionen, Tilbage lukker. Valget huskes for denne serie.</string>
+    <string name="ver_seen">Set %1$s%%</string>
+    <string name="ver_series_note">Sæsoner og afsnit følger den valgte version.</string>
+    <string name="ver_episodes_suffix">version %1$s</string>
 </resources>

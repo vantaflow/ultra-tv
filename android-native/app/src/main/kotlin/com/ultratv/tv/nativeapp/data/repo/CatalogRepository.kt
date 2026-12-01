@@ -27,6 +27,9 @@ import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Sur-échantillonnage des requêtes « toutes les copies » de [CatalogRepository] (plusieurs copies d'un même titre se suivent). */
+const val CATALOG_COPIES = 3
+
 /**
  * Read-side catalog repository — joins providers with content tables.
  * Most flows take a provider id; when null, callers should resolve the active
@@ -58,6 +61,18 @@ class CatalogRepository @Inject constructor(
     fun latestSeries(pid: Long, limit: Int): Flow<List<com.ultratv.tv.nativeapp.data.db.SeriesEntity>> = seriesDao.observeLatest(pid, limit)
     fun topRatedMovies(pid: Long, limit: Int): Flow<List<MovieEntity>> = movieDao.observeTopRated(pid, limit)
     fun topRatedSeries(pid: Long, limit: Int): Flow<List<com.ultratv.tv.nativeapp.data.db.SeriesEntity>> = seriesDao.observeTopRated(pid, limit)
+
+    /*
+     * Variantes « toutes les copies » pour les rangées filtrées en Kotlin par le profil (HomeGuard) : [CATALOG_COPIES] fois plus de lignes que
+     * demandé, car plusieurs copies d'un même titre se suivent ; l'appelant filtre PUIS choisit la copie
+     * ([com.ultratv.tv.nativeapp.data.versions.bestCopies]) et tronque. Un titre n'est ainsi jamais perdu parce que sa meilleure copie est masquée.
+     */
+    fun heroSeriesCopies(pid: Long, limit: Int): Flow<List<com.ultratv.tv.nativeapp.data.db.SeriesEntity>> = seriesDao.observeHeroesCopies(pid, limit * CATALOG_COPIES)
+    fun heroMovieCopies(pid: Long, limit: Int): Flow<List<MovieEntity>> = movieDao.observeHeroesCopies(pid, limit * CATALOG_COPIES)
+    fun latestMoviesCopies(pid: Long, limit: Int): Flow<List<MovieEntity>> = movieDao.observeLatestCopies(pid, limit * CATALOG_COPIES)
+    fun latestSeriesCopies(pid: Long, limit: Int): Flow<List<com.ultratv.tv.nativeapp.data.db.SeriesEntity>> = seriesDao.observeLatestCopies(pid, limit * CATALOG_COPIES)
+    fun topRatedMoviesCopies(pid: Long, limit: Int): Flow<List<MovieEntity>> = movieDao.observeTopRatedCopies(pid, limit * CATALOG_COPIES)
+    fun topRatedSeriesCopies(pid: Long, limit: Int): Flow<List<com.ultratv.tv.nativeapp.data.db.SeriesEntity>> = seriesDao.observeTopRatedCopies(pid, limit * CATALOG_COPIES)
 
     /** Image paysage TMDB déjà connue (cache de l'enrichissement), sans requête réseau. */
     suspend fun cachedTmdbBackdrop(m: MovieEntity): String? = tmdb.cachedBackdrop(com.ultratv.tv.nativeapp.data.tmdb.TmdbKind.MOVIE, m.providerId, m.remoteId)
@@ -351,8 +366,8 @@ class CatalogRepository @Inject constructor(
 
     /** Compteurs des raccourcis de l'accueil (COUNT sur index, observés ; l'appelant les espace pendant une synchro). */
     fun channelCount(pid: Long): Flow<Int> = channelDao.observeCount(pid)
-    fun movieCount(pid: Long): Flow<Int> = movieDao.observeCount(pid)
-    fun seriesCount(pid: Long): Flow<Int> = seriesDao.observeCount(pid)
+    fun movieCount(pid: Long): Flow<Int> = movieDao.observeDistinctCount(pid)
+    fun seriesCount(pid: Long): Flow<Int> = seriesDao.observeDistinctCount(pid)
     fun allFavoritesCount(pid: Long): Flow<Int> = profiles.currentId.flatMapLatest { favoriteDao.observeCountAll(it, pid) }
 
     fun favoriteCount(pid: Long, kind: String): Flow<Int> =
