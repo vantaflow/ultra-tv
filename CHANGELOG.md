@@ -4,6 +4,20 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 Chaque version Android peut finir par une sous-section `### In English` : quelques puces courtes en anglais, reprises en tête des notes de la release GitHub (« English summary ») par `.github/release-notes.sh` ; le reste de la section y figure en français. Uniquement des puces sous ce titre, sans autre sous-titre.
 
+## [1.3.81] — 2026-12-01 (Android)
+
+### Modifié
+- Films et Séries (télé, affichage « liste + grille ») : les catégories passent en bande horizontale au-dessus de la grille, qui prend toute la largeur (7 affiches par ligne en mode Auto au lieu de 5). ◀ ▶ parcourent les catégories, ▼ entre dans la grille, ▲ depuis la première ligne revient à la catégorie choisie, Retour ramène à la bande (#304).
+
+### Corrigé
+- Sport : NBA, NHL, NFL et MLB affichaient des calendriers presque vides (un seul match par appel chez la source gratuite, souvent indisponible). Calendriers, scores en direct, classements et feuilles de match sont maintenant lus chez ESPN depuis l'appareil, le serveur restant en secours (#305).
+- Sport : nouveaux onglets Hockey, Football américain et Baseball ; les matchs écrits « Équipe A at Équipe B » ou « A @ B » dans le guide sont reconnus (#305).
+
+### In English
+- Movies and Series (TV, list + grid view): categories now sit in a horizontal strip above a full-width poster grid (7 posters per row in Auto) (#304).
+- Sports: NBA, NHL, NFL and MLB schedules, live scores, standings and match sheets now load in full (they were nearly empty) (#305).
+- Sports: new Hockey, American football and Baseball tabs; "Team A at Team B" and "A @ B" listings are recognized (#305).
+
 ## [1.3.80] — 2026-11-29 (Android)
 
 ### Corrigé
