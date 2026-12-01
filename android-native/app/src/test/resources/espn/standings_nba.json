@@ -1,0 +1,307 @@
+{
+ "name": "National Basketball Association",
+ "children": [
+  {
+   "name": "Eastern Conference",
+   "standings": {
+    "entries": [
+     {
+      "team": {
+       "id": "15",
+       "displayName": "Milwaukee Bucks",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nba/500/mil.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "-9.7",
+        "value": -9.700000000000003
+       },
+       {
+        "name": "losses",
+        "displayValue": "18",
+        "value": 18.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "15",
+        "value": 15.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "-212",
+        "value": -212.0
+       },
+       {
+        "name": "points",
+        "displayValue": "-7.0",
+        "value": -7.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W2",
+        "value": 2.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "4",
+        "value": 4.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "17",
+       "displayName": "Brooklyn Nets",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nba/500/bkn.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "-8.4",
+        "value": -8.400000000000006
+       },
+       {
+        "name": "losses",
+        "displayValue": "15",
+        "value": 15.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "14",
+        "value": 14.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "-168",
+        "value": -168.0
+       },
+       {
+        "name": "points",
+        "displayValue": "-5.0",
+        "value": -5.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "L1",
+        "value": -1.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "5",
+        "value": 5.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "30",
+       "displayName": "Charlotte Hornets",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nba/500/cha.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "-8.2",
+        "value": -8.199999999999989
+       },
+       {
+        "name": "losses",
+        "displayValue": "14",
+        "value": 14.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "13",
+        "value": 13.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "-156",
+        "value": -156.0
+       },
+       {
+        "name": "points",
+        "displayValue": "-4.5",
+        "value": -4.5
+       },
+       {
+        "name": "streak",
+        "displayValue": "W1",
+        "value": 1.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "5",
+        "value": 5.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Western Conference",
+   "standings": {
+    "entries": [
+     {
+      "team": {
+       "id": "23",
+       "displayName": "Sacramento Kings",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nba/500/sac.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "-12.9",
+        "value": -12.899999999999991
+       },
+       {
+        "name": "losses",
+        "displayValue": "18",
+        "value": 18.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "15",
+        "value": 15.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "-258",
+        "value": -258.0
+       },
+       {
+        "name": "points",
+        "displayValue": "-8.0",
+        "value": -8.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "L4",
+        "value": -4.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "2",
+        "value": 2.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "26",
+       "displayName": "Utah Jazz",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nba/500/utah.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "-7.1",
+        "value": -7.099999999999994
+       },
+       {
+        "name": "losses",
+        "displayValue": "17",
+        "value": 17.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "14",
+        "value": 14.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "-149",
+        "value": -149.0
+       },
+       {
+        "name": "points",
+        "displayValue": "-6.5",
+        "value": -6.5
+       },
+       {
+        "name": "streak",
+        "displayValue": "W1",
+        "value": 1.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "4",
+        "value": 4.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "12",
+       "displayName": "LA Clippers",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nba/500/lac.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "-6.9",
+        "value": -6.8999999999999915
+       },
+       {
+        "name": "losses",
+        "displayValue": "15",
+        "value": 15.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "13",
+        "value": 13.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "-130",
+        "value": -130.0
+       },
+       {
+        "name": "points",
+        "displayValue": "-5.5",
+        "value": -5.5
+       },
+       {
+        "name": "streak",
+        "displayValue": "L7",
+        "value": -7.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "4",
+        "value": 4.0
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

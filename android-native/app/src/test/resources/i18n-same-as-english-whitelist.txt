@@ -136,6 +136,9 @@ fr|uxv2_sport_combat
 fr|uxv2_sport_rugby
 fr|uxv2_sources
 es|uxv2_sport_rugby
+fr|uxv2_sport_baseball
+fr|uxv2_sport_hockey
+es|uxv2_sport_hockey
 fr|perso_accent_name_teal
 fr|perso_accent_name_indigo
 fr|perso_accent_name_fuchsia

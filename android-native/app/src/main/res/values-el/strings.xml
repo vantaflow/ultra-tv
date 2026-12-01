@@ -1615,6 +1615,9 @@
     <string name="uxv2_sport_combat">Μαχητικά αθλήματα</string>
     <string name="uxv2_sport_motor">Μηχανοκίνητα</string>
     <string name="uxv2_sport_rugby">Ράγκμπι</string>
+    <string name="uxv2_sport_amfootball">Αμερικανικό ποδόσφαιρο</string>
+    <string name="uxv2_sport_baseball">Μπέιζμπολ</string>
+    <string name="uxv2_sport_hockey">Χόκεϊ</string>
     <plurals name="uxv2_sources">
         <item quantity="one">%1$s πηγή</item>
         <item quantity="other">%1$s πηγές</item>

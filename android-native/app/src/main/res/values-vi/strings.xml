@@ -1598,6 +1598,9 @@
     <string name="uxv2_sport_combat">Đối kháng</string>
     <string name="uxv2_sport_motor">Đua xe</string>
     <string name="uxv2_sport_rugby">Bóng bầu dục</string>
+    <string name="uxv2_sport_amfootball">Bóng bầu dục Mỹ</string>
+    <string name="uxv2_sport_baseball">Bóng chày</string>
+    <string name="uxv2_sport_hockey">Khúc côn cầu</string>
     <plurals name="uxv2_sources">
         <item quantity="other">%1$s nguồn</item>
     </plurals>

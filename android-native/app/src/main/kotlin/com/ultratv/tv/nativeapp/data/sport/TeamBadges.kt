@@ -44,7 +44,8 @@ object TeamBadgeLogic {
     fun keyOf(raw: String?): String? = queryName(raw)?.let { SportDetector.fold(it) }?.takeIf { it.isNotEmpty() }
 
     /** Disciplines à équipes : les joueurs de tennis, combattants et pilotes ne sont pas cherchés. */
-    fun teamSport(kind: SportKind?): Boolean = kind == null || kind == SportKind.FOOTBALL || kind == SportKind.BASKET || kind == SportKind.RUGBY
+    fun teamSport(kind: SportKind?): Boolean = kind == null || kind == SportKind.FOOTBALL || kind == SportKind.BASKET || kind == SportKind.RUGBY ||
+        kind == SportKind.AMERICAN_FOOTBALL || kind == SportKind.BASEBALL || kind == SportKind.HOCKEY
 
     /** Noms d'équipes à résoudre pour ces programmes : côtés « A – B » des disciplines à équipes, sans doublon, au plus [max]. */
     fun namesOf(entries: List<SportEntry>, max: Int = MAX_NAMES): List<String> {
