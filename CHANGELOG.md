@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 Chaque version Android peut finir par une sous-section `### In English` : quelques puces courtes en anglais, reprises en tête des notes de la release GitHub (« English summary ») par `.github/release-notes.sh` ; le reste de la section y figure en français. Uniquement des puces sous ce titre, sans autre sous-titre.
 
+## [1.3.82] — 2026-12-01 (Android)
+
+### Corrigé
+- Films et Séries (télé) : l'affiche focalisée, agrandie, était coupée par le bord de la grille (première et dernière colonnes, première ligne, ligne du haut après défilement) depuis le passage de la grille en pleine largeur. La grille garde maintenant la place de l'agrandissement, et l'affiche focalisée passe au-dessus de ses voisines (#308, #309).
+
+### In English
+- Movies and Series (TV): the focused, enlarged poster is no longer cut off by the edges of the grid (#308, #309).
+
 ## [1.3.81] — 2026-12-01 (Android)
 
 ### Modifié
