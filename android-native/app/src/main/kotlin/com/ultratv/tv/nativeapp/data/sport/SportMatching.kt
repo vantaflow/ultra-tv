@@ -21,7 +21,9 @@ object SportMatching {
     private val AT_SEP = Regex("""\s+(?:at|@)\s+""", RegexOption.IGNORE_CASE)
     /** Premiers mots qui font d'un « X at Y » une émission et non une rencontre (« Live at Wembley »). */
     private val AT_STOP = setOf("live", "direct", "replay", "highlights", "recap", "resume", "studio", "concert", "night", "game", "match", "show", "report", "preview", "tonight", "watch", "life", "work", "home")
-    private val TIME_LIKE = Regex("""\d{1,2}(?:[:h.]\d{2})?\s*(?:am|pm|h|hrs)?""", RegexOption.IGNORE_CASE)
+    private val AT_DISCIPLINES = setOf("boxing", "boxe", "tennis", "golf", "ufc", "mma", "wrestling", "wwe", "nascar", "f1", "formula", "darts", "snooker", "bowl", "open", "classic", "championship", "championships", "tournament", "cup")
+    private val AT_VENUES = setOf("stadium", "stade", "arena", "garden", "park", "field", "centre", "center", "dome", "coliseum", "speedway", "raceway", "wimbledon", "olympics")
+    private val TIME_LIKE =Regex("""\d{1,2}(?:[:h.]\d{2})?\s*(?:am|pm|h|hrs)?""", RegexOption.IGNORE_CASE)
     private val QUALITY_WORDS = setOf("hd", "fhd", "4k", "live", "direct", "vivo", "directo")
 
     /** Mots sans valeur d'identité dans un nom d'équipe (statuts de clubs, articles). */
@@ -249,6 +251,9 @@ object SportMatching {
             if (side.split(' ').size > 5 || TIME_LIKE.matches(side)) return null
         }
         if (SportDetector.fold(p[0]).substringBefore(' ') in AT_STOP) return null
+        // « Boxing at Madison Square Garden », « Super Bowl LX at Levi's Stadium » : une discipline ou un lieu, pas deux équipes.
+        if (SportDetector.fold(p[0]).split(' ').any { it in AT_DISCIPLINES }) return null
+        if (SportDetector.fold(p[1]).split(' ').any { it in AT_VENUES }) return null
         return p
     }
 

@@ -133,6 +133,16 @@ class EspnNorthAmericaTest {
         assertEquals(listOf("202610", "202611"), LeagueRepository.monthsOf(nov5 - LeagueRepository.WINDOW_BACK_MS, nov5 + LeagueRepository.WINDOW_AHEAD_MS))
     }
 
+    @Test fun mois_enChiffresLatins_surUnAppareilEnArabe() {
+        val before = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ar-EG"))
+            assertEquals(listOf("202611", "202612"), LeagueRepository.monthsOf(dec1 - LeagueRepository.WINDOW_BACK_MS, dec1 + LeagueRepository.WINDOW_AHEAD_MS))
+        } finally {
+            java.util.Locale.setDefault(before)
+        }
+    }
+
     private fun m(id: String, t: Long?, state: MatchState = MatchState.PRE) = LeagueMatch(id, t, null, "A", "B", null, null, null, null, state, null, null)
 
     @Test fun fenetre_garde7joursArriere_21Avant_dedoublonne_et_trie() {

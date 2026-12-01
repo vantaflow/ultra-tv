@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -634,7 +635,8 @@ private fun SplitBody(
                         // Première ligne : ▲ revient à la catégorie choisie (ou à la bande si aucune n'est choisie).
                         val m = if (CatalogLayoutRules.isFirstRow(i, columns)) Modifier.onPreviewKeyEvent { e ->
                             if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && e.key == androidx.compose.ui.input.key.Key.DirectionUp)
-                                runCatching { if (selected != null) selReq.requestFocus() else listReq.requestFocus() }.isSuccess
+                                // Puce choisie, sinon (aucune, ou pas encore composée) la bande entière.
+                                (selected != null && runCatching { selReq.requestFocus() }.isSuccess) || runCatching { listReq.requestFocus() }.isSuccess
                             else false
                         } else Modifier
                         if (it != null) PosterCell(it, m, imageWidth = cellW) { onOpen(it.id) }
@@ -693,7 +695,8 @@ private fun CategoryPill(label: String, count: Int, selected: Boolean, modifier:
     FocusSurface(
         onClick = onClick, shape = RoundedCornerShape(24.design), bg = if (selected) Ux.Surface2 else Ux.Surface,
         focusedScale = 1.04f, ringWidth = 0.dp, focusedBg = Ux.Cta,
-        modifier = modifier.height(56.design),
+        // Largeur plafonnée : un nom de catégorie très long (« |FR| FILMS … 4K MULTI ») finit par « … » au lieu de déborder.
+        modifier = modifier.height(56.design).widthIn(max = 560.design),
     ) { f ->
         Row(Modifier.height(56.design).padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
             Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = if (selected || f) FontWeight.Bold else FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)

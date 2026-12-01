@@ -106,7 +106,8 @@ class LeagueRepository @Inject constructor(private val api: ExtMetaApi, private 
                 (viaEspn("s/$league/$m", "$path/scoreboard?dates=$m&limit=$ESPN_LIMIT", SCHEDULE_MS, now) { EspnParser.events(it, league) } as? LeagueResult.Ok)?.value
             }
             if (got.isEmpty()) loadLocked("s/$league", "sports/league?id=$league&view=schedule", SCHEDULE_MS, now, LeagueParser::events)
-            else LeagueResult.Ok(windowed(got.flatten(), now))
+            // Un mois sans réponse : calendrier partiel, signalé comme ancien (l'écran le dit) au lieu d'être tenu pour complet.
+            else LeagueResult.Ok(windowed(got.flatten(), now), stale = got.size < months.size)
         }
     }
 
@@ -165,7 +166,8 @@ class LeagueRepository @Inject constructor(private val api: ExtMetaApi, private 
         const val WINDOW_BACK_MS = 7 * 86_400_000L
         const val WINDOW_AHEAD_MS = 21 * 86_400_000L
         const val WINDOW_SIDE = 40
-        private const val ESPN_LIMIT = 400
+        // Un mois de MLB en été dépasse 400 matchs : marge large pour ne pas tronquer la fin du mois.
+        private const val ESPN_LIMIT = 1000
 
         /** Ligues lues directement chez ESPN : clé du Worker -> chemin absolu du sport (sans /scoreboard). */
         private val ESPN_SPORT = mapOf(
@@ -181,7 +183,7 @@ class LeagueRepository @Inject constructor(private val api: ExtMetaApi, private 
             val b = java.time.Instant.ofEpochMilli(to).atZone(java.time.ZoneOffset.UTC).toLocalDate().withDayOfMonth(1)
             val out = mutableListOf<String>()
             var d = a
-            while (!d.isAfter(b) && out.size < 4) { out += "%04d%02d".format(d.year, d.monthValue); d = d.plusMonths(1) }
+            while (!d.isAfter(b) && out.size < 4) { out += "%04d%02d".format(java.util.Locale.ROOT, d.year, d.monthValue); d = d.plusMonths(1) }
             return out
         }
 
