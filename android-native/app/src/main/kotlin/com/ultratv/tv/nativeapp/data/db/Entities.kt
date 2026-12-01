@@ -141,6 +141,9 @@ data class CategoryEntity(
         Index(value = ["providerId", "categoryId", "addedKey"]),
         Index(value = ["providerId", "rating"]),
         Index(value = ["providerId", "lang"]),
+        // Une seule carte par groupe de copies : voir TitleGroup ; (providerId, repAll) sert « Tous » dans l'ordre du rowid.
+        Index(value = ["providerId", "groupKey"]),
+        Index(value = ["providerId", "repAll"]),
     ],
 )
 data class MovieEntity(
@@ -165,6 +168,14 @@ data class MovieEntity(
     val lang: String = com.ultratv.tv.nativeapp.data.repo.LanguageDetector.forItem(name, ""),
     /** Identifiant numérique du fournisseur (stream_id / series_id, croissant à chaque ajout) : tri « derniers ajoutés ». */
     @androidx.room.ColumnInfo(defaultValue = "0") val addedKey: Long = remoteId.toLongOrNull() ?: 0L,
+    /** Clé de regroupement des copies d'un même titre ([com.ultratv.tv.nativeapp.data.repo.TitleGroup.keyOf]) : titre replié + année. */
+    @androidx.room.ColumnInfo(defaultValue = "''") val groupKey: String = com.ultratv.tv.nativeapp.data.repo.TitleGroup.keyOf(name, year, false),
+    /** Score de représentant du groupe (affiche +10, qualité du nom 0..5) : voir [com.ultratv.tv.nativeapp.data.repo.VersionQuality.score]. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val repScore: Int = com.ultratv.tv.nativeapp.data.repo.VersionQuality.score(poster, name),
+    /** 1 = représentant de son groupe dans toute la source (pages « Tous », accueil, recherche) ; recalculé par [refreshGroupReps]. */
+    @androidx.room.ColumnInfo(defaultValue = "1") val repAll: Int = 1,
+    /** 1 = représentant de son groupe DANS SA catégorie (page d'une catégorie) ; recalculé par [refreshGroupReps]. */
+    @androidx.room.ColumnInfo(defaultValue = "1") val repCat: Int = 1,
 )
 
 @Entity(
@@ -182,6 +193,8 @@ data class MovieEntity(
         Index(value = ["providerId", "categoryId", "addedKey"]),
         Index(value = ["providerId", "rating"]),
         Index(value = ["providerId", "lang"]),
+        Index(value = ["providerId", "groupKey"]),
+        Index(value = ["providerId", "repAll"]),
     ],
 )
 data class SeriesEntity(
@@ -202,6 +215,14 @@ data class SeriesEntity(
     val lang: String = com.ultratv.tv.nativeapp.data.repo.LanguageDetector.forItem(name, ""),
     /** Identifiant numérique du fournisseur (stream_id / series_id, croissant à chaque ajout) : tri « derniers ajoutés ». */
     @androidx.room.ColumnInfo(defaultValue = "0") val addedKey: Long = remoteId.toLongOrNull() ?: 0L,
+    /** Clé de regroupement des copies d'un même titre ([com.ultratv.tv.nativeapp.data.repo.TitleGroup.keyOf]) : titre replié + année. */
+    @androidx.room.ColumnInfo(defaultValue = "''") val groupKey: String = com.ultratv.tv.nativeapp.data.repo.TitleGroup.keyOf(name, year, true),
+    /** Score de représentant du groupe (affiche +10, qualité du nom 0..5) : voir [com.ultratv.tv.nativeapp.data.repo.VersionQuality.score]. */
+    @androidx.room.ColumnInfo(defaultValue = "0") val repScore: Int = com.ultratv.tv.nativeapp.data.repo.VersionQuality.score(poster, name),
+    /** 1 = représentant de son groupe dans toute la source (pages « Tous », accueil, recherche) ; recalculé par [refreshGroupReps]. */
+    @androidx.room.ColumnInfo(defaultValue = "1") val repAll: Int = 1,
+    /** 1 = représentant de son groupe DANS SA catégorie (page d'une catégorie) ; recalculé par [refreshGroupReps]. */
+    @androidx.room.ColumnInfo(defaultValue = "1") val repCat: Int = 1,
 )
 
 @Entity(

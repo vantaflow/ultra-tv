@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.ultratv.tv.nativeapp.i18n.versionEpisodesSuffix
+import com.ultratv.tv.nativeapp.i18n.versionSeriesNote
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -107,6 +111,10 @@ class SeriesDetailData(
     val logo: String? = null,
     /** « Prochain épisode : S2 É5 · titre · date » / « Dernier épisode diffusé… » / « Série terminée » (TVmaze) ; null = rien. */
     val episodeLine: String? = null,
+    /** Versions (copies) de la série : null = une seule copie, aucune rangée ; sinon les saisons et épisodes affichés sont ceux de la version choisie. */
+    val versions: VersionsUi? = null,
+    /** Copie d'où l'on vient : « Ma liste » lui reste attachée quelle que soit la version affichée ; null = la série affichée. */
+    val favoriteRemoteId: String? = null,
 )
 
 /**
@@ -124,15 +132,16 @@ fun SeriesDetailTv(
     dlStrings: DownloadStrings,
     onBack: () -> Unit = {},
     onRetryEpisodes: () -> Unit = {},
+    onSelectVersion: (String) -> Unit = {},
 ) {
     val series = data.series
     SeriesDetailTvContent(
         data = data, onSeason = onSeason, onPlayTarget = onPlayTarget, onPlayEpisode = onPlayEpisode, onOpenPerson = onOpenPerson, onBack = onBack,
-        onRetryEpisodes = onRetryEpisodes,
+        onRetryEpisodes = onRetryEpisodes, onSelectVersion = onSelectVersion,
         onLongPressEpisode = { ep -> val d = data.downloads[ep.remoteId]; if (d != null) dlVm.act(d, dlStrings) else dlVm.downloadEpisode(series, ep, dlStrings) },
         downloadLabel = dlStrings.downloadSeason,
         onDownloadSeason = { dlVm.downloadSeason(series, data.episodes.filter { it.season == data.activeSeason }, dlStrings) },
-        favorite = { FavoriteIconButton("SERIES", series.remoteId) },
+        favorite = { FavoriteIconButton("SERIES", data.favoriteRemoteId ?: series.remoteId) },
         trakt = { com.ultratv.tv.nativeapp.ui.trakt.TraktSeriesButton(series, data.episodes, data.activeSeason) },
     )
 }
@@ -156,8 +165,11 @@ fun SeriesDetailTvContent(
     onRetryEpisodes: () -> Unit = {},
     favorite: @Composable () -> Unit,
     trakt: @Composable () -> Unit,
+    onSelectVersion: (String) -> Unit = {},
 ) {
     val series = data.series
+    val versions = data.versions
+    var versionsPanel by remember { mutableStateOf(false) }
     val S = LocalStrings.current
     val D = LocalDs.current
     val M = com.ultratv.tv.nativeapp.ui.mobile.LocalMobileStrings.current
@@ -166,7 +178,12 @@ fun SeriesDetailTvContent(
     val firstBtn = remember { FocusRequester() }
     var playFocused by remember { mutableStateOf(false) }
     // Focus initial : « Reprendre » ; sans lui, le premier bouton de la rangée suivante (bande-annonce).
-    RequestInitialFocus(if (data.target != null) playRequester else firstBtn, hasFocus = { playFocused }, key = series.remoteId to (data.target != null))
+    // Clé = le TITRE (commune à toutes ses copies) et « épisode à reprendre connu une première fois » : choisir une version
+    // (épisodes rechargés, cible un instant absente) ne rejoue pas le focus initial et ne l'arrache pas à la puce choisie.
+    val titleKey = series.groupKey.ifBlank { series.remoteId }
+    var targetSeen by remember(titleKey) { mutableStateOf(false) }
+    if (data.target != null) targetSeen = true
+    RequestInitialFocus(if (data.target != null) playRequester else firstBtn, hasFocus = { playFocused }, key = titleKey to targetSeen)
 
     val shown = remember(data.episodes, data.activeSeason) { data.episodes.filter { it.season == data.activeSeason } }
     val T = TitleCleaner
@@ -220,7 +237,10 @@ fun SeriesDetailTvContent(
     Row(Modifier.fillMaxSize().background(Ux.Bg)) {
         // ─── Colonne gauche ───
         Column(
-            Modifier.width(780.design).fillMaxHeight().padding(start = 72.design, top = 56.design, bottom = 48.design).focusGroup(),
+            // Avec la rangée de versions, la colonne peut dépasser l'écran : elle défile (le focus amène l'élément visé à l'écran).
+            Modifier.width(780.design).fillMaxHeight()
+                .then(if (versions != null) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                .padding(start = 72.design, top = 56.design, bottom = 48.design).focusGroup(),
             verticalArrangement = Arrangement.spacedBy(22.design),
         ) {
             V2BackButton(M.a11yBack, onBack, Modifier.testTag("dt-back"))
@@ -235,7 +255,7 @@ fun SeriesDetailTvContent(
                     data.ratings, series.rating?.takeIf { it > 0.0 && it <= 10.0 },
                 )
             }
-            val meta = (line.texts + listOfNotNull(line.imdb, line.rt?.let { "🍅 $it" }, series.lang.takeIf { it.isNotBlank() }?.uppercase())).joinToString(" · ")
+            val meta = (line.texts + listOfNotNull(line.imdb, line.rt?.let { "🍅 $it" }, series.lang.takeIf { it.isNotBlank() }?.uppercase(), versions?.selected?.badge?.let { D.versionEpisodesSuffix(it) })).joinToString(" · ")
             if (meta.isNotEmpty()) Text(meta, color = Ux.Text2, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx, maxLines = 2, overflow = TextOverflow.Ellipsis)
             data.episodeLine?.let { Text(it, color = Ux.AccentInk, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 18.spx, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             T.presentable(series.plot)?.let {
@@ -256,6 +276,11 @@ fun SeriesDetailTvContent(
                 favorite()
                 trakt()
             }
+            // Versions : « Version · N disponibles » sous les boutons, puis la note (rien s'il n'y a qu'une copie).
+            if (versions != null) VersionGroup(
+                versions, onSelect = onSelectVersion, onOpenAll = { versionsPanel = true }, note = D.versionSeriesNote,
+                modifier = rowExit.fillMaxWidth(), chipMaxWidth = 200.design,
+            )
             val cast = remember(series.cast) {
                 T.presentable(series.cast).orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() && T.presentable(it) != null }.distinct().take(6)
                     .map { CastUi(it, null, null) }
@@ -325,6 +350,11 @@ fun SeriesDetailTvContent(
     }
 
     if (trailerOpen && trailerKey != null) TrailerPlayer(trailerKey, T.tidy(series.title), onClose = { trailerOpen = false })
+    // « Toutes les versions » : par-dessus la fiche assombrie ; OK choisit et ferme, Retour ferme.
+    if (versionsPanel && versions != null) VersionPanel(
+        versions, titleLine = T.tidy(series.title), seriesNoun = true,
+        onPick = { onSelectVersion(it); versionsPanel = false }, onClose = { versionsPanel = false },
+    )
 }
 
 /**

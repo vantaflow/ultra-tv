@@ -1598,6 +1598,9 @@
     <string name="uxv2_sport_combat">Đối kháng</string>
     <string name="uxv2_sport_motor">Đua xe</string>
     <string name="uxv2_sport_rugby">Bóng bầu dục</string>
+    <string name="uxv2_sport_amfootball">Bóng bầu dục Mỹ</string>
+    <string name="uxv2_sport_baseball">Bóng chày</string>
+    <string name="uxv2_sport_hockey">Khúc côn cầu</string>
     <plurals name="uxv2_sources">
         <item quantity="other">%1$s nguồn</item>
     </plurals>
@@ -1876,4 +1879,16 @@
     <string name="dg_ch_sort_number">Theo số</string>
     <string name="dg_ch_sort_az">A → Z</string>
     <string name="dg_ch_sort_recent">Kênh xem gần đây trước</string>
+    <string name="ver_title">Phiên bản · có %1$s</string>
+    <string name="ver_all">Tất cả (%1$s) ›</string>
+    <string name="ver_quality_unknown">Chất lượng không xác định</string>
+    <string name="ver_chip_selected">đã chọn</string>
+    <string name="ver_panel_title">Tất cả phiên bản</string>
+    <string name="ver_panel_count_movie">%1$s bản sao của phim này trong danh sách của bạn</string>
+    <string name="ver_panel_count_series">%1$s bản sao của bộ phim truyền hình này trong danh sách của bạn</string>
+    <string name="ver_panel_hint_movie">OK để chọn phiên bản, Quay lại để đóng. Lựa chọn được ghi nhớ cho phim này.</string>
+    <string name="ver_panel_hint_series">OK để chọn phiên bản, Quay lại để đóng. Lựa chọn được ghi nhớ cho bộ phim truyền hình này.</string>
+    <string name="ver_seen">Đã xem %1$s%%</string>
+    <string name="ver_series_note">Các mùa và tập phim theo phiên bản đã chọn.</string>
+    <string name="ver_episodes_suffix">phiên bản %1$s</string>
 </resources>

@@ -32,7 +32,7 @@ import androidx.room.RoomDatabase
         ChannelHiddenNowEntity::class,
         ProfileCategoryOrderEntity::class,
     ],
-    version = 24,
+    version = 25,
     exportSchema = true,
 )
 abstract class UltraDb : RoomDatabase() {

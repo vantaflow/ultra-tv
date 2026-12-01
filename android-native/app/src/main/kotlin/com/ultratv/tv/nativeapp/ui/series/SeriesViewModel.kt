@@ -49,7 +49,60 @@ class SeriesDetailViewModel @Inject constructor(
     private val tvMaze: com.ultratv.tv.nativeapp.data.extmeta.TvMazeRepository,
     private val tmdbSeasons: com.ultratv.tv.nativeapp.data.tmdb.TmdbSeasonRepository,
     private val profiles: com.ultratv.tv.nativeapp.data.profile.ProfileRepository,
+    private val titleVersions: com.ultratv.tv.nativeapp.data.versions.TitleVersions,
 ) : ViewModel() {
+
+    /** Versions (copies) de la série : toutes celles du groupe, la choisie en tête ; null tant qu'inconnues, une seule copie = rangée absente. */
+    private val _versions = MutableStateFlow<com.ultratv.tv.nativeapp.data.versions.VersionSet?>(null)
+    val versions: StateFlow<com.ultratv.tv.nativeapp.data.versions.VersionSet?> = _versions.asStateFlow()
+
+    /** Copie d'où l'on vient (celle de la carte ouverte) : « Ma liste » reste attachée à elle, quelle que soit la version affichée. */
+    @Volatile var openedRemoteId: String? = null; private set
+
+    /** Copie ouverte : le verrou parental s'évalue sur elle, la version affichée peut en différer. */
+    private var openedSeries: SeriesEntity? = null
+
+    /** Identifiant demandé par la navigation (la copie affichée peut en différer : version retenue, voir [lastId]). */
+    private var navId = 0L
+
+    /**
+     * Choix d'une version : retenu pour ce titre (profil courant), puis la fiche affiche les saisons et épisodes de CETTE copie
+     * (épisodes, reprise et progression suivent la copie ; « Regarder » lance un épisode de la copie choisie).
+     */
+    fun selectVersion(remoteId: String) {
+        val set = _versions.value ?: return
+        val opt = set.options.firstOrNull { it.remoteId == remoteId } ?: return
+        if (opt.remoteId == set.selected.remoteId) return
+        val providerId = _series.value?.providerId ?: return
+        titleVersions.choose("SERIES", providerId, set.groupKey, opt.remoteId)
+        _versions.value = set.copy(selected = opt)
+        loadJob?.cancel(); episodesJob?.cancel(); collectorJob?.cancel()
+        _rawEpisodes.value = emptyList(); _tmdbSeasons.value = emptyMap(); _tmdbId.value = null
+        loadJob = viewModelScope.launch {
+            val e = uiAttempt("series", "version") { catalog.seriesById(opt.entityId) }.getOrNull() ?: return@launch
+            lastId = e.id
+            _series.value = e
+            loadRest(e.id, e)
+        }
+    }
+
+    /**
+     * Versions de la série ouverte : les copies du même groupe (jamais celles d'une catégorie verrouillée ou masquée, sauf la copie
+     * ouverte). Renvoie la copie à AFFICHER : la version retenue pour ce titre, sinon celle commencée, sinon le représentant du groupe.
+     */
+    private suspend fun resolveShown(opened: SeriesEntity): SeriesEntity {
+        val vs = uiAttempt("series", "versions") {
+            val hidden = kotlinx.coroutines.withTimeoutOrNull(3_000) { profiles.hiddenCategoryKeys.first() }
+            val locked = catalog.lockedCategoryIds(opened.providerId, "SERIES")
+            titleVersions.forSeries(opened) { cat -> hidden != null && detailLockOf("SERIES", opened.providerId, cat, locked, hidden, false) == DetailLock.NONE }
+        }.getOrNull()
+        _versions.value = vs
+        val chosen = if (vs == null || vs.selected.entityId == opened.id) opened
+            else uiAttempt("series", "version") { catalog.seriesById(vs.selected.entityId) }.getOrNull() ?: opened
+        lastId = chosen.id
+        _series.value = chosen
+        return chosen
+    }
 
     /** Logo officiel (Fanart.tv, par identifiant TheTVDB) ; null tant qu'inconnu ou absent. */
     private val _logo = MutableStateFlow<String?>(null)
@@ -170,9 +223,9 @@ class SeriesDetailViewModel @Inject constructor(
         if (_lock.value != DetailLock.PIN) return
         unlocked = true
         _lock.value = DetailLock.NONE
-        val s0 = _series.value ?: return
+        val s0 = openedSeries ?: _series.value ?: return
         loadJob?.cancel(); episodesJob?.cancel(); collectorJob?.cancel()
-        loadJob = viewModelScope.launch { loadRest(lastId, s0) }
+        loadJob = viewModelScope.launch { val shown = resolveShown(s0); loadRest(shown.id, shown) }
     }
 
     private var lastId = 0L
@@ -216,13 +269,14 @@ class SeriesDetailViewModel @Inject constructor(
     }
 
     /** Relit la série après un échec (bouton « Réessayer ») ou une synchro passée entre-temps. */
-    fun retry() = load(lastId)
+    fun retry() = load(navId)
 
     fun load(id: Long) {
         // Retour du lecteur (même série déjà affichée) : la fiche reste affichée pendant la relecture, sans silhouette ni focus perdu.
-        val alreadyShown = id == lastId && _load.value == DetailLoad.Ready
+        val alreadyShown = id == navId && _load.value == DetailLoad.Ready
         // Autre titre : le déverrouillage de la visite précédente ne s'applique pas.
-        if (id != lastId) unlocked = false
+        if (id != navId) unlocked = false
+        navId = id
         lastId = id
         noted.clear()
         _episodesError.value = null
@@ -233,7 +287,10 @@ class SeriesDetailViewModel @Inject constructor(
             val read = uiAttempt("series", "chargement") { catalog.seriesById(id) }
             val s0 = read.getOrNull()
             if (read.isFailure) { _load.value = DetailLoad.Failed(SyncErrorKind.OTHER); return@launch }
-            _series.value = s0
+            // Retour du lecteur : la copie affichée (version choisie) reste en place jusqu'à la relecture des versions, sans saut d'en-tête.
+            if (!alreadyShown || s0 == null) _series.value = s0
+            openedSeries = s0
+            if (s0 != null) openedRemoteId = s0.remoteId
             if (s0 == null) {
                 // Série retirée de la source depuis l'accueil : jamais l'adresse ni l'identifiant de la source.
                 UiLog.emit("ui.series", "introuvable id=$id")
@@ -246,10 +303,12 @@ class SeriesDetailViewModel @Inject constructor(
                 val hiddenKeys = kotlinx.coroutines.withTimeoutOrNull(3_000) { profiles.detailBlockedCategoryKeys.first() } ?: return@uiAttempt DetailLock.PIN
                 detailLockOf("SERIES", s0.providerId, s0.categoryId, catalog.lockedCategoryIds(s0.providerId, "SERIES"), hiddenKeys, unlocked)
             }.getOrDefault(if (unlocked) DetailLock.NONE else DetailLock.PIN)
+            // Versions : seulement fiche non protégée (une copie verrouillée ou masquée ne dévoile jamais une autre copie à sa place).
+            val shown = if (lk == DetailLock.NONE) resolveShown(s0) else s0
             _lock.value = lk
             _load.value = DetailLoad.Ready
             if (lk != DetailLock.NONE) return@launch
-            loadRest(id, s0)
+            loadRest(shown.id, shown)
         }
     }
 

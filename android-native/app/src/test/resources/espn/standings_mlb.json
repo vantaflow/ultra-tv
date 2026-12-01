@@ -1,0 +1,367 @@
+{
+ "name": "Major League Baseball",
+ "children": [
+  {
+   "name": "American League",
+   "standings": {
+    "entries": [
+     {
+      "team": {
+       "id": "10",
+       "displayName": "New York Yankees",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/mlb/500/nyy.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "+0.9",
+        "value": 0.8999999999999995
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "161",
+        "value": 161.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "68",
+        "value": 68.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "4",
+        "value": 4.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+138",
+        "value": 138.0
+       },
+       {
+        "name": "points",
+        "displayValue": "12.5",
+        "value": 12.5
+       },
+       {
+        "name": "streak",
+        "displayValue": "W1",
+        "value": 1.0
+       },
+       {
+        "name": "ties",
+        "displayValue": "0",
+        "value": 0.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "93",
+        "value": 93.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "2",
+       "displayName": "Boston Red Sox",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/mlb/500/bos.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "+0.5",
+        "value": 0.5
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "162",
+        "value": 162.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "75",
+        "value": 75.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "5",
+        "value": 5.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+78",
+        "value": 78.0
+       },
+       {
+        "name": "points",
+        "displayValue": "6.0",
+        "value": 6.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "L1",
+        "value": -1.0
+       },
+       {
+        "name": "ties",
+        "displayValue": "0",
+        "value": 0.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "87",
+        "value": 87.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "4",
+       "displayName": "Chicago White Sox",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/mlb/500/chw.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "+0.4",
+        "value": 0.39999999999999947
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "162",
+        "value": 162.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "78",
+        "value": 78.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "6",
+        "value": 6.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+56",
+        "value": 56.0
+       },
+       {
+        "name": "points",
+        "displayValue": "3.0",
+        "value": 3.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W1",
+        "value": 1.0
+       },
+       {
+        "name": "ties",
+        "displayValue": "0",
+        "value": 0.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "84",
+        "value": 84.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "National League",
+   "standings": {
+    "entries": [
+     {
+      "team": {
+       "id": "25",
+       "displayName": "San Diego Padres",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/mlb/500/sd.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "+0.3",
+        "value": 0.2999999999999998
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "162",
+        "value": 162.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "71",
+        "value": 71.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "4",
+        "value": 4.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+41",
+        "value": 41.0
+       },
+       {
+        "name": "points",
+        "displayValue": "10.0",
+        "value": 10.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W2",
+        "value": 2.0
+       },
+       {
+        "name": "ties",
+        "displayValue": "0",
+        "value": 0.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "91",
+        "value": 91.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "16",
+       "displayName": "Chicago Cubs",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/mlb/500/chc.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "+0.9",
+        "value": 0.9000000000000004
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "162",
+        "value": 162.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "73",
+        "value": 73.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "5",
+        "value": 5.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+147",
+        "value": 147.0
+       },
+       {
+        "name": "points",
+        "displayValue": "8.0",
+        "value": 8.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W1",
+        "value": 1.0
+       },
+       {
+        "name": "ties",
+        "displayValue": "0",
+        "value": 0.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "89",
+        "value": 89.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "22",
+       "displayName": "Philadelphia Phillies",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/mlb/500/phi.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "differential",
+        "displayValue": "+0.1",
+        "value": 0.10000000000000053
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "162",
+        "value": 162.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "74",
+        "value": 74.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "6",
+        "value": 6.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+15",
+        "value": 15.0
+       },
+       {
+        "name": "points",
+        "displayValue": "7.0",
+        "value": 7.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W1",
+        "value": 1.0
+       },
+       {
+        "name": "ties",
+        "displayValue": "0",
+        "value": 0.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "88",
+        "value": 88.0
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

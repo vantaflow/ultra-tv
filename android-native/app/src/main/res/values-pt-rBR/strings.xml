@@ -1632,6 +1632,9 @@
     <string name="uxv2_sport_combat">Lutas</string>
     <string name="uxv2_sport_motor">Automobilismo</string>
     <string name="uxv2_sport_rugby">Rúgbi</string>
+    <string name="uxv2_sport_amfootball">Futebol americano</string>
+    <string name="uxv2_sport_baseball">Beisebol</string>
+    <string name="uxv2_sport_hockey">Hóquei</string>
     <plurals name="uxv2_sources">
         <item quantity="one">%1$s fonte</item>
         <item quantity="many">%1$s de fontes</item>
@@ -1914,4 +1917,16 @@
     <string name="dg_ch_sort_number">Por número</string>
     <string name="dg_ch_sort_az">A → Z</string>
     <string name="dg_ch_sort_recent">Assistidos recentemente primeiro</string>
+    <string name="ver_title">Versão · %1$s disponíveis</string>
+    <string name="ver_all">Todas (%1$s) ›</string>
+    <string name="ver_quality_unknown">Qualidade desconhecida</string>
+    <string name="ver_chip_selected">escolhida</string>
+    <string name="ver_panel_title">Todas as versões</string>
+    <string name="ver_panel_count_movie">%1$s cópias deste filme na sua lista</string>
+    <string name="ver_panel_count_series">%1$s cópias desta série na sua lista</string>
+    <string name="ver_panel_hint_movie">OK escolhe a versão, Voltar fecha. A escolha é lembrada para este filme.</string>
+    <string name="ver_panel_hint_series">OK escolhe a versão, Voltar fecha. A escolha é lembrada para esta série.</string>
+    <string name="ver_seen">Assistido %1$s%%</string>
+    <string name="ver_series_note">As temporadas e os episódios seguem a versão escolhida.</string>
+    <string name="ver_episodes_suffix">versão %1$s</string>
 </resources>

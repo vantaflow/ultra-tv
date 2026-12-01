@@ -1621,6 +1621,9 @@
     <string name="uxv2_sport_combat">Bojové sporty</string>
     <string name="uxv2_sport_motor">Motorsport</string>
     <string name="uxv2_sport_rugby">Ragby</string>
+    <string name="uxv2_sport_amfootball">Americký fotbal</string>
+    <string name="uxv2_sport_baseball">Baseball</string>
+    <string name="uxv2_sport_hockey">Hokej</string>
     <plurals name="uxv2_sources">
         <item quantity="one">%1$s zdroj</item>
         <item quantity="few">%1$s zdroje</item>
@@ -1903,4 +1906,16 @@
     <string name="dg_ch_sort_number">Podle čísla</string>
     <string name="dg_ch_sort_az">A → Z</string>
     <string name="dg_ch_sort_recent">Naposledy sledované první</string>
+    <string name="ver_title">Verze · dostupné: %1$s</string>
+    <string name="ver_all">Všechny (%1$s) ›</string>
+    <string name="ver_quality_unknown">Neznámá kvalita</string>
+    <string name="ver_chip_selected">vybraná</string>
+    <string name="ver_panel_title">Všechny verze</string>
+    <string name="ver_panel_count_movie">Kopie tohoto filmu ve vašem seznamu: %1$s</string>
+    <string name="ver_panel_count_series">Kopie tohoto seriálu ve vašem seznamu: %1$s</string>
+    <string name="ver_panel_hint_movie">OK vybere verzi, Zpět zavře. Volba se pro tento film zapamatuje.</string>
+    <string name="ver_panel_hint_series">OK vybere verzi, Zpět zavře. Volba se pro tento seriál zapamatuje.</string>
+    <string name="ver_seen">Zhlédnuto %1$s%%</string>
+    <string name="ver_series_note">Řady a epizody se řídí zvolenou verzí.</string>
+    <string name="ver_episodes_suffix">verze %1$s</string>
 </resources>

@@ -10,6 +10,7 @@ import com.ultratv.tv.nativeapp.data.db.ProviderDao
 import com.ultratv.tv.nativeapp.data.db.ProviderEntity
 import com.ultratv.tv.nativeapp.data.db.SeriesDao
 import com.ultratv.tv.nativeapp.data.db.SyncPart
+import com.ultratv.tv.nativeapp.data.db.refreshGroupReps
 import com.ultratv.tv.nativeapp.data.prefs.UserPreferencesStore
 import com.ultratv.tv.nativeapp.data.sync.SyncPolicy
 import com.ultratv.tv.nativeapp.data.m3u.M3uParser
@@ -1624,7 +1625,9 @@ class ProviderRepository @Inject constructor(
                 }
                 // Chaînes ajoutées à la main de ces catégories : supprimées par insertCategory, remises en place.
                 if (kind == "LIVE") ManualChannels.reinject(db, p.id)
-            } finally { if (ownStatus) syncStatus.clear() }
+            } finally {
+                if (ownStatus) syncStatus.clear()
+            }
         }
         // Nouvelles chaînes du direct : leur guide tout de suite (regroupé), pas à la synchro de la nuit.
         if (kind == "LIVE" && p.kind == "XTREAM") scheduleEpgRefresh(providerId)

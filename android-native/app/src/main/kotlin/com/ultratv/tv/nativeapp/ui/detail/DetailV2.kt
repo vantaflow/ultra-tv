@@ -29,6 +29,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -105,6 +107,8 @@ class MovieDetailTvModel(
     val backDescription: String,
     /** Logo officiel du film (Fanart.tv) : remplace le grand titre texte une fois chargé ; null = titre texte. */
     val logo: String? = null,
+    /** Versions (copies) du film : null = une seule copie, aucune rangée. */
+    val versions: VersionsUi? = null,
 )
 
 private val HMS_RE = Regex("""\d{1,2}:\d{2}(:\d{2})?""")
@@ -249,9 +253,12 @@ fun MovieDetailTv(
     actionsExtra: @Composable () -> Unit = {},
     afterActions: @Composable () -> Unit = {},
     below: (@Composable () -> Unit)? = null,
+    /** OK sur une version (puce ou ligne du panneau) : l'écran retient le choix et recharge la copie. */
+    onSelectVersion: (String) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val scroll = rememberScrollState()
+    var versionsPanel by remember { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize().background(Ux.Bg)) {
         val screenH = maxHeight
         DetailBackdrop(m.backdrop, m.poster, m.title)
@@ -295,6 +302,8 @@ fun MovieDetailTv(
                         favorite()
                         actionsExtra()
                     }
+                    // Versions : « Version · N disponibles » et ses puces (rien s'il n'y a qu'une copie).
+                    if (m.versions != null) VersionGroup(m.versions, onSelect = onSelectVersion, onOpenAll = { versionsPanel = true })
                     afterActions()
                     if (m.skeleton) Row(horizontalArrangement = Arrangement.spacedBy(16.design)) {
                         repeat(5) { Column(Modifier.width(120.design), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.design)) { Skeleton(Modifier.size(88.design), circle = true); Skeleton(Modifier.width(80.design).height(16.design)) } }
@@ -312,5 +321,10 @@ fun MovieDetailTv(
                 verticalArrangement = Arrangement.spacedBy(28.design),
             ) { below() }
         }
+        // « Toutes les versions » : par-dessus la fiche assombrie ; OK choisit et ferme, Retour ferme.
+        if (versionsPanel && m.versions != null) VersionPanel(
+            m.versions, titleLine = m.title, seriesNoun = false,
+            onPick = { onSelectVersion(it); versionsPanel = false }, onClose = { versionsPanel = false },
+        )
     }
 }

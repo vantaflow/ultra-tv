@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -566,9 +567,10 @@ private fun ChoiceBar(vm: CatalogGridViewModel, lp: CatalogLayoutPrefs, filter: 
 }
 
 /**
- * Liste de catégories (gauche) + grille d'affiches (droite). Télécommande : gauche / droite passent de l'une à l'autre (la
- * première colonne de la grille mène à la liste), haut mène à la barre de choix, Retour dans la grille ramène à la liste.
- * Le choix d'une catégorie suit le focus de la liste (avec une courte pause) ; OK valide et passe à la grille.
+ * Bande de catégories (en haut) + grille d'affiches pleine largeur (dessous). Télécommande : ◀ / ▶ parcourent la bande
+ * (la mise en page l'inverse en arabe), ▼ passe de la bande à la grille, ▲ depuis la première ligne de la grille revient
+ * à la catégorie choisie, ▲ depuis la bande mène à la barre de choix. Retour dans la grille ramène à la bande.
+ * Le choix d'une catégorie suit le focus de la bande (avec une courte pause) ; OK ou ▼ valide et passe à la grille.
  */
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
@@ -583,7 +585,6 @@ private fun SplitBody(
     onOpen: (Long) -> Unit,
     modifier: Modifier,
 ) {
-    val D = LocalDs.current
     val gridReq = remember { FocusRequester() }
     val selReq = remember { FocusRequester() }
     var listFocused by remember { mutableStateOf(false) }
@@ -593,43 +594,26 @@ private fun SplitBody(
     androidx.activity.compose.BackHandler(enabled = gridFocused) { runCatching { listReq.requestFocus() } }
 
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    // Flèche vers la grille : ▶ en LTR, ◀ en arabe (la grille est à gauche des catégories).
-    val towardGridKey = com.ultratv.tv.nativeapp.ui.common.towardContentKey(androidx.compose.ui.platform.LocalLayoutDirection.current)
     LaunchedEffect(Unit) {
         val i = chips.indexOfFirst { it.remoteId == selected }
         if (i > 2) listState.scrollToItem(i - 2)
     }
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(36.design)) {
-        androidx.compose.foundation.lazy.LazyColumn(
-            state = listState,
-            modifier = Modifier.width(400.design).fillMaxHeight()
-                .onFocusChanged { listFocused = it.hasFocus }.focusRestorer().focusRequester(listReq).focusGroup(),
-            verticalArrangement = Arrangement.spacedBy(10.design),
-            contentPadding = PaddingValues(start = 6.design, end = 6.design, top = 6.design, bottom = 54.design),
-        ) {
-            // Identifiant de catégorie répété par le fournisseur (ou égal à une clé fixe de la liste) : clés départagées.
-            val catKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(chips) { "c:" + it.remoteId }
-            items(chips.size, key = { catKeys[it] }, contentType = { "category" }) { ci ->
-                val c = chips[ci]
-                val isSel = c.remoteId == selected
-                CategoryRow(
-                    label = categoryLabel(c), count = c.count, selected = isSel,
-                    modifier = (if (isSel) Modifier.focusRequester(selReq) else Modifier)
-                        // Flèche vers la grille (▶, ◀ en arabe) : la catégorie focalisée devient tout de suite la catégorie
-                        // choisie (sans attendre la pause de l'aperçu), la grille affichée est donc la sienne et la flèche
-                        // inverse y revient.
-                        .onPreviewKeyEvent { e -> if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && e.key == towardGridKey) vm.select(c.remoteId); false }
-                        .onFocusChanged { if (it.isFocused) vm.preview(c.remoteId) },
-                    onClick = { vm.select(c.remoteId); runCatching { gridReq.requestFocus() } },
-                )
-            }
-        }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(20.design)) {
+        CategoryStrip(
+            chips = chips, selected = selected, listState = listState, listReq = listReq, selReq = selReq,
+            onListFocus = { listFocused = it },
+            onFocusChip = { vm.preview(it) },
+            // ▼ : la catégorie focalisée devient tout de suite la catégorie choisie (sans attendre la pause de l'aperçu),
+            // la grille affichée est donc la sienne ; faux si la grille n'a rien à focaliser (vide / chargement).
+            onDown = { c -> vm.select(c.remoteId); runCatching { gridReq.requestFocus() }.isSuccess },
+            onClick = { c -> vm.select(c.remoteId); runCatching { gridReq.requestFocus() } },
+        )
         val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
         // Défilement remis en haut quand la catégorie change (pas à la restauration d'une fiche : même catégorie).
         var shown by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(selected) }
         LaunchedEffect(selected) { if (shown != selected) { gridState.scrollToItem(0); shown = selected } }
         androidx.compose.foundation.layout.BoxWithConstraints(
-            Modifier.weight(1f).fillMaxHeight().onFocusChanged { gridFocused = it.hasFocus }.focusRestorer().focusRequester(gridReq).focusGroup(),
+            Modifier.weight(1f).fillMaxWidth().onFocusChanged { gridFocused = it.hasFocus }.focusRestorer().focusRequester(gridReq).focusGroup(),
         ) {
             val gap = 24.design
             val cellW = (maxWidth - gap * (columns - 1)) / columns
@@ -648,7 +632,14 @@ private fun SplitBody(
                 ) {
                     items(count = items.itemCount, key = safeKey, contentType = { "poster" }) { i ->
                         val it = items.getOrNull(i)
-                        if (it != null) PosterCell(it, Modifier, imageWidth = cellW) { onOpen(it.id) }
+                        // Première ligne : ▲ revient à la catégorie choisie (ou à la bande si aucune n'est choisie).
+                        val m = if (CatalogLayoutRules.isFirstRow(i, columns)) Modifier.onPreviewKeyEvent { e ->
+                            if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && e.key == androidx.compose.ui.input.key.Key.DirectionUp)
+                                // Puce choisie, sinon (aucune, ou pas encore composée) la bande entière.
+                                (selected != null && runCatching { selReq.requestFocus() }.isSuccess) || runCatching { listReq.requestFocus() }.isSuccess
+                            else false
+                        } else Modifier
+                        if (it != null) PosterCell(it, m, imageWidth = cellW) { onOpen(it.id) }
                         else androidx.compose.foundation.layout.Spacer(Modifier.height(1.design))
                     }
                 }
@@ -657,18 +648,59 @@ private fun SplitBody(
     }
 }
 
-/** Ligne de la liste : nom à gauche, nombre de titres à droite ; la catégorie choisie est surlignée (le focus ajoute l'anneau). */
+/** Bande horizontale de catégories (sans état : testée à part). La catégorie choisie porte [selReq] ; la bande entière, [listReq]. */
+@OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
-private fun CategoryRow(label: String, count: Int, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun CategoryStrip(
+    chips: List<CategoryChip>,
+    selected: String?,
+    listState: androidx.compose.foundation.lazy.LazyListState,
+    listReq: FocusRequester,
+    selReq: FocusRequester,
+    onListFocus: (Boolean) -> Unit,
+    onFocusChip: (String) -> Unit,
+    onDown: (CategoryChip) -> Boolean,
+    onClick: (CategoryChip) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyRow(
+        state = listState,
+        modifier = modifier.fillMaxWidth().rowBleedStart(RowBleed)
+            .onFocusChanged { onListFocus(it.hasFocus) }.focusRestorer().focusRequester(listReq).focusGroup(),
+        horizontalArrangement = Arrangement.spacedBy(12.design),
+        contentPadding = PaddingValues(start = RowBleed, end = 48.design, top = 6.design, bottom = 6.design),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // Identifiant de catégorie répété par le fournisseur (ou égal à une clé fixe de la liste) : clés départagées.
+        val catKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(chips) { "c:" + it.remoteId }
+        items(chips.size, key = { catKeys[it] }, contentType = { "category" }) { ci ->
+            val c = chips[ci]
+            val isSel = c.remoteId == selected
+            CategoryPill(
+                label = categoryLabel(c), count = c.count, selected = isSel,
+                modifier = (if (isSel) Modifier.focusRequester(selReq) else Modifier)
+                    .onPreviewKeyEvent { e ->
+                        if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && e.key == androidx.compose.ui.input.key.Key.DirectionDown) onDown(c) else false
+                    }
+                    .onFocusChanged { if (it.isFocused) onFocusChip(c.remoteId) },
+                onClick = { onClick(c) },
+            )
+        }
+    }
+}
+
+/** Puce de la bande : nom puis nombre de titres ; la catégorie choisie est surlignée (le focus ajoute la couleur de focus). */
+@Composable
+private fun CategoryPill(label: String, count: Int, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     FocusSurface(
-        onClick = onClick, shape = RoundedCornerShape(16.design), bg = if (selected) Ux.Surface2 else androidx.compose.ui.graphics.Color.Transparent,
-        focusedScale = 1.02f, ringWidth = 0.dp, focusedBg = Ux.Cta,
-        // Hauteur minimale : un nom de catégorie long passe sur 2 lignes au lieu d'être coupé par « … ».
-        modifier = modifier.fillMaxWidth().heightIn(min = 68.design),
+        onClick = onClick, shape = RoundedCornerShape(24.design), bg = if (selected) Ux.Surface2 else Ux.Surface,
+        focusedScale = 1.04f, ringWidth = 0.dp, focusedBg = Ux.Cta,
+        // Largeur plafonnée : un nom de catégorie très long (« |FR| FILMS … 4K MULTI ») finit par « … » au lieu de déborder.
+        modifier = modifier.height(56.design).widthIn(max = 560.design),
     ) { f ->
-        Row(Modifier.fillMaxWidth().heightIn(min = 68.design).padding(horizontal = 24.design, vertical = 10.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.design)) {
-            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = if (selected || f) FontWeight.Bold else FontWeight.SemiBold, fontSize = 26.spx, lineHeight = 32.spx, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Text(count.toString(), color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, maxLines = 1)
+        Row(Modifier.height(56.design).padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
+            Text(label, color = if (f) Ux.TextOnLight else Ux.Text, fontFamily = Manrope, fontWeight = if (selected || f) FontWeight.Bold else FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(count.toString(), color = if (f) Ux.TextOnLight else Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, maxLines = 1)
         }
     }
 }
