@@ -1598,6 +1598,9 @@
     <string name="uxv2_sport_combat">กีฬาต่อสู้</string>
     <string name="uxv2_sport_motor">มอเตอร์สปอร์ต</string>
     <string name="uxv2_sport_rugby">รักบี้</string>
+    <string name="uxv2_sport_amfootball">อเมริกันฟุตบอล</string>
+    <string name="uxv2_sport_baseball">เบสบอล</string>
+    <string name="uxv2_sport_hockey">ฮอกกี้</string>
     <plurals name="uxv2_sources">
         <item quantity="other">%1$s แหล่งที่มา</item>
     </plurals>

@@ -1632,6 +1632,9 @@
     <string name="uxv2_sport_combat">Sporturi de luptă</string>
     <string name="uxv2_sport_motor">Sporturi cu motor</string>
     <string name="uxv2_sport_rugby">Rugby</string>
+    <string name="uxv2_sport_amfootball">Fotbal american</string>
+    <string name="uxv2_sport_baseball">Baseball</string>
+    <string name="uxv2_sport_hockey">Hochei</string>
     <plurals name="uxv2_sources">
         <item quantity="one">%1$s sursă</item>
         <item quantity="few">%1$s surse</item>

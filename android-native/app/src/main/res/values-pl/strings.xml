@@ -1591,6 +1591,9 @@
     <string name="uxv2_sport_combat">Sporty walki</string>
     <string name="uxv2_sport_motor">Sporty motorowe</string>
     <string name="uxv2_sport_rugby">Rugby</string>
+    <string name="uxv2_sport_amfootball">Futbol amerykański</string>
+    <string name="uxv2_sport_baseball">Baseball</string>
+    <string name="uxv2_sport_hockey">Hokej</string>
     <plurals name="uxv2_sources">
         <item quantity="one">%1$s źródło</item>
         <item quantity="few">%1$s źródła</item>

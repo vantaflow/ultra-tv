@@ -1656,6 +1656,9 @@
     <string name="uxv2_sport_combat">Combat</string>
     <string name="uxv2_sport_motor">Moteur</string>
     <string name="uxv2_sport_rugby">Rugby</string>
+    <string name="uxv2_sport_amfootball">Football américain</string>
+    <string name="uxv2_sport_baseball">Baseball</string>
+    <string name="uxv2_sport_hockey">Hockey</string>
     <plurals name="uxv2_sources">
         <item quantity="one">%1$s source</item>
         <item quantity="other">%1$s sources</item>

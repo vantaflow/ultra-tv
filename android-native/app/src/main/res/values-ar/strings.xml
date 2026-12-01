@@ -1704,6 +1704,9 @@
     <string name="uxv2_sport_combat">قتال</string>
     <string name="uxv2_sport_motor">رياضة المحركات</string>
     <string name="uxv2_sport_rugby">الرغبي</string>
+    <string name="uxv2_sport_amfootball">كرة القدم الأمريكية</string>
+    <string name="uxv2_sport_baseball">البيسبول</string>
+    <string name="uxv2_sport_hockey">الهوكي</string>
     <plurals name="uxv2_sources">
         <item quantity="zero">%1$s مصدر</item>
         <item quantity="one">%1$s مصدر</item>

@@ -1621,6 +1621,9 @@
     <string name="uxv2_sport_combat">Bojové sporty</string>
     <string name="uxv2_sport_motor">Motorsport</string>
     <string name="uxv2_sport_rugby">Ragby</string>
+    <string name="uxv2_sport_amfootball">Americký fotbal</string>
+    <string name="uxv2_sport_baseball">Baseball</string>
+    <string name="uxv2_sport_hockey">Hokej</string>
     <plurals name="uxv2_sources">
         <item quantity="one">%1$s zdroj</item>
         <item quantity="few">%1$s zdroje</item>
