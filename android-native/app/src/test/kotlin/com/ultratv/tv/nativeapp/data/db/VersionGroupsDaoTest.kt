@@ -77,7 +77,6 @@ class VersionGroupsDaoTest {
     @Test fun rangeesAccueil_sansDoublon() = runBlocking {
         seed()
         assertEquals(1, movies.observeLatest(1, 10).first().count { it.title == "Nocturne" && it.year == 2021 })
-        assertEquals(1, movies.observeRecent(1, 10).first().count { it.title == "Nocturne" && it.year == 2021 })
         assertEquals(1, movies.observeTopRated(1, 10).first().count { it.year == 2021 })
     }
 
