@@ -43,4 +43,30 @@ object CatalogLayoutRules {
 
     /** Première ligne de la grille : ▲ y revient à la catégorie choisie de la bande. */
     fun isFirstRow(index: Int, columns: Int) = columns > 0 && index in 0 until columns
+
+    /** Agrandissement maximal d'une affiche TV focalisée (voir PosterCellTv). */
+    const val POSTER_FOCUS_SCALE = 1.15f
+
+    /**
+     * Débordement d'une affiche focalisée de largeur [cellWidth] (même unité que [outline]) : moitié de l'agrandissement
+     * plus le contour décalé. Horizontal sur la largeur, vertical sur la hauteur (2:3). La grille garde cette marge sur
+     * ses bords, sinon l'affiche agrandie est rognée.
+     */
+    fun focusOverflowX(cellWidth: Float, outline: Float) = cellWidth * (POSTER_FOCUS_SCALE - 1f) / 2f + outline
+    fun focusOverflowY(cellWidth: Float, outline: Float) = cellWidth * 1.5f * (POSTER_FOCUS_SCALE - 1f) / 2f + outline
+
+    /**
+     * Défilement pour amener un élément (bornes [offset], [size]) dans une zone de taille [container] en gardant [margin]
+     * libre de chaque côté : 0 si l'élément et sa marge sont déjà visibles. Si l'élément et sa marge ne tiennent pas, on
+     * aligne son début (marge comprise).
+     */
+    fun scrollWithMargin(offset: Float, size: Float, container: Float, margin: Float): Float {
+        val start = offset - margin
+        val end = offset + size + margin
+        return when {
+            start >= 0f && end <= container -> 0f
+            start < 0f || end - start > container -> start
+            else -> end - container
+        }
+    }
 }

@@ -5,6 +5,7 @@ import com.ultratv.tv.nativeapp.data.repo.atMostEvery
 import com.ultratv.tv.nativeapp.data.repo.snapshotWhile
 import com.ultratv.tv.nativeapp.ui.common.RowBleed
 import com.ultratv.tv.nativeapp.ui.common.rowBleedStart
+import com.ultratv.tv.nativeapp.ui.common.horizontalBleed
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -452,18 +453,27 @@ fun CatalogGridScreen(kind: CatalogKind, onOpen: (Long) -> Unit) {
         var firstFocused by remember { mutableStateOf(false) }
         RequestInitialFocus(first, hasFocus = { firstFocused }, key = selected to filter)
         val safeKey0 = com.ultratv.tv.nativeapp.ui.common.rememberSafeItemKey(items) { it.id }
+        val gridCols = CatalogLayoutRules.columns(lp?.columns ?: 0, split = false, touch = touch, touchColumns = com.ultratv.tv.nativeapp.ui.mobile.gridColumns(widthDp - 40f - (if (widthDp >= 600f) 88f else 0f)))
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // TV : marges de l'affiche agrandie au focus, comme la grille sous la bande de catégories (SplitBody).
+        val cell0 = (maxWidth - 28.design * (gridCols - 1)) / gridCols
+        val bleedX = if (touch) 0.dp else CatalogLayoutRules.focusOverflowX(cell0.value, 10.design.value).dp
+        val bleedY = if (touch) 4.dp else CatalogLayoutRules.focusOverflowY(cell0.value, 10.design.value).dp
+        PosterGridScrollSpec(if (touch) 0.dp else bleedY) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(CatalogLayoutRules.columns(lp?.columns ?: 0, split = false, touch = touch, touchColumns = com.ultratv.tv.nativeapp.ui.mobile.gridColumns(widthDp - 40f - (if (widthDp >= 600f) 88f else 0f)))),
+            columns = GridCells.Fixed(gridCols),
             horizontalArrangement = Arrangement.spacedBy(if (touch) 12.dp else 28.design),
             verticalArrangement = Arrangement.spacedBy(if (touch) 14.dp else 28.design),
-            contentPadding = PaddingValues(top = if (touch) 4.dp else 12.design, bottom = if (touch) 16.dp else 54.design),
-            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(start = bleedX, end = bleedX, top = bleedY, bottom = if (touch) 16.dp else 54.design),
+            modifier = Modifier.fillMaxWidth().horizontalBleed(bleedX),
         ) {
             items(count = items.itemCount, key = safeKey0, contentType = { "poster" }) { i ->
                 val it = items.getOrNull(i)
                 if (it != null) PosterCell(it, if (i == 0) Modifier.focusRequester(first).onFocusChanged { f -> firstFocused = f.isFocused } else Modifier) { onOpen(it.id) }
                 else androidx.compose.foundation.layout.Spacer(Modifier.height(1.design))
             }
+        }
+        }
         }
     }
     }
@@ -616,19 +626,24 @@ private fun SplitBody(
             Modifier.weight(1f).fillMaxWidth().onFocusChanged { gridFocused = it.hasFocus }.focusRestorer().focusRequester(gridReq).focusGroup(),
         ) {
             val gap = 24.design
-            val cellW = (maxWidth - gap * (columns - 1)) / columns
+            // Marges de l'affiche agrandie au focus (×1,15 + contour) : sur les côtés, la grille déborde dans la marge de
+            // l'écran (cellules à la même place) ; en haut, une marge intérieure et un défilement qui la respecte.
+            val cell0 = (maxWidth - gap * (columns - 1)) / columns
+            val bleedX = CatalogLayoutRules.focusOverflowX(cell0.value, 10.design.value).dp
+            val bleedY = CatalogLayoutRules.focusOverflowY(cell0.value, 10.design.value).dp
             if (items.itemCount == 0) {
                 if (items.loadState.refresh is androidx.paging.LoadState.Loading) SkeletonRow(false)
                 else Text(emptyText, color = Ux.Text3, fontFamily = Manrope, fontSize = 24.spx, maxLines = 2)
             } else {
                 val safeKey = com.ultratv.tv.nativeapp.ui.common.rememberSafeItemKey(items) { it.id }
+                PosterGridScrollSpec(bleedY) {
                 LazyVerticalGrid(
                     state = gridState,
                     columns = GridCells.Fixed(columns),
                     horizontalArrangement = Arrangement.spacedBy(gap),
                     verticalArrangement = Arrangement.spacedBy(gap),
-                    contentPadding = PaddingValues(top = 8.design, bottom = 54.design),
-                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = bleedX, end = bleedX, top = bleedY, bottom = 54.design),
+                    modifier = Modifier.fillMaxSize().horizontalBleed(bleedX),
                 ) {
                     items(count = items.itemCount, key = safeKey, contentType = { "poster" }) { i ->
                         val it = items.getOrNull(i)
@@ -639,13 +654,36 @@ private fun SplitBody(
                                 (selected != null && runCatching { selReq.requestFocus() }.isSuccess) || runCatching { listReq.requestFocus() }.isSuccess
                             else false
                         } else Modifier
-                        if (it != null) PosterCell(it, m, imageWidth = cellW) { onOpen(it.id) }
+                        if (it != null) PosterCell(it, m, imageWidth = cell0) { onOpen(it.id) }
                         else androidx.compose.foundation.layout.Spacer(Modifier.height(1.design))
                     }
+                }
                 }
             }
         }
     }
+}
+
+/**
+ * Défilement de la grille d'affiches : l'affiche focalisée est amenée à l'écran avec [margin] libre au-dessus et
+ * au-dessous, pour que sa version agrandie (×1,15 + contour) ne soit pas rognée par le bord de la grille.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun PosterGridScrollSpec(margin: androidx.compose.ui.unit.Dp, content: @Composable () -> Unit) {
+    // Tactile (marge nulle) : défilement par défaut inchangé.
+    if (margin <= 0.dp) { content(); return }
+    val base = androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current
+    val marginPx = with(androidx.compose.ui.platform.LocalDensity.current) { margin.toPx() }
+    val spec = remember(base, marginPx) {
+        object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+            @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
+            override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float> = base.scrollAnimationSpec
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float) =
+                CatalogLayoutRules.scrollWithMargin(offset, size, containerSize, marginPx)
+        }
+    }
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec, content = content)
 }
 
 /** Bande horizontale de catégories (sans état : testée à part). La catégorie choisie porte [selReq] ; la bande entière, [listReq]. */
