@@ -6,14 +6,14 @@ import org.junit.Test
 
 class CatalogLayoutRulesTest {
     @Test fun colonnes_autoEtExplicites() {
-        assertEquals(5, CatalogLayoutRules.columns(0, split = true, touch = false, touchColumns = 3))
+        assertEquals(7, CatalogLayoutRules.columns(0, split = true, touch = false, touchColumns = 3))
         assertEquals(7, CatalogLayoutRules.columns(0, split = false, touch = false, touchColumns = 3))
         assertEquals(4, CatalogLayoutRules.columns(4, split = true, touch = false, touchColumns = 3))
         assertEquals(6, CatalogLayoutRules.columns(6, split = false, touch = false, touchColumns = 3))
         // Tactile : toujours adaptatif, jamais le réglage TV.
         assertEquals(3, CatalogLayoutRules.columns(6, split = false, touch = true, touchColumns = 3))
         // Valeur invalide mémorisée : retombe sur l'automatique.
-        assertEquals(5, CatalogLayoutRules.columns(9, split = true, touch = false, touchColumns = 3))
+        assertEquals(7, CatalogLayoutRules.columns(9, split = true, touch = false, touchColumns = 3))
     }
 
     @Test fun rotationDesChoix_boucle() {
@@ -25,10 +25,20 @@ class CatalogLayoutRulesTest {
         assertEquals(CatalogLayout.ROWS, CatalogLayoutRules.next(CatalogLayout.entries, CatalogLayout.SPLIT))
     }
 
-    @Test fun premiereColonne_pourLeFocusVersLaListe() {
-        assertTrue(CatalogLayoutRules.isFirstColumn(0, 5))
-        assertTrue(CatalogLayoutRules.isFirstColumn(10, 5))
-        assertTrue(!CatalogLayoutRules.isFirstColumn(4, 5))
+    @Test fun autoSplit_pleineLargeur_commeLesRangees() {
+        assertEquals(CatalogLayoutRules.AUTO_ROWS, CatalogLayoutRules.AUTO_SPLIT)
+        assertEquals(7, CatalogLayoutRules.effectiveForLabel(0, split = true))
+        // Choix explicites conservés.
+        assertEquals(4, CatalogLayoutRules.effectiveForLabel(4, split = true))
+        assertEquals(5, CatalogLayoutRules.effectiveForLabel(5, split = true))
+        assertEquals(6, CatalogLayoutRules.effectiveForLabel(6, split = true))
+    }
+
+    @Test fun premiereLigne_pourLeFocusVersLaBande() {
+        assertTrue(CatalogLayoutRules.isFirstRow(0, 7))
+        assertTrue(CatalogLayoutRules.isFirstRow(6, 7))
+        assertTrue(!CatalogLayoutRules.isFirstRow(7, 7))
+        assertTrue(!CatalogLayoutRules.isFirstRow(0, 0))
     }
 
     @Test fun preferences_valeursInconnuesRetombentSurLesDefauts() {

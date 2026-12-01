@@ -400,10 +400,6 @@ val LocalContentFocusMemory = androidx.compose.runtime.staticCompositionLocalOf<
 fun towardContent(dir: androidx.compose.ui.unit.LayoutDirection): FocusDirection =
     if (dir == androidx.compose.ui.unit.LayoutDirection.Rtl) FocusDirection.Left else FocusDirection.Right
 
-/** Touche correspondante à [towardContent] : ▶ en LTR, ◀ en RTL. */
-fun towardContentKey(dir: androidx.compose.ui.unit.LayoutDirection): Key =
-    if (dir == androidx.compose.ui.unit.LayoutDirection.Rtl) Key.DirectionLeft else Key.DirectionRight
-
 /** Cible d'entrée d'un écran (voir [screenEntryTarget]), une par [ScreenFocusHost]. */
 class ScreenEntry {
     internal val requester = FocusRequester()

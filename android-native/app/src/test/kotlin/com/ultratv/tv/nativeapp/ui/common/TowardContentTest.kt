@@ -1,7 +1,6 @@
 package com.ultratv.tv.nativeapp.ui.common
 
 import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.unit.LayoutDirection
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -14,7 +13,5 @@ class TowardContentTest {
     @Test fun versLeContenu_dependDuSensDeLecture() {
         assertEquals(FocusDirection.Right, towardContent(LayoutDirection.Ltr))
         assertEquals(FocusDirection.Left, towardContent(LayoutDirection.Rtl))
-        assertEquals(Key.DirectionRight, towardContentKey(LayoutDirection.Ltr))
-        assertEquals(Key.DirectionLeft, towardContentKey(LayoutDirection.Rtl))
     }
 }
