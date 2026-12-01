@@ -71,9 +71,12 @@ import com.ultratv.tv.nativeapp.i18n.sportEmptyLive
 import com.ultratv.tv.nativeapp.i18n.sportEmptyUpcoming
 import com.ultratv.tv.nativeapp.i18n.sportFromGuide
 import com.ultratv.tv.nativeapp.i18n.sportHomeRow
+import com.ultratv.tv.nativeapp.i18n.sportKindAmFootball
+import com.ultratv.tv.nativeapp.i18n.sportKindBaseball
 import com.ultratv.tv.nativeapp.i18n.sportKindBasket
 import com.ultratv.tv.nativeapp.i18n.sportKindCombat
 import com.ultratv.tv.nativeapp.i18n.sportKindFootball
+import com.ultratv.tv.nativeapp.i18n.sportKindHockey
 import com.ultratv.tv.nativeapp.i18n.sportKindMotor
 import com.ultratv.tv.nativeapp.i18n.sportKindRugby
 import com.ultratv.tv.nativeapp.i18n.sportKindTennis
@@ -231,6 +234,9 @@ internal fun kindLabel(D: DesignStrings, k: SportKind): String = when (k) {
     SportKind.COMBAT -> D.sportKindCombat
     SportKind.MOTOR -> D.sportKindMotor
     SportKind.RUGBY -> D.sportKindRugby
+    SportKind.AMERICAN_FOOTBALL -> D.sportKindAmFootball
+    SportKind.BASEBALL -> D.sportKindBaseball
+    SportKind.HOCKEY -> D.sportKindHockey
 }
 
 internal fun kindOf(e: SportEntry): SportKind? = SportKind.ofProgramme(e.prog.title, e.prog.description)

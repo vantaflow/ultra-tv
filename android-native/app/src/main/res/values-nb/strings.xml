@@ -1615,6 +1615,9 @@
     <string name="uxv2_sport_combat">Kamp</string>
     <string name="uxv2_sport_motor">Motorsport</string>
     <string name="uxv2_sport_rugby">Rugby</string>
+    <string name="uxv2_sport_amfootball">Amerikansk fotball</string>
+    <string name="uxv2_sport_baseball">Baseball</string>
+    <string name="uxv2_sport_hockey">Ishockey</string>
     <plurals name="uxv2_sources">
         <item quantity="one">%1$s kilde</item>
         <item quantity="other">%1$s kilder</item>

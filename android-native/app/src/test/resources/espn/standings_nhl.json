@@ -1,0 +1,367 @@
+{
+ "name": "National Hockey League",
+ "children": [
+  {
+   "name": "Eastern Conference",
+   "standings": {
+    "entries": [
+     {
+      "team": {
+       "id": "7",
+       "displayName": "Carolina Hurricanes",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nhl/500/car.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "otLosses",
+        "displayValue": "3",
+        "value": 3.0
+       },
+       {
+        "name": "differential",
+        "displayValue": "+2.0",
+        "value": 1.9999999999999996
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "27",
+        "value": 27.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "3",
+        "value": 3.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "1",
+        "value": 1.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+53",
+        "value": 53.0
+       },
+       {
+        "name": "points",
+        "displayValue": "45",
+        "value": 45.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W5",
+        "value": 5.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "21",
+        "value": 21.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "14",
+       "displayName": "Ottawa Senators",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nhl/500/ott.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "otLosses",
+        "displayValue": "3",
+        "value": 3.0
+       },
+       {
+        "name": "differential",
+        "displayValue": "+0.4",
+        "value": 0.3999999999999999
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "29",
+        "value": 29.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "8",
+        "value": 8.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "2",
+        "value": 2.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+12",
+        "value": 12.0
+       },
+       {
+        "name": "points",
+        "displayValue": "39",
+        "value": 39.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W1",
+        "value": 1.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "18",
+        "value": 18.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "11",
+       "displayName": "New Jersey Devils",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nhl/500/nj.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "otLosses",
+        "displayValue": "0",
+        "value": 0.0
+       },
+       {
+        "name": "differential",
+        "displayValue": "+0.7",
+        "value": 0.7000000000000002
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "27",
+        "value": 27.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "8",
+        "value": 8.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "3",
+        "value": 3.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+20",
+        "value": 20.0
+       },
+       {
+        "name": "points",
+        "displayValue": "38",
+        "value": 38.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W4",
+        "value": 4.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "19",
+        "value": 19.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "Western Conference",
+   "standings": {
+    "entries": [
+     {
+      "team": {
+       "id": "30",
+       "displayName": "Minnesota Wild",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nhl/500/min.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "otLosses",
+        "displayValue": "6",
+        "value": 6.0
+       },
+       {
+        "name": "differential",
+        "displayValue": "+1.2",
+        "value": 1.2000000000000002
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "29",
+        "value": 29.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "5",
+        "value": 5.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "1",
+        "value": 1.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+34",
+        "value": 34.0
+       },
+       {
+        "name": "points",
+        "displayValue": "42",
+        "value": 42.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "L3",
+        "value": -3.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "18",
+        "value": 18.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "6",
+       "displayName": "Edmonton Oilers",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nhl/500/edm.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "otLosses",
+        "displayValue": "4",
+        "value": 4.0
+       },
+       {
+        "name": "differential",
+        "displayValue": "+0.8",
+        "value": 0.7999999999999998
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "29",
+        "value": 29.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "7",
+        "value": 7.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "2",
+        "value": 2.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+21",
+        "value": 21.0
+       },
+       {
+        "name": "points",
+        "displayValue": "40",
+        "value": 40.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W1",
+        "value": 1.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "18",
+        "value": 18.0
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "37",
+       "displayName": "Vegas Golden Knights",
+       "logos": [
+        {
+         "href": "https://a.espncdn.com/i/teamlogos/nhl/500/vgk.png"
+        }
+       ]
+      },
+      "stats": [
+       {
+        "name": "otLosses",
+        "displayValue": "5",
+        "value": 5.0
+       },
+       {
+        "name": "differential",
+        "displayValue": "+0.5",
+        "value": 0.5
+       },
+       {
+        "name": "gamesPlayed",
+        "displayValue": "28",
+        "value": 28.0
+       },
+       {
+        "name": "losses",
+        "displayValue": "7",
+        "value": 7.0
+       },
+       {
+        "name": "playoffSeed",
+        "displayValue": "3",
+        "value": 3.0
+       },
+       {
+        "name": "pointDifferential",
+        "displayValue": "+13",
+        "value": 13.0
+       },
+       {
+        "name": "points",
+        "displayValue": "37",
+        "value": 37.0
+       },
+       {
+        "name": "streak",
+        "displayValue": "W1",
+        "value": 1.0
+       },
+       {
+        "name": "wins",
+        "displayValue": "16",
+        "value": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
