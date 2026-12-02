@@ -22,11 +22,13 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 - Mises à jour internes : Gradle 9.9.3, Compose BOM 2026.11.01, LibVLC 3.7.8, plugin Android 9.5.3 (#322).
 
 ### Corrigé
+- VPN : « Connecté » n'apparaît plus qu'après la réponse du serveur ; sans réponse en 20 s (clé refusée, serveur hors ligne), le tunnel est coupé et « Le serveur VPN ne répond pas » s'affiche, au lieu de bloquer toutes les chaînes. Un autre « VPN permanent » réglé sur l'appareil (même déconnecté) est signalé, puisqu'Android refuse alors tout nouveau VPN (#325).
 - Box Android TV sans sélecteur de fichiers ou sans fenêtre d'autorisation VPN : « Importer un fichier .conf » et l'activation du VPN expliquent que l'appareil ne le permet pas, au lieu de ne rien faire ou d'annoncer un refus (#321).
 - Gels de l'appli (« ne répond pas ») avec le lecteur VLC : la position, la durée et les pistes ne sont plus demandées au lecteur depuis le fil principal, et ses bibliothèques se chargent en arrière-plan (#318).
 - Films et séries en double dans les rangées de l'accueil chez certains fournisseurs : un nom écrit « Titre - 2026 [MULTI-SUB] » n'était pas reconnu comme le même titre que « Titre (2026) », et une copie sans année (« Titre - ») restait à part de la copie datée. Les deux forment maintenant une seule carte, sauf si plusieurs années existent pour ce titre (homonymes). Les clés déjà enregistrées sont recalculées une fois en tâche de fond.
 
 ### In English
+- VPN: shows "Connected" only once the server answers; a silent server turns the tunnel off after 20 s instead of blocking every channel. Another always-on VPN on the device is reported (#325).
 - Player (live): the info bar shows the quality actually received (SD to 8K) and its frame rate; channel badges in Live TV use the measured quality once a channel has been watched (#323).
 - Faster startup: guide refresh, cloud sync and internal database updates now wait for the first screen (#316).
 - Lighter sync: faster channel indexing, fewer screen refreshes while importing the guide, network-aware parallel requests and timeouts (#317).
