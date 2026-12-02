@@ -301,6 +301,8 @@ dependencies {
     implementation(libs.okhttp)
     // DNS personnalisé (Réglages › Lecture › DNS) : DNS-over-HTTPS, Apache-2.0 comme OkHttp.
     implementation(libs.okhttp.dnsoverhttps)
+    // VPN WireGuard de l'appli (Réglages › Réseau › VPN) : tunnel limité à Ultra TV.
+    implementation(libs.wireguard.tunnel)
     // Partages réseau NAS (SMB 2/3) : smbj, Apache-2.0 (dépendances : Bouncy Castle — licence MIT, SLF4J — MIT, mbassador — MIT, asn-one — Apache-2.0).
     implementation(libs.smbj)
 
