@@ -147,15 +147,26 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO) { runCatching { phoneRemote.get().onForeground(true) } }
         // Retour sur l'appli (sortie de veille comprise) : guide rechargé s'il est périmé — l'appli reste en mémoire
         // des jours sur une box et le guide ne couvre que les 24 h suivant sa synchro.
-        if (::providerRepo.isInitialized) lifecycleScope.launch(Dispatchers.IO) { providerRepo.get().refreshEpgIfStale() }
+        // Démarrage à froid : attend le premier écran (plafond 20 s). La purge du guide (DELETE sur toute la table epg) et
+        // son import tenaient la connexion d'écriture de Room ; or chaque flux Room qui démarre (sources, profils,
+        // préférences du profil) doit l'obtenir pour poser ses déclencheurs : le premier écran attendait jusqu'à 30-50 s
+        // sur les box lentes. Au retour sur l'appli (premier écran déjà affiché), aucune attente.
+        lifecycleScope.launch(Dispatchers.IO) {
+            com.ultratv.tv.nativeapp.ui.startup.StartupSyncGate.awaitFirstScreen(StartupNav.firstScreenShown)
+            providerRepo.get().refreshEpgIfStale()
+        }
         // Appareil révoqué depuis le tableau de bord : vu au retour sur l'appli (sources du cloud retirées aussitôt).
-        if (::cloudSync.isInitialized) lifecycleScope.launch(Dispatchers.IO) { runCatching { cloudSync.get().syncOnForeground() } }
+        lifecycleScope.launch(Dispatchers.IO) {
+            com.ultratv.tv.nativeapp.ui.startup.StartupSyncGate.awaitFirstScreen(StartupNav.firstScreenShown)
+            runCatching { cloudSync.get().syncOnForeground() }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // SplashScreen API : affiche le thème de lancement tout de suite et évite
         // l'écran noir pendant l'init Hilt/Room.
         installSplashScreen()
+        com.ultratv.tv.nativeapp.ui.startup.StartupTraceLog.mark("activity")
         super.onCreate(savedInstanceState)
         // Réglage caché de mesure du Guide (extra d'intent au lancement, voir GuideDebug) : faux pour un lancement normal.
         com.ultratv.tv.nativeapp.ui.guide.GuideDebug.readFrom(intent)
@@ -195,6 +206,7 @@ class MainActivity : ComponentActivity() {
             }
         })
         setContent { Root() }
+        com.ultratv.tv.nativeapp.ui.startup.StartupTraceLog.mark("content")
         // Télécommande sur le téléphone : flèches / OK / Retour injectés DANS l'appli (aucune permission système).
         lifecycleScope.launch {
             repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {

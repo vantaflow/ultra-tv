@@ -62,7 +62,7 @@ class ProfileViewModel @Inject constructor(
 class ProfileGateViewModel @Inject constructor(repo: ProfileRepository) : ViewModel() {
     // Une exception du flux ne doit jamais laisser un null éternel (écran noir) : journalisée, puis repli « pas de sélection ».
     val needsSelection: StateFlow<Boolean?> = repo.needsSelection
-        .markStartup("needsSelection")
+        .markStartup("needsSelection") { it != null }
         .catchWithFallback("needsSelection", false)
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 }
