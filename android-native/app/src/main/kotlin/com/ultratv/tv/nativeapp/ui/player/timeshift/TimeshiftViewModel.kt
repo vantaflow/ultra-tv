@@ -91,6 +91,11 @@ class TimeshiftViewModel @Inject constructor(
 
     fun goLive(): String? = proxy?.localUrl(null)
 
+    /** État affiché pour une pause par la fenêtre DVR du flux ([com.ultratv.tv.nativeapp.data.timeshift.DvrWindow]). */
+    fun dvrSnapshot(w: com.ultratv.tv.nativeapp.data.timeshift.DvrWindow?): TimeshiftSnapshot? = w?.let {
+        TimeshiftSnapshot(com.ultratv.tv.nativeapp.data.timeshift.DvrMath.behindLiveSec(it), com.ultratv.tv.nativeapp.data.timeshift.DvrMath.windowSec(it), false)
+    }
+
     fun snapshot(): TimeshiftSnapshot? {
         val p = proxy ?: return null
         return TimeshiftSnapshot(
