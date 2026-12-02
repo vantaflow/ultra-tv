@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -81,6 +82,8 @@ class VpnManager @Inject constructor(
 
     private val mutex = Mutex()
     private var backend: GoBackend? = null
+    private val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+    private var handshakeJob: kotlinx.coroutines.Job? = null
     @Volatile private var loaded = false
 
     private val tunnel = object : Tunnel {
@@ -188,8 +191,13 @@ class VpnManager @Inject constructor(
             b.setState(tunnel, Tunnel.State.UP, VpnConfigs.forApp(parsed.config, context.packageName))
         }
         r.onSuccess {
-            _state.value = if (it == Tunnel.State.UP) VpnState.Connected(parsed.summary.endpoint) else VpnState.Error(VpnError.START_FAILED)
-            RemoteLog.info(LOG_TAG, if (it == Tunnel.State.UP) "connecté" else "non démarré")
+            if (it == Tunnel.State.UP) {
+                // Tunnel monté ≠ serveur joignable : « Connecté » seulement quand le serveur a répondu (octets reçus).
+                watchHandshake(parsed.summary.endpoint)
+            } else {
+                _state.value = VpnState.Error(VpnError.START_FAILED)
+                RemoteLog.info(LOG_TAG, "non démarré")
+            }
         }.onFailure { t ->
             val e = VpnConfigs.classify(t)
             _state.value = VpnState.Error(e)
@@ -198,7 +206,37 @@ class VpnManager @Inject constructor(
         }
     }
 
-    private fun stopLocked() {
+    /**
+     * Attend la réponse du serveur (poignée de main WireGuard). Sans réponse après [HandshakeWatch.TIMEOUT_MS], le tunnel
+     * est coupé : sinon tout le trafic de l'appli part dans un tunnel muet et plus rien ne se charge (vu avec une clé
+     * refusée par le serveur). Le réglage reste activé : le prochain lancement réessaie.
+     */
+    private fun watchHandshake(endpoint: String) {
+        handshakeJob?.cancel()
+        val startedAt = android.os.SystemClock.elapsedRealtime()
+        handshakeJob = scope.launch {
+            while (true) {
+                val rx = runCatching { backend?.getStatistics(tunnel)?.totalRx() ?: 0L }.getOrDefault(0L)
+                when (HandshakeWatch.decide(rx, android.os.SystemClock.elapsedRealtime() - startedAt)) {
+                    HandshakeWatch.Result.CONNECTED -> {
+                        _state.value = VpnState.Connected(endpoint)
+                        RemoteLog.info(LOG_TAG, "connecté")
+                        return@launch
+                    }
+                    HandshakeWatch.Result.TIMED_OUT -> {
+                        mutex.withLock { stopLocked(cancelWatch = false) }
+                        _state.value = VpnState.Error(VpnError.NO_HANDSHAKE)
+                        RemoteLog.warn(LOG_TAG, "erreur : ${VpnError.NO_HANDSHAKE.name}")
+                        return@launch
+                    }
+                    HandshakeWatch.Result.WAITING -> kotlinx.coroutines.delay(HandshakeWatch.POLL_MS)
+                }
+            }
+        }
+    }
+
+    private fun stopLocked(cancelWatch: Boolean = true) {
+        if (cancelWatch) handshakeJob?.cancel()
         val b = backend ?: return
         runCatching { b.setState(tunnel, Tunnel.State.DOWN, null) }
     }
@@ -206,5 +244,19 @@ class VpnManager @Inject constructor(
     private companion object {
         const val TUNNEL_NAME = "ultratv"
         const val LOG_TAG = "vpn"
+    }
+}
+
+/** Attente de la première réponse du serveur VPN (logique pure, testée à part). */
+internal object HandshakeWatch {
+    const val TIMEOUT_MS = 20_000L
+    const val POLL_MS = 1_000L
+
+    enum class Result { WAITING, CONNECTED, TIMED_OUT }
+
+    fun decide(receivedBytes: Long, elapsedMs: Long): Result = when {
+        receivedBytes > 0 -> Result.CONNECTED
+        elapsedMs >= TIMEOUT_MS -> Result.TIMED_OUT
+        else -> Result.WAITING
     }
 }
