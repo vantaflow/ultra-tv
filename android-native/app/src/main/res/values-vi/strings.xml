@@ -1891,4 +1891,10 @@
     <string name="ver_seen">Đã xem %1$s%%</string>
     <string name="ver_series_note">Các mùa và tập phim theo phiên bản đã chọn.</string>
     <string name="ver_episodes_suffix">phiên bản %1$s</string>
+    <string name="ds_source_disable">Tắt nguồn này</string>
+    <string name="ds_source_enable">Bật lại nguồn này</string>
+    <string name="ds_source_disabled">đã tắt</string>
+    <string name="ds_source_disabled_hint">Nguồn này đã tắt: không được đồng bộ và nội dung bị ẩn. Bật lại để sử dụng.</string>
+    <string name="ds_source_disable_last">Phải giữ ít nhất một nguồn đang bật</string>
+    <string name="ds_hide_alert">Ẩn</string>
 </resources>

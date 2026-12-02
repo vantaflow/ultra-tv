@@ -1929,4 +1929,10 @@
     <string name="ver_seen">Vizionat %1$s%%</string>
     <string name="ver_series_note">Sezoanele și episoadele urmează versiunea aleasă.</string>
     <string name="ver_episodes_suffix">versiunea %1$s</string>
+    <string name="ds_source_disable">Dezactivează această sursă</string>
+    <string name="ds_source_enable">Reactivează această sursă</string>
+    <string name="ds_source_disabled">dezactivată</string>
+    <string name="ds_source_disabled_hint">Această sursă este dezactivată: nu este sincronizată, iar conținutul ei este ascuns. Reactivați-o pentru a o folosi.</string>
+    <string name="ds_source_disable_last">Cel puțin o sursă trebuie să rămână activă</string>
+    <string name="ds_hide_alert">Ascunde</string>
 </resources>

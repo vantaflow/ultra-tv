@@ -351,8 +351,18 @@ class SettingsViewModel @Inject constructor(
     private val _message = MutableStateFlow<String?>(null)
     private val _syncing = MutableStateFlow(false)
 
+    /** Toutes les sources, désactivées comprises (marquées « désactivée », réactivables). */
     val providers: StateFlow<List<ProviderEntity>> =
-        repo.observeProviders().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        repo.observeAllProviders().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val disabledSources: StateFlow<Set<Long>> = repo.disabledSources
+
+    /** Désactive ou réactive une source sans la supprimer ; réactivée, elle est synchronisée de nouveau. */
+    fun setSourceDisabled(id: Long, off: Boolean, refusedText: String) {
+        viewModelScope.launch {
+            if (!repo.setSourceDisabled(id, off)) { com.ultratv.tv.nativeapp.ui.common.Toaster.err(refusedText); return@launch }
+            if (!off) sync.request(id, force = false)
+        }
+    }
 
     val message: StateFlow<String?> = _message.asStateFlow()
     val syncing: StateFlow<Boolean> = _syncing.asStateFlow()

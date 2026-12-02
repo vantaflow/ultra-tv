@@ -1929,4 +1929,10 @@
     <string name="ver_seen">Assistido %1$s%%</string>
     <string name="ver_series_note">As temporadas e os episódios seguem a versão escolhida.</string>
     <string name="ver_episodes_suffix">versão %1$s</string>
+    <string name="ds_source_disable">Desativar esta fonte</string>
+    <string name="ds_source_enable">Reativar esta fonte</string>
+    <string name="ds_source_disabled">desativada</string>
+    <string name="ds_source_disabled_hint">Esta fonte está desativada: não é sincronizada e seu conteúdo fica oculto. Reative-a para usá-la.</string>
+    <string name="ds_source_disable_last">Pelo menos uma fonte precisa continuar ativa</string>
+    <string name="ds_hide_alert">Ocultar</string>
 </resources>

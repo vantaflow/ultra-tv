@@ -1891,4 +1891,10 @@
     <string name="ver_seen">ดูแล้ว %1$s%%</string>
     <string name="ver_series_note">ซีซันและตอนเป็นไปตามเวอร์ชันที่เลือก</string>
     <string name="ver_episodes_suffix">เวอร์ชัน %1$s</string>
+    <string name="ds_source_disable">ปิดใช้งานแหล่งนี้</string>
+    <string name="ds_source_enable">เปิดใช้งานแหล่งนี้อีกครั้ง</string>
+    <string name="ds_source_disabled">ปิดใช้งาน</string>
+    <string name="ds_source_disabled_hint">แหล่งนี้ถูกปิดใช้งาน: ไม่มีการซิงค์และเนื้อหาถูกซ่อน เปิดใช้งานอีกครั้งเพื่อใช้งาน</string>
+    <string name="ds_source_disable_last">ต้องมีอย่างน้อยหนึ่งแหล่งที่เปิดใช้งาน</string>
+    <string name="ds_hide_alert">ซ่อน</string>
 </resources>

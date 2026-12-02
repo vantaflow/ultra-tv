@@ -1910,4 +1910,10 @@
     <string name="ver_seen">Προβλήθηκε %1$s%%</string>
     <string name="ver_series_note">Οι σεζόν και τα επεισόδια ακολουθούν την επιλεγμένη έκδοση.</string>
     <string name="ver_episodes_suffix">έκδοση %1$s</string>
+    <string name="ds_source_disable">Απενεργοποίηση αυτής της πηγής</string>
+    <string name="ds_source_enable">Επανενεργοποίηση αυτής της πηγής</string>
+    <string name="ds_source_disabled">απενεργοποιημένη</string>
+    <string name="ds_source_disabled_hint">Αυτή η πηγή είναι απενεργοποιημένη: δεν συγχρονίζεται και το περιεχόμενό της είναι κρυφό. Ενεργοποιήστε τη ξανά για να τη χρησιμοποιήσετε.</string>
+    <string name="ds_source_disable_last">Τουλάχιστον μία πηγή πρέπει να μείνει ενεργή</string>
+    <string name="ds_hide_alert">Απόκρυψη</string>
 </resources>

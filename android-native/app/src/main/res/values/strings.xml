@@ -2084,4 +2084,10 @@
     <string name="ver_seen">Watched %1$s%%</string>
     <string name="ver_series_note">Seasons and episodes follow the chosen version.</string>
     <string name="ver_episodes_suffix">%1$s version</string>
+    <string name="ds_source_disable">Disable this source</string>
+    <string name="ds_source_enable">Enable this source again</string>
+    <string name="ds_source_disabled">disabled</string>
+    <string name="ds_source_disabled_hint">This source is disabled: it is not synced and its content is hidden. Enable it again to use it.</string>
+    <string name="ds_source_disable_last">At least one source must stay enabled</string>
+    <string name="ds_hide_alert">Hide</string>
 </resources>
