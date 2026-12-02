@@ -1,0 +1,20 @@
+package com.ultratv.tv.nativeapp.ui.settings
+
+import com.ultratv.tv.nativeapp.data.net.vpn.VpnError
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class VpnConsentTest {
+    @Test fun fenetreRefermeeAussitot_nonPrisEnCharge() {
+        assertEquals(VpnError.NOT_SUPPORTED, VpnConsent.errorFor(closedInstantly = true))
+    }
+
+    @Test fun refusApresAffichage_refus() {
+        assertEquals(VpnError.DENIED, VpnConsent.errorFor(closedInstantly = false))
+    }
+
+    @Test fun pageVideAndroidTv_pasUnSelecteur() {
+        assertTrue("com.android.tv.frameworkpackagestubs" in DOCUMENT_PICKER_STUBS)
+    }
+}

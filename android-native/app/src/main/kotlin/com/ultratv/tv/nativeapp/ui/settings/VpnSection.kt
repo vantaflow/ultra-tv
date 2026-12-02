@@ -124,8 +124,13 @@ internal fun VpnSection(vm: VpnSettingsViewModel = hiltViewModel()) {
     val phoneReceived = D.phoneReceived
     val stalkerFailed = D.stalkerFailed
 
+    // Heure d'ouverture de la fenêtre système : une réponse « refusé » quasi immédiate, sans action possible de
+    // l'utilisateur, veut dire que la box ne sait pas l'afficher (vu sur une box Android 14 TV : vpndialogs se
+    // referme aussitôt, même autorisation accordée). On l'annonce alors comme non pris en charge, pas comme un refus.
+    var consentAt by remember { mutableStateOf(0L) }
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        if (r.resultCode == Activity.RESULT_OK) vm.enable() else vm.consentFailed(VpnError.DENIED)
+        val quick = android.os.SystemClock.elapsedRealtime() - consentAt < VpnConsent.INSTANT_CLOSE_MS
+        if (r.resultCode == Activity.RESULT_OK) vm.enable() else vm.consentFailed(VpnConsent.errorFor(quick))
     }
     val turnOn: () -> Unit = {
         vm.consentIntent().fold(
@@ -134,7 +139,7 @@ internal fun VpnSection(vm: VpnSettingsViewModel = hiltViewModel()) {
                     intent == null -> vm.enable()
                     // Certaines box Android TV n'ont pas la fenêtre système d'autorisation VPN.
                     intent.resolveActivity(context.packageManager) == null -> vm.consentFailed(VpnError.NOT_SUPPORTED)
-                    else -> runCatching { consent.launch(intent) }.onFailure { vm.consentFailed(VpnError.NOT_SUPPORTED) }
+                    else -> runCatching { consentAt = android.os.SystemClock.elapsedRealtime(); consent.launch(intent) }.onFailure { vm.consentFailed(VpnError.NOT_SUPPORTED) }
                 }
             },
             onFailure = { vm.consentFailed(VpnError.NOT_SUPPORTED) },
@@ -224,3 +229,11 @@ internal fun hasDocumentPicker(context: android.content.Context): Boolean {
 
 /** Paquets d'Android TV qui répondent à ACTION_OPEN_DOCUMENT sans rien proposer. */
 internal val DOCUMENT_PICKER_STUBS = setOf("com.android.tv.frameworkpackagestubs")
+
+/** Lecture de la réponse de la fenêtre système d'autorisation VPN. */
+internal object VpnConsent {
+    /** En dessous, la fenêtre s'est refermée seule : personne n'a pu répondre. */
+    const val INSTANT_CLOSE_MS = 1_000L
+
+    fun errorFor(closedInstantly: Boolean): VpnError = if (closedInstantly) VpnError.NOT_SUPPORTED else VpnError.DENIED
+}
