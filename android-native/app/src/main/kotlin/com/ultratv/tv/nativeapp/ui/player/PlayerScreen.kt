@@ -819,7 +819,15 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
     var tsSnap by remember { mutableStateOf<com.ultratv.tv.nativeapp.ui.player.timeshift.TimeshiftSnapshot?>(null) }
     var liveUrlBeforeTs by remember { mutableStateOf<String?>(null) }
     var pendingPause by remember { mutableStateOf(false) }
+    // Pause du direct par la fenêtre DVR du flux (HLS / DASH) : le lecteur garde le même flux, sans tampon ni relais.
+    var tsDvr by remember { mutableStateOf(false) }
     fun startTimeshift() {
+        val dvr = session.engine?.liveWindow()
+        if (com.ultratv.tv.nativeapp.data.timeshift.DvrMath.usable(dvr)) {
+            session.engine?.pause(); tsDvr = true; tsActive = true; liveUrlBeforeTs = currentUrl
+            tsSnap = ts.dvrSnapshot(dvr)
+            return
+        }
         if (state.isProtected) { Toaster.show(X.tsHls); return }   // flux protégé : jamais relayé par le tampon local
         when (ts.support(currentUrl)) {
             com.ultratv.tv.nativeapp.ui.player.timeshift.TimeshiftSupport.OK -> {
@@ -832,13 +840,33 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
                     ?: run { session.start(live, item?.let { "${it.providerId}:${it.remoteId}" }, 0) }
             }
             com.ultratv.tv.nativeapp.ui.player.timeshift.TimeshiftSupport.NO_SPACE -> Toaster.show(X.tsNoSpace)
+            // HLS sans fenêtre DVR, Media3 : pause simple. Reprise dans la fenêtre du flux si elle tient encore, sinon
+            // la reconnexion du direct (liveReconnect) repart au direct.
+            com.ultratv.tv.nativeapp.ui.player.timeshift.TimeshiftSupport.HLS_UNSUPPORTED ->
+                session.engine?.takeIf { it.kind == com.ultratv.tv.nativeapp.ui.player.engine.EngineKind.EXO }?.let { if (it.isPlaying) it.pause() else it.play() } ?: Toaster.show(X.tsHls)
             else -> Toaster.show(X.tsHls)
         }
     }
-    fun tsJump(sec: Int) { ts.jump(sec)?.let { currentUrl = it } }
-    fun tsBackToLive() { ts.goLive()?.let { currentUrl = it; pendingPause = false } }
+    fun endDvr() { tsDvr = false; tsActive = false; tsSnap = null }
+    fun tsJump(sec: Int) {
+        if (tsDvr) {
+            val eng = session.engine ?: return
+            eng.liveWindow()?.let { w -> eng.seekTo(com.ultratv.tv.nativeapp.data.timeshift.DvrMath.jump(w, sec)) } ?: endDvr()
+            return
+        }
+        ts.jump(sec)?.let { currentUrl = it }
+    }
+    fun tsBackToLive() {
+        if (tsDvr) { session.engine?.let { it.seekToLiveEdge(); it.play() }; endDvr(); return }
+        ts.goLive()?.let { currentUrl = it; pendingPause = false }
+    }
     LaunchedEffect(state.phase) {
         if (!tsActive) return@LaunchedEffect
+        if (tsDvr) {
+            // Sortie de la fenêtre (pause trop longue) ou flux coupé : retour au direct, comme une reprise normale.
+            if (state.phase == Phase.ERROR || state.phase == Phase.ENDED) { endDvr(); Toaster.show(X.tsFailed); session.retry() }
+            return@LaunchedEffect
+        }
         if (state.phase == Phase.PLAYING && pendingPause) { session.engine?.pause(); pendingPause = false }
         if (state.phase == Phase.ERROR || state.phase == Phase.ENDED) {
             ts.deactivate(); tsActive = false; tsSnap = null; Toaster.show(X.tsFailed)
@@ -902,7 +930,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
         val it = vm.current.value
         val resume = vm.prepareResume()
         subVm.ensureLoaded()
-        if (tsActive && !ts.isLocalUrl(currentUrl)) { ts.deactivate(); tsActive = false; tsSnap = null }   // [B2·timeshift] autre chaîne : le relais lâche la connexion d'abord
+        if (tsActive && !ts.isLocalUrl(currentUrl)) { ts.deactivate(); tsActive = false; tsSnap = null; tsDvr = false }   // [B2·timeshift] autre chaîne : le relais lâche la connexion d'abord
         if (skipFirstStart[0]) { skipFirstStart[0] = false; if (currentUrl == url) return@LaunchedEffect }
         // Zapping en rafale : on attend que la série s'arrête (une nouvelle chaîne annule cet effet) — un seul flux ouvert.
         com.ultratv.tv.nativeapp.ui.player.zap.ZapTune.takeDelay().takeIf { it > 0 }?.let { kotlinx.coroutines.delay(it) }
@@ -1047,7 +1075,14 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             if (!isLive && playing && System.currentTimeMillis() - lastSave > 30_000) { lastSave = System.currentTimeMillis(); session.engine?.let { vm.recordProgress(it.positionMs, it.durationMs.coerceAtLeast(0)) } }
             clock = EpgClock.wall(System.currentTimeMillis())
             if (replayProg != null) session.engine?.let { replayPosMs = it.positionMs.coerceAtLeast(0) }
-            if (tsActive) tsSnap = ts.snapshot()
+            if (tsActive && tsDvr) session.engine?.let { e ->
+                // La fenêtre glisse pendant la pause : la position est ramenée avant d'en sortir (sinon erreur de lecture).
+                val w = e.liveWindow()
+                if (w == null) endDvr() else {
+                    if (com.ultratv.tv.nativeapp.data.timeshift.DvrMath.nearStart(w)) e.seekTo(com.ultratv.tv.nativeapp.data.timeshift.DvrMath.START_MARGIN_MS)
+                    tsSnap = ts.dvrSnapshot(w)
+                }
+            } else if (tsActive) tsSnap = ts.snapshot()
             if (overlayVisible && panel == Panel.None && !drawerOpen && System.currentTimeMillis() - lastInteraction > hideAfterMs) overlayVisible = false
             delay(500)
         }
