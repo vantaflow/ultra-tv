@@ -1017,6 +1017,7 @@ private fun PlaybackPane(panes: SettingsPanesViewModel, app: AppViewModel) {
         if (!com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) com.ultratv.tv.nativeapp.ui.live.LivePreviewSettingsRows()
     }
     DnsSection()   // Réseau › DNS (DnsSection.kt)
+    VpnSection()   // Réseau › VPN WireGuard limité à l'appli (VpnSection.kt)
     com.ultratv.tv.nativeapp.ui.downloads.DownloadSettingsSection()   // Téléchargements hors ligne (Wi-Fi seulement, emplacement)
     com.ultratv.tv.nativeapp.ui.recordings.RecordingSettingsSection()   // Emplacement des enregistrements (interne, USB, NAS)
     // Service de suivi (Trakt / Simkl / aucun), puis ses réglages (compte lié seulement) : marquer vu à la fin, listes à l'accueil.

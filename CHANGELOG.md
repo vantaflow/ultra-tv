@@ -4,20 +4,28 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 Chaque version Android peut finir par une sous-section `### In English` : quelques puces courtes en anglais, reprises en tête des notes de la release GitHub (« English summary ») par `.github/release-notes.sh` ; le reste de la section y figure en français. Uniquement des puces sous ce titre, sans autre sous-titre.
 
-## [1.3.82] — 2026-12-02 (Android)
+## [1.3.83] — 2026-12-02 (Android)
 
 ### Ajouté
+- VPN WireGuard intégré (Réglages › Lecture › Réseau privé) : seule Ultra TV passe par le tunnel, le reste de l'appareil n'est pas touché. La configuration vient du fournisseur VPN de l'utilisateur ou de son propre serveur : import depuis le téléphone (page « Envoyer à mon appareil », type « VPN WireGuard », texte collé ou fichier .conf), depuis un fichier .conf sur l'appareil, ou collée directement. Elle est chiffrée sur l'appareil (clé de l'Android Keystore) et la clé privée n'est jamais affichée. Le VPN est rallumé au lancement s'il était activé, après l'affichage du premier écran et avant la synchro. Une box sans fenêtre système d'autorisation VPN affiche un message clair.
 - Bandeau d'erreur d'une source (identifiants refusés, serveur injoignable…) : bouton « Masquer ». L'alerte ne revient plus pour cette erreur de cette source, jusqu'à ce qu'une synchro réussisse de nouveau.
 - Réglages › Sources › une source › « Désactiver cette source » : la source est gardée (identifiants, partage) mais n'est plus synchronisée, ne déclenche plus d'alerte et disparaît du catalogue, de la recherche et des choix de source. « Réactiver cette source » la resynchronise. Au moins une source reste active. Réglage propre à l'appareil.
 
 ### Corrigé
 - Films et séries en double dans les rangées de l'accueil chez certains fournisseurs : un nom écrit « Titre - 2026 [MULTI-SUB] » n'était pas reconnu comme le même titre que « Titre (2026) », et une copie sans année (« Titre - ») restait à part de la copie datée. Les deux forment maintenant une seule carte, sauf si plusieurs années existent pour ce titre (homonymes). Les clés déjà enregistrées sont recalculées une fois en tâche de fond.
-- Films et Séries (télé) : l'affiche focalisée, agrandie, était coupée par le bord de la grille (première et dernière colonnes, première ligne, ligne du haut après défilement) depuis le passage de la grille en pleine largeur. La grille garde maintenant la place de l'agrandissement, et l'affiche focalisée passe au-dessus de ses voisines (#308, #309).
 
 ### In English
+- Built-in WireGuard VPN for the app only (Settings › Playback › Private network): import your provider's .conf from your phone, a file or by pasting it; the rest of the device is not affected.
 - Fixed duplicate movies and series in home rows with providers that write names like "Title - 2026 [MULTI-SUB]" or omit the year on one copy.
 - Source error banner: new "Hide" button; the alert stays hidden until that source syncs successfully again.
 - Settings › Sources: a source can be disabled without deleting it (no sync, no alerts, hidden everywhere) and enabled again later.
+
+## [1.3.82] — 2026-12-02 (Android)
+
+### Corrigé
+- Films et Séries (télé) : l'affiche focalisée, agrandie, était coupée par le bord de la grille (première et dernière colonnes, première ligne, ligne du haut après défilement) depuis le passage de la grille en pleine largeur. La grille garde maintenant la place de l'agrandissement, et l'affiche focalisée passe au-dessus de ses voisines (#308, #309).
+
+### In English
 - Movies and Series (TV): the focused, enlarged poster is no longer cut off by the edges of the grid (#308, #309).
 
 ## [1.3.81] — 2026-12-01 (Android)

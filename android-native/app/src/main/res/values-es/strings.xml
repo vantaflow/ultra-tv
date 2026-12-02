@@ -2068,4 +2068,35 @@
     <string name="ds_source_disabled_hint">Esta fuente está desactivada: no se sincroniza y su contenido está oculto. Reactívela para usarla.</string>
     <string name="ds_source_disable_last">Al menos una fuente debe seguir activa</string>
     <string name="ds_hide_alert">Ocultar</string>
+    <!-- VPN WireGuard (Réglages › Réseau) -->
+    <string name="vpn_group">Red privada (VPN WireGuard)</string>
+    <string name="vpn_toggle">Usar la VPN</string>
+    <string name="vpn_off">Desactivada</string>
+    <string name="vpn_connecting">Conectando…</string>
+    <string name="vpn_connected">Conectada · %1$s</string>
+    <string name="vpn_config">Configuración WireGuard</string>
+    <string name="vpn_none">Ninguna</string>
+    <string name="vpn_peers">%1$d servidores</string>
+    <string name="vpn_import_phone">Importar desde el teléfono</string>
+    <string name="vpn_import_file">Importar un archivo .conf</string>
+    <string name="vpn_paste">Pegar la configuración</string>
+    <string name="vpn_paste_sub">Pega el contenido del archivo .conf de WireGuard que te dio tu proveedor de VPN.</string>
+    <string name="vpn_name">Nombre</string>
+    <string name="vpn_delete">Eliminar la configuración</string>
+    <string name="vpn_delete_confirm">¿Eliminar esta configuración VPN? La VPN se desactivará.</string>
+    <string name="vpn_delete_yes">Eliminar</string>
+    <string name="vpn_scope_note">Solo Ultra TV pasa por la VPN: el resto del dispositivo no se ve afectado. Usa la configuración WireGuard de tu proveedor de VPN o de tu propio servidor.</string>
+    <string name="vpn_received">Configuración VPN recibida.</string>
+    <string name="vpn_invalid">Configuración WireGuard ilegible: necesita [Interface] (PrivateKey, Address) y [Peer] (PublicKey, Endpoint).</string>
+    <string name="vpn_no_file_app">No hay gestor de archivos en este dispositivo: importa desde el teléfono.</string>
+    <string name="vpn_file_unreadable">No se pudo leer este archivo.</string>
+    <string name="vpn_err_not_supported">Este dispositivo no permite a las aplicaciones crear una VPN.</string>
+    <string name="vpn_err_denied">Permiso de VPN denegado.</string>
+    <string name="vpn_err_not_authorized">Falta el permiso de VPN: vuelve a activar la VPN para concederlo.</string>
+    <string name="vpn_err_dns">No se encontró la dirección del servidor VPN.</string>
+    <string name="vpn_err_start">La VPN no pudo iniciarse: revisa la configuración.</string>
+    <string name="vpn_err_no_config">Sin configuración: importa una primero.</string>
+    <string name="vpn_offer_title">¿Activar la VPN ahora?</string>
+    <string name="vpn_offer_yes">Activar</string>
+    <string name="vpn_offer_no">Más tarde</string>
 </resources>

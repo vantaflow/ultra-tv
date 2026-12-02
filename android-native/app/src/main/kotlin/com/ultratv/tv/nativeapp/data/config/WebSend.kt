@@ -17,7 +17,8 @@ import javax.inject.Singleton
  * Source envoyée depuis un téléphone ou un ordinateur (page /envoyer du Worker). Contient des identifiants :
  * [toString] ne les montre jamais (aucun journal, aucune trace de pile ne doit les contenir).
  */
-data class WebSource(val kind: String, val name: String, val url: String, val username: String, val password: String, val mac: String) {
+/** [config] : configuration WireGuard (type VPN), avec sa clé privée. */
+data class WebSource(val kind: String, val name: String, val url: String, val username: String, val password: String, val mac: String, val config: String = "") {
     override fun toString() = "WebSource(kind=$kind)"
 }
 
@@ -60,6 +61,12 @@ object WebSendLogic {
         o ?: return null
         val kind = o.optString("kind").uppercase()
         val url = o.optString("url").trim()
+        // VPN : configuration WireGuard du VPN de l'appli, relue avec le parseur WireGuard (jamais enregistrée si illisible).
+        if (kind == "VPN") {
+            val config = o.optString("config")
+            if (com.ultratv.tv.nativeapp.data.net.vpn.VpnConfigs.parse(config) !is com.ultratv.tv.nativeapp.data.net.vpn.VpnConfigs.Parsed.Ok) return null
+            return WebSource(kind, o.optString("name").trim().take(64), "", "", "", "", config)
+        }
         // GUIDE : adresse d'un guide XMLTV (guide complémentaire), revérifiée ici comme à la saisie sur la TV.
         if (kind == "GUIDE") {
             if (com.ultratv.tv.nativeapp.data.xmltv.GuideAddress.validate(url) !is com.ultratv.tv.nativeapp.data.xmltv.GuideAddress.Validation.Ok) return null
