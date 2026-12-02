@@ -70,3 +70,7 @@
 -dontwarn com.hierynomus.**
 -dontwarn org.bouncycastle.**
 -dontwarn net.engio.mbassy.**
+
+# WireGuard (VPN de l'appli) : les méthodes natives de GoBackend sont liées par leur nom JNI, et la lib ne fournit pas
+# de règles R8. Bibliothèque petite : tout est gardé.
+-keep class com.wireguard.** { *; }

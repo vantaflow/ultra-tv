@@ -57,6 +57,26 @@ describe("envoi d'une source depuis le web (sans compte)", () => {
     expect(await err("")).toEqual([400, "url"]);
   });
 
+  it("configuration WireGuard (VPN) : forme contrôlée, remise telle quelle, jamais en clair en KV", async () => {
+    const conf = "[Interface]\r\nPrivateKey = cGFzLXVuZS12cmFpZS1jbGUtcHJpdmVlLXRlc3QxMjM=\r\nAddress = 10.8.0.2/32\r\nDNS = 1.1.1.1\r\n\r\n[Peer]\r\nPublicKey = cGFzLXVuZS12cmFpZS1jbGUtcHVibGlxdWUtdGVzdDE=\r\nAllowedIPs = 0.0.0.0/0\r\nEndpoint = vpn.exemple.test:51820\r\n";
+    const a = await start();
+    expect((await send(a.code, { kind: "VPN", name: "Mon VPN", config: conf })).status).toBe(200);
+    const got = (await (await poll(a.code, a.secret)).json()).provider;
+    expect(got).toEqual({ kind: "VPN", name: "Mon VPN", config: conf.replace(/\r\n/g, "\n").trim() });
+    expect(JSON.stringify(await allKv())).not.toContain("cGFzLXVuZS12cmFpZS1jbGUtcHJpdmVl");
+    const b = await start();
+    const err = async (config) => { const r = await send(b.code, { kind: "VPN", config }); return [r.status, (await r.json()).error]; };
+    expect(await err(conf.replace("[Peer]", "[Pair]"))).toEqual([400, "vpn"]);
+    expect(await err(conf.replace(/Endpoint = .*/, ""))).toEqual([400, "vpn"]);
+    expect(await err(conf.replace(/PrivateKey = .*/, ""))).toEqual([400, "vpn"]);
+    expect(await err(conf + "#".repeat(6000))).toEqual([400, "vpn"]);
+    expect(await err(conf + "\u0001")).toEqual([400, "vpn"]);
+    expect(await err({ a: 1 })).toEqual([400, "vpn"]);
+    expect(await err(undefined)).toEqual([400, "vpn"]);
+    // Les essais refusés n'ont pas consommé le code.
+    expect((await send(b.code, { kind: "VPN", config: conf })).status).toBe(200);
+  });
+
   it("le secret est obligatoire pour récupérer (le code seul ne suffit pas)", async () => {
     const s = await start();
     await send(s.code, XTREAM);

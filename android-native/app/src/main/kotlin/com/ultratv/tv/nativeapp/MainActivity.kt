@@ -124,6 +124,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var cloudSync: dagger.Lazy<com.ultratv.tv.nativeapp.data.config.CloudSyncManager>
     @Inject lateinit var remindersScheduler: dagger.Lazy<com.ultratv.tv.nativeapp.data.reminders.RemindersScheduler>
     @Inject lateinit var groupKeyBackfill: dagger.Lazy<com.ultratv.tv.nativeapp.data.repo.GroupKeyBackfill>
+    @Inject lateinit var vpn: dagger.Lazy<com.ultratv.tv.nativeapp.data.net.vpn.VpnManager>
     @Inject lateinit var googleTv: dagger.Lazy<com.ultratv.tv.nativeapp.data.tv.GoogleTvSync>
     @Inject lateinit var phoneRemote: dagger.Lazy<com.ultratv.tv.nativeapp.data.remote.RemoteController>
     @Inject lateinit var remoteBus: com.ultratv.tv.nativeapp.data.remote.RemoteBus
@@ -449,6 +450,11 @@ class MainActivity : ComponentActivity() {
             if (!shownInTime) RemoteLog.warn("startup", "synchro de démarrage lancée sans premier écran (plafond ${com.ultratv.tv.nativeapp.ui.startup.StartupSyncGate.CAP_MS} ms)")
             // Marge après l'affichage : laisse l'accueil faire son premier rendu.
             if (shownInTime) kotlinx.coroutines.delay(1_500)
+
+            // VPN de l'appli (Réglages › Réseau › VPN) rallumé s'il était activé, avant la synchro (qui doit passer par le
+            // tunnel) mais après le premier écran. Attente plafonnée : un serveur VPN lent ne bloque pas la suite.
+            val vpnStart = launch { runCatching { vpn.get().connectAtStartup() } }
+            kotlinx.coroutines.withTimeoutOrNull(10_000) { vpnStart.join() }
 
             // Versions d'un titre : clés de regroupement des copies remplies en tâche de fond, par lots, APRÈS le premier écran
             // (sans effet une fois fait ; reprise au lancement suivant si interrompue). Le remplissage lui-même attend encore quelques secondes.
