@@ -10,11 +10,21 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 - VPN WireGuard intégré (Réglages › Lecture › Réseau privé) : seule Ultra TV passe par le tunnel, le reste de l'appareil n'est pas touché. La configuration vient du fournisseur VPN de l'utilisateur ou de son propre serveur : import depuis le téléphone (page « Envoyer à mon appareil », type « VPN WireGuard », texte collé ou fichier .conf), depuis un fichier .conf sur l'appareil, ou collée directement. Elle est chiffrée sur l'appareil (clé de l'Android Keystore) et la clé privée n'est jamais affichée. Le VPN est rallumé au lancement s'il était activé, après l'affichage du premier écran et avant la synchro. Une box sans fenêtre système d'autorisation VPN affiche un message clair.
 - Bandeau d'erreur d'une source (identifiants refusés, serveur injoignable…) : bouton « Masquer ». L'alerte ne revient plus pour cette erreur de cette source, jusqu'à ce qu'une synchro réussisse de nouveau.
 - Réglages › Sources › une source › « Désactiver cette source » : la source est gardée (identifiants, partage) mais n'est plus synchronisée, ne déclenche plus d'alerte et disparaît du catalogue, de la recherche et des choix de source. « Réactiver cette source » la resynchronise. Au moins une source reste active. Réglage propre à l'appareil.
+- TV en direct : pause et retour arrière sur les chaînes HLS et DASH lues par le lecteur intégré, dans la fenêtre de retour arrière que propose la chaîne (sauts de 30 s, « Retour au direct ») ; pause simple sur les chaînes HLS sans fenêtre. Aucun tampon ni seconde connexion au fournisseur (#314).
+
+### Modifié
+- Démarrage plus rapide : le rafraîchissement du Guide, la synchro cloud et deux mises à jour internes de la base attendent l'affichage du premier écran. Ils bloquaient la lecture des réglages et des sources au lancement (jusqu'à plusieurs dizaines de secondes sur certaines box) (#316).
+- Synchro plus légère : l'index de recherche des chaînes est reconstruit une seule fois à la fin au lieu de ligne par ligne, l'import du Guide rafraîchit l'écran environ 5 fois moins souvent, et le nombre de requêtes simultanées et le délai de connexion s'adaptent à la box et au réseau (#317).
 
 ### Corrigé
+- Gels de l'appli (« ne répond pas ») avec le lecteur VLC : la position, la durée et les pistes ne sont plus demandées au lecteur depuis le fil principal, et ses bibliothèques se chargent en arrière-plan (#318).
 - Films et séries en double dans les rangées de l'accueil chez certains fournisseurs : un nom écrit « Titre - 2026 [MULTI-SUB] » n'était pas reconnu comme le même titre que « Titre (2026) », et une copie sans année (« Titre - ») restait à part de la copie datée. Les deux forment maintenant une seule carte, sauf si plusieurs années existent pour ce titre (homonymes). Les clés déjà enregistrées sont recalculées une fois en tâche de fond.
 
 ### In English
+- Faster startup: guide refresh, cloud sync and internal database updates now wait for the first screen (#316).
+- Lighter sync: faster channel indexing, fewer screen refreshes while importing the guide, network-aware parallel requests and timeouts (#317).
+- Live TV: pause and rewind on HLS/DASH channels that offer a rewind window (#314).
+- Fixed app freezes ("not responding") with the VLC player (#318).
 - Built-in WireGuard VPN for the app only (Settings › Playback › Private network): import your provider's .conf from your phone, a file or by pasting it; the rest of the device is not affected.
 - Fixed duplicate movies and series in home rows with providers that write names like "Title - 2026 [MULTI-SUB]" or omit the year on one copy.
 - Source error banner: new "Hide" button; the alert stays hidden until that source syncs successfully again.
