@@ -124,8 +124,13 @@ internal fun VpnSection(vm: VpnSettingsViewModel = hiltViewModel()) {
     val phoneReceived = D.phoneReceived
     val stalkerFailed = D.stalkerFailed
 
+    // Heure d'ouverture de la fenêtre système : une réponse « refusé » quasi immédiate, sans action possible de
+    // l'utilisateur, veut dire que la box ne sait pas l'afficher (vu sur une box Android 14 TV : vpndialogs se
+    // referme aussitôt, même autorisation accordée). On l'annonce alors comme non pris en charge, pas comme un refus.
+    var consentAt by remember { mutableStateOf(0L) }
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        if (r.resultCode == Activity.RESULT_OK) vm.enable() else vm.consentFailed(VpnError.DENIED)
+        val quick = android.os.SystemClock.elapsedRealtime() - consentAt < VpnConsent.INSTANT_CLOSE_MS
+        if (r.resultCode == Activity.RESULT_OK) vm.enable() else vm.consentFailed(VpnConsent.errorFor(quick))
     }
     val turnOn: () -> Unit = {
         vm.consentIntent().fold(
@@ -134,7 +139,7 @@ internal fun VpnSection(vm: VpnSettingsViewModel = hiltViewModel()) {
                     intent == null -> vm.enable()
                     // Certaines box Android TV n'ont pas la fenêtre système d'autorisation VPN.
                     intent.resolveActivity(context.packageManager) == null -> vm.consentFailed(VpnError.NOT_SUPPORTED)
-                    else -> runCatching { consent.launch(intent) }.onFailure { vm.consentFailed(VpnError.NOT_SUPPORTED) }
+                    else -> runCatching { consentAt = android.os.SystemClock.elapsedRealtime(); consent.launch(intent) }.onFailure { vm.consentFailed(VpnError.NOT_SUPPORTED) }
                 }
             },
             onFailure = { vm.consentFailed(VpnError.NOT_SUPPORTED) },
@@ -154,18 +159,10 @@ internal fun VpnSection(vm: VpnSettingsViewModel = hiltViewModel()) {
         GroupLabel(L.group)
         SettingsCard {
             val s = summary
-            if (s != null) {
-                SwitchPrefRow(L.toggle, enabled, hint = vpnStateLabel(L, state, enabled)) { on -> if (on) turnOn() else vm.disable() }
-                PrefRow(L.config, listOf(name, s.endpoint, if (s.peers > 1) L.peers(s.peers) else "").filter { it.isNotBlank() }.joinToString(" · ")) { choice = "import" }
-            } else {
-                PrefRow(L.config, L.none, hint = (state as? VpnState.Error)?.let { L.error(it.error) }) { choice = "import" }
-            }
-            PrefRow(L.importPhone, "") { settingsVm.startWebSend(phoneReceived, stalkerFailed) }
-            PrefRow(L.importFile, "") {
-                runCatching { pickFile.launch(arrayOf("*/*")) }.onFailure { Toaster.err(L.noFileApp) }
-            }
-            PrefRow(L.paste, "") { choice = "paste" }
-            if (s != null) PrefRow(L.delete, "") { choice = "delete" }
+            if (s != null) SwitchPrefRow(L.toggle, enabled, hint = vpnStateLabel(L, state, enabled)) { on -> if (on) turnOn() else vm.disable() }
+            // Une seule ligne : OK ouvre les choix (téléphone, fichier, collage, et Supprimer s'il y a une configuration).
+            val value = if (s == null) L.none else listOf(name, s.endpoint, if (s.peers > 1) L.peers(s.peers) else "").filter { it.isNotBlank() }.joinToString(" · ")
+            PrefRow(L.config, value, hint = if (s == null) (state as? VpnState.Error)?.let { L.error(it.error) } else null) { choice = "config" }
         }
         Text(L.scopeNote, color = Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, modifier = Modifier.padding(horizontal = 8.design))
     }
@@ -173,16 +170,20 @@ internal fun VpnSection(vm: VpnSettingsViewModel = hiltViewModel()) {
     PhoneSendDialog(webSendUi, onCancel = { settingsVm.cancelWebSend() }, onRetry = { settingsVm.startWebSend(phoneReceived, stalkerFailed) })
 
     when (choice) {
-        "import" -> ChoiceDialog(
+        "config" -> ChoiceDialog(
             L.config,
-            listOf("phone" to L.importPhone, "file" to L.importFile, "paste" to L.paste),
+            listOf("phone" to L.importPhone, "file" to L.importFile, "paste" to L.paste) + (if (summary != null) listOf("delete" to L.delete) else emptyList()),
             null,
             { c ->
                 choice = ""
                 when (c) {
                     "phone" -> settingsVm.startWebSend(phoneReceived, stalkerFailed)
-                    "file" -> { runCatching { pickFile.launch(arrayOf("*/*")) }.onFailure { Toaster.err(L.noFileApp) } }
-                    else -> { choice = "paste" }
+                    // Android TV sans sélecteur de fichiers : la demande aboutit à une page vide du système
+                    // (frameworkpackagestubs), qui affiche « non pris en charge » et rend la main sans rien choisir.
+                    "file" -> if (!hasDocumentPicker(context)) Toaster.err(L.noFileApp)
+                        else runCatching { pickFile.launch(arrayOf("*/*")) }.onFailure { Toaster.err(L.noFileApp) }
+                    "paste" -> choice = "paste"
+                    "delete" -> choice = "delete"
                 }
             },
             { choice = "" },
@@ -222,4 +223,23 @@ private fun VpnPasteDialog(L: VpnStrings, onSave: (String, String) -> Unit, onDi
         FormField(L.config, text, { text = it.take(VpnConfigs.MAX_LENGTH) }, placeholder = "[Interface] PrivateKey = … [Peer] …", autoFocus = true,
             last = true, required = true, error = if (text.isBlank() || parsed is VpnConfigs.Parsed.Ok) null else L.invalidConfig, testTag = "field-vpn-config")
     }
+}
+
+/** Vrai si une vraie appli peut choisir un document (pas la page vide d'Android TV). */
+internal fun hasDocumentPicker(context: android.content.Context): Boolean {
+    val intent = android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT)
+        .addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("*/*")
+    val pkg = runCatching { intent.resolveActivity(context.packageManager)?.packageName }.getOrNull() ?: return false
+    return pkg !in DOCUMENT_PICKER_STUBS
+}
+
+/** Paquets d'Android TV qui répondent à ACTION_OPEN_DOCUMENT sans rien proposer. */
+internal val DOCUMENT_PICKER_STUBS = setOf("com.android.tv.frameworkpackagestubs")
+
+/** Lecture de la réponse de la fenêtre système d'autorisation VPN. */
+internal object VpnConsent {
+    /** En dessous, la fenêtre s'est refermée seule : personne n'a pu répondre. */
+    const val INSTANT_CLOSE_MS = 1_000L
+
+    fun errorFor(closedInstantly: Boolean): VpnError = if (closedInstantly) VpnError.NOT_SUPPORTED else VpnError.DENIED
 }
