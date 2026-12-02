@@ -377,6 +377,13 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
     override fun play() = player.play()
     override fun pause() = player.pause()
     override fun seekTo(ms: Long) = player.seekTo(ms)
+    override fun liveWindow(): com.ultratv.tv.nativeapp.data.timeshift.DvrWindow? {
+        if (!player.isCurrentMediaItemLive || !player.isCurrentMediaItemSeekable) return null
+        val d = player.duration
+        if (d == C.TIME_UNSET || d <= 0) return null
+        return com.ultratv.tv.nativeapp.data.timeshift.DvrWindow(d, player.currentPosition.coerceIn(0, d))
+    }
+    override fun seekToLiveEdge() = player.seekToDefaultPosition()
     override val isPlaying get() = player.isPlaying
     override val positionMs get() = player.currentPosition
     override fun renderedFrames(): Long = player.videoDecoderCounters?.let { c ->
