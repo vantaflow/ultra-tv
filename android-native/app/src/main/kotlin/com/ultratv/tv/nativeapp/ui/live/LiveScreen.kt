@@ -98,6 +98,9 @@ import com.ultratv.tv.nativeapp.ui.common.getOrNull
 @Composable
 fun LiveScreen(onPlay: (url: String, title: String) -> Unit, vm: LiveViewModel = hiltViewModel()) {
     val D = LocalDs.current
+    // Qualités mesurées en lecture (#312) : petit fichier lu une fois, hors du fil principal.
+    val appCtx = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    androidx.compose.runtime.LaunchedEffect(Unit) { com.ultratv.tv.nativeapp.data.quality.MeasuredQualityStore.load(appCtx) }
     val cats by vm.categories.collectAsState()
     val selected by vm.selectedCategory.collectAsState()
     val locked by vm.lockedChannels.collectAsState()
@@ -523,7 +526,7 @@ private fun SectionHeader(label: String) {
 @Composable
 internal fun QualityBadge(quality: Int, focused: Boolean) {
     val chip = com.ultratv.tv.nativeapp.ui.design.BadgePalette.quality(quality, darkRow = rowIsDark(focused)) ?: return
-    val text = when (quality) { 4 -> "4K"; 3 -> "FHD"; 2 -> "HD"; else -> "SD" }
+    val text = com.ultratv.tv.nativeapp.data.quality.MeasuredQuality.label(quality) ?: "SD"
     if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) {
         Text(text, color = Color(chip.fg), fontFamily = Manrope, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, maxLines = 1,
             modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(chip.bg)).padding(horizontal = 7.dp, vertical = 3.dp))
@@ -635,6 +638,15 @@ internal class LiveRowIndex private constructor(
     }
 }
 
+/**
+ * Qualité affichée d'une chaîne : la dernière qualité MESURÉE en lecture (résolution réelle) quand elle existe, sinon
+ * celle écrite dans le nom par le fournisseur (#312). Lecture fine de l'état (une clé par ligne).
+ */
+@Composable
+internal fun measuredTier(c: ChannelEntity): Int = com.ultratv.tv.nativeapp.data.quality.MeasuredQuality.effectiveTier(
+    c.quality, com.ultratv.tv.nativeapp.data.quality.MeasuredQualityStore.state[com.ultratv.tv.nativeapp.data.quality.MeasuredQualityStore.key(c.providerId, c.remoteId)],
+)
+
 /** Qualité + mentions techniques : ce qui différencie les doublons d'une même chaîne. */
 @Composable
 internal fun StreamBadges(quality: Int, flags: Int, focused: Boolean, variant: Int = 1) {
@@ -677,7 +689,7 @@ internal fun ChannelRow(
                     if (favorite) { Text("♥", color = Ux.Accent, fontSize = 22.spx, maxLines = 1); Spacer(Modifier.width(8.design)) }
                     com.ultratv.tv.nativeapp.ui.common.LangBadge(c.lang, f)
                     Spacer(Modifier.width(8.design))
-                    StreamBadges(c.quality, c.flags, f, variant)
+                    StreamBadges(measuredTier(c), c.flags, f, variant)
                 }
                 if (now != null) {
                     // Heure de début (accent) + titre : la plage complète prenait la moitié de la ligne et coupait le titre ;
@@ -789,7 +801,7 @@ internal fun durationText(D: DesignStrings, ms: Long): String {
     return if (m >= 60) D.hourShort.format(D.locale, m / 60) + if (m % 60 != 0) " " + D.minShort.format(D.locale, m % 60) else "" else D.minShort.format(D.locale, m)
 }
 
-private fun qualityName(q: Int) = when (q) { 4 -> "4K"; 3 -> "FHD"; 2 -> "HD"; 1 -> "SD"; else -> "—" }
+private fun qualityName(q: Int) = com.ultratv.tv.nativeapp.data.quality.MeasuredQuality.label(q) ?: "—"
 
 /** Libellés de « Autres qualités » (« HD · M6 », « — · M6 » si la qualité est inconnue) : peuvent se répéter, jamais une clé de liste brute. */
 internal fun variantLabels(v: List<Pair<Int, String>>): List<String> = v.map { (q, title) -> qualityName(q) + " · " + title }
@@ -818,7 +830,7 @@ private fun TouchChannelRow(c: ChannelEntity, position: Int, locked: Boolean, fa
             }
             if (favorite) Text("♥", color = Ux.Accent, fontSize = 13.sp, maxLines = 1)
             com.ultratv.tv.nativeapp.ui.common.LangBadge(c.lang, selected)
-            StreamBadges(c.quality, c.flags, selected, variant)
+            StreamBadges(measuredTier(c), c.flags, selected, variant)
         }
     }
 }
