@@ -10,7 +10,8 @@ package com.ultratv.tv.nativeapp.data.repo
  * RÈGLE DE L'ANNÉE : l'année (champ `year` du fournisseur, sinon « (2021) » du nom) fait partie de la clé quand elle est connue ;
  * une copie SANS année forme son propre groupe (suffixe « |0 »). Choix volontairement prudent : deux homonymes d'années
  * différentes ne fusionnent jamais, et une copie sans année ne se colle pas à un homonyme au hasard. Limite assumée : « X (2021) »
- * et « X » sans année restent deux cartes. Films et séries ne sont jamais mélangés (la clé vit dans deux tables).
+ * et « X » sans année restent deux GROUPES (dans les rangées, [com.ultratv.tv.nativeapp.data.versions.BestCopies] les réunit
+ * quand une seule année existe pour ce titre). Films et séries ne sont jamais mélangés (la clé vit dans deux tables).
  */
 object TitleGroup {
     /** Mentions de qualité, de langue et de source retirées en tête / en queue du titre (jamais au milieu). */
@@ -39,9 +40,28 @@ object TitleGroup {
         return s
     }
 
+    private val TRAILING_BRACKETS = Regex("""\s*\[[^\]]*]\s*$""")
+    private val TRAILING_DASH_YEAR = Regex("""\s[-–]\s*((?:19|20)\d{2})\s*$""")
+
+    /**
+     * Fin de nom propre à certains fournisseurs : mentions entre crochets (« [MULTI-SUB] », « [4K] ») et année après un tiret
+     * (« Learning You - 2026 »). Renvoie le nom sans elles et l'année lue. Seule une année APRÈS UN TIRET est lue : « Blade Runner
+     * 2049 » ou « 1917 » gardent leur titre.
+     */
+    internal fun stripSuffixes(raw: String): Pair<String, Int?> {
+        var s = raw.trim()
+        while (true) {
+            val m = TRAILING_BRACKETS.find(s) ?: break
+            if (m.range.first == 0) break
+            s = s.substring(0, m.range.first).trimEnd()
+        }
+        val y = TRAILING_DASH_YEAR.find(s)?.takeIf { it.range.first > 0 }
+        return if (y != null) s.substring(0, y.range.first).trimEnd() to y.groupValues[1].toInt() else s to null
+    }
+
     /** Titre replié (minuscules, sans accents ni ponctuation) sans mentions de qualité / langue aux deux bouts. */
     fun foldedTitle(rawName: String): String {
-        val cleaned = TitleCleaner.clean(stripProviderPrefix(rawName)).title
+        val cleaned = TitleCleaner.clean(stripSuffixes(stripProviderPrefix(rawName)).first).title
         var words = FuzzySearch.tokens(cleaned)
         while (words.size > 1 && words.last() in TAGS) words = words.dropLast(1)
         while (words.size > 1 && words.first() in TAGS) words = words.drop(1)
@@ -57,7 +77,8 @@ object TitleGroup {
     fun keyOf(name: String, year: Int?, isSeries: Boolean): String {
         val title = foldedTitle(name)
         val base = SearchRank.titleKey(title).ifEmpty { title }.ifEmpty { name.trim().lowercase() }
-        val y = year?.takeIf { it in 1870..2100 } ?: TitleCleaner.clean(stripProviderPrefix(name)).year?.takeIf { it in 1870..2100 } ?: 0
+        val (bare, dashYear) = stripSuffixes(stripProviderPrefix(name))
+        val y = year?.takeIf { it in 1870..2100 } ?: TitleCleaner.clean(bare).year?.takeIf { it in 1870..2100 } ?: dashYear?.takeIf { it in 1870..2100 } ?: 0
         return "$base|$y"
     }
 }
