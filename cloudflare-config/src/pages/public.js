@@ -77,35 +77,39 @@ const envoiJs = (t) => `(function(){
 var T=${jsonForScript(t)};
 var f=document.getElementById('envoi-form');if(!f)return;
 var kind=document.getElementById('kind'),code=document.getElementById('code'),msg=document.getElementById('envoi-msg'),btn=document.getElementById('send');
-var groups={XTREAM:['g-url','g-user','g-pass'],M3U:['g-url'],STALKER:['g-url','g-mac'],GUIDE:['g-url']};
-var ALL=['g-url','g-user','g-pass','g-mac'];
-var LABEL={XTREAM:T.lblXtream,M3U:T.lblM3u,STALKER:T.lblStalker,GUIDE:T.lblGuide};
-var HOLD={XTREAM:'http://server:8080',M3U:'http://example.com/list.m3u',STALKER:'http://portal:8080/c/',GUIDE:'https://example.com/guide.xml.gz'};
+var groups={XTREAM:['g-url','g-user','g-pass'],M3U:['g-url'],STALKER:['g-url','g-mac'],GUIDE:['g-url'],VPN:['g-vpn']};
+var ALL=['g-url','g-user','g-pass','g-mac','g-vpn'];
+var LABEL={XTREAM:T.lblXtream,M3U:T.lblM3u,STALKER:T.lblStalker,GUIDE:T.lblGuide,VPN:T.lblXtream};
+var HOLD={XTREAM:'http://server:8080',M3U:'http://example.com/list.m3u',STALKER:'http://portal:8080/c/',GUIDE:'https://example.com/guide.xml.gz',VPN:''};
 function apply(){var k=kind.value,on=groups[k]||[];
-ALL.forEach(function(id){var g=document.getElementById(id),show=on.indexOf(id)>=0;g.hidden=!show;g.querySelectorAll('input').forEach(function(i){i.disabled=!show;});});
+ALL.forEach(function(id){var g=document.getElementById(id),show=on.indexOf(id)>=0;g.hidden=!show;g.querySelectorAll('input,textarea').forEach(function(i){i.disabled=!show;});});
 document.getElementById('url').placeholder=HOLD[k];document.getElementById('l-url').firstChild.nodeValue=LABEL[k];}
 kind.addEventListener('change',apply);apply();
+var vf=document.getElementById('vpn-file');if(vf)vf.addEventListener('change',function(){var fl=vf.files&&vf.files[0];if(!fl)return;if(fl.size>6000){say('err',T.errVpn);return;}var rd=new FileReader();rd.onload=function(){document.getElementById('vpn').value=String(rd.result||'');};rd.readAsText(fl);});
+function okVpn(v){return v.length<=6000&&/\[Interface\]/i.test(v)&&/\[Peer\]/i.test(v)&&/^\s*PrivateKey\s*=\s*\S+/im.test(v)&&/^\s*Address\s*=\s*\S+/im.test(v)&&/^\s*PublicKey\s*=\s*\S+/im.test(v)&&/^\s*Endpoint\s*=\s*\S+/im.test(v);}
 document.getElementById('show-pw').addEventListener('change',function(e){document.getElementById('pass').type=e.target.checked?'text':'password';});
 code.addEventListener('input',function(){var p=code.selectionStart;code.value=code.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
 function say(cls,t){msg.className='notice '+cls;msg.textContent=t;msg.hidden=false;}
-var ERR={code:T.errCode,used:T.errUsed,url:T.errUrl,creds:T.errCreds,mac:T.errMac,kind:T.errKind,guide:T.errGuide};
+var ERR={code:T.errCode,used:T.errUsed,url:T.errUrl,creds:T.errCreds,mac:T.errMac,kind:T.errKind,guide:T.errGuide,vpn:T.errVpn};
 function okUrl(v){try{var u=new URL(v);return (u.protocol==='http:'||u.protocol==='https:')&&!!u.hostname;}catch(e){return false;}}
 f.addEventListener('submit',function(ev){ev.preventDefault();msg.hidden=true;
 var k=kind.value,c=code.value.trim(),url=document.getElementById('url').value.trim();
 if(c.length!==6){say('err',ERR.code);return;}
+if(k==='VPN'){var cfg=document.getElementById('vpn').value;if(!okVpn(cfg)){say('err',ERR.vpn);return;}send({code:c,kind:k,name:document.getElementById('name').value.trim(),config:cfg});return;}
 if(!okUrl(url)){say('err',ERR.url);return;}
 if(k==='GUIDE'&&!/\\.xml(\\.gz)?$/i.test(new URL(url).pathname)){say('err',ERR.guide);return;}
 var body={code:c,kind:k,name:document.getElementById('name').value.trim(),url:url};
 if(k==='XTREAM'){body.username=document.getElementById('user').value.trim();body.password=document.getElementById('pass').value;if(!body.username||!body.password){say('err',ERR.creds);return;}}
 if(k==='STALKER'){body.mac=document.getElementById('mac').value.trim();if(!/^([0-9A-Fa-f]{2}[:-]?){5}[0-9A-Fa-f]{2}$/.test(body.mac)){say('err',ERR.mac);return;}}
-btn.disabled=true;
+send(body);});
+function send(body){btn.disabled=true;
 fetch('/api/envoi/send',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),credentials:'omit'})
 .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {s:r.status,j:j};});})
 .then(function(x){btn.disabled=false;
 if(x.s===200&&x.j.ok){f.hidden=true;document.getElementById('envoi-done').hidden=false;msg.hidden=true;return;}
 if(x.s===429){say('err',T.errRate);return;}
 say('err',ERR[x.j.error]||T.errFail);})
-.catch(function(){btn.disabled=false;say('err',T.errNet);});});
+.catch(function(){btn.disabled=false;say('err',T.errNet);});}
 })();`;
 
 /**
@@ -129,7 +133,7 @@ export function envoyerPage(n, { code = null, lang = "en" } = {}) {
 <label for="code">${e(t.codeLabel)} <span class="hint">${e(t.codeHint)}</span></label>
 <input id="code" name="code" dir="ltr" required maxlength="6" value="${e(code || "")}" autocapitalize="characters" autocomplete="off" spellcheck="false" inputmode="text" placeholder="K7Q2M9"/>
 <label for="kind">${e(t.kindLabel)}</label>
-<select id="kind" name="kind"><option value="XTREAM">${e(t.kindXtream)}</option><option value="M3U">${e(t.kindM3u)}</option><option value="STALKER">${e(t.kindStalker)}</option><option value="GUIDE">${e(t.kindGuide)}</option></select>
+<select id="kind" name="kind"><option value="XTREAM">${e(t.kindXtream)}</option><option value="M3U">${e(t.kindM3u)}</option><option value="STALKER">${e(t.kindStalker)}</option><option value="GUIDE">${e(t.kindGuide)}</option><option value="VPN">${e(t.kindVpn)}</option></select>
 <label for="name">${e(t.nameLabel)} <span class="hint">${e(t.optional)}</span></label>
 <input id="name" name="name" maxlength="64" placeholder="${e(t.namePh)}"/>
 <div id="g-url"><label for="url" id="l-url">${e(t.urlLabel)}</label>
@@ -139,6 +143,11 @@ export function envoyerPage(n, { code = null, lang = "en" } = {}) {
 <div id="g-pass"><label for="pass">${e(t.passLabel)}</label>
 <input id="pass" name="password" dir="ltr" type="password" maxlength="256" autocapitalize="none" autocomplete="off" spellcheck="false"/>
 <label class="row" for="show-pw"><input id="show-pw" type="checkbox"/> <span>${e(t.showPw)}</span></label></div>
+<div id="g-vpn" hidden><label for="vpn">${e(t.lblVpn)}</label>
+<textarea id="vpn" name="config" dir="ltr" rows="9" maxlength="6000" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="[Interface]&#10;PrivateKey = …&#10;Address = 10.0.0.2/32&#10;&#10;[Peer]&#10;PublicKey = …&#10;Endpoint = vpn.example.com:51820&#10;AllowedIPs = 0.0.0.0/0"></textarea>
+<label for="vpn-file">${e(t.vpnFile)}</label>
+<input id="vpn-file" type="file" accept=".conf,text/plain"/>
+<p class="note">${e(t.vpnNote)}</p></div>
 <div id="g-mac" hidden><label for="mac">${e(t.macLabel)}</label>
 <input id="mac" name="mac" dir="ltr" maxlength="17" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="00:1A:79:XX:XX:XX"/></div>
 <div class="row"><button id="send" class="block" type="submit">${e(t.send)}</button></div>

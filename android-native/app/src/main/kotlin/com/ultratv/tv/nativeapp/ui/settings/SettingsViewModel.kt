@@ -65,6 +65,7 @@ class SettingsViewModel @Inject constructor(
     private val cloudSync: com.ultratv.tv.nativeapp.data.config.CloudSyncManager,
     private val syncBus: com.ultratv.tv.nativeapp.data.repo.SyncStatusBus,
     private val webSend: com.ultratv.tv.nativeapp.data.config.WebSend,
+    private val vpn: com.ultratv.tv.nativeapp.data.net.vpn.VpnManager,
     private val installIds: com.ultratv.tv.nativeapp.data.config.InstallIdStore,
     private val guideChecker: com.ultratv.tv.nativeapp.data.xmltv.GuideChecker,
     private val limits: com.ultratv.tv.nativeapp.data.prefs.ProviderLimitsStore,
@@ -279,7 +280,8 @@ class SettingsViewModel @Inject constructor(
                     )
                     is com.ultratv.tv.nativeapp.data.config.WebSendEvent.Received -> {
                         _webSendUi.value = WebSendUi.Idle
-                        com.ultratv.tv.nativeapp.ui.common.Toaster.ok(receivedText)
+                        // VPN : message propre (configuration reçue ou illisible) dans addWebSource.
+                        if (ev.source.kind != "VPN") com.ultratv.tv.nativeapp.ui.common.Toaster.ok(receivedText)
                         addWebSource(ev.source, stalkerFailedText, guideMessage)
                     }
                     com.ultratv.tv.nativeapp.data.config.WebSendEvent.Expired,
@@ -303,6 +305,14 @@ class SettingsViewModel @Inject constructor(
                     prefs.setExtraEpg(s.url)
                     com.ultratv.tv.nativeapp.ui.common.Toaster.ok(guideMessage(r))
                 } else com.ultratv.tv.nativeapp.ui.common.Toaster.err(guideMessage(r))
+            }
+            // Configuration du VPN de l'appli : enregistrée, puis Réglages › Réseau › VPN propose de l'activer.
+            "VPN" -> viewModelScope.launch {
+                val L = VpnStrings(com.ultratv.tv.nativeapp.i18n.AppLang.fromCode(prefs.flow.first().language))
+                if (vpn.importConfig(s.config, s.name) is com.ultratv.tv.nativeapp.data.net.vpn.VpnConfigs.Parsed.Ok) {
+                    vpn.offerActivation()
+                    com.ultratv.tv.nativeapp.ui.common.Toaster.ok(L.received)
+                } else com.ultratv.tv.nativeapp.ui.common.Toaster.err(L.invalidConfig)
             }
             "XTREAM" -> addAndSync(s.name, s.url, s.username, s.password)
             "M3U" -> addM3uAndSync(s.name, s.url)

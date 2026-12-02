@@ -726,7 +726,25 @@ async function pairPoll(req, env) {
 
 const ENVOI_TTL_S = 900;
 const ENVOI_LOCK = { threshold: 8, baseSec: 60, capSec: 3600 }; // par IP : codes devinés
-const ENVOI_KINDS = ["XTREAM", "M3U", "STALKER", "GUIDE"];
+const ENVOI_KINDS = ["XTREAM", "M3U", "STALKER", "GUIDE", "VPN"];
+const VPN_CONFIG_MAX = 6000;
+
+/**
+ * Configuration WireGuard (texte .conf) envoyée pour le VPN de l'appli : contrôle de forme seulement (sections et clés
+ * obligatoires, taille, caractères imprimables) ; la TV la relit avec le parseur WireGuard avant de l'enregistrer.
+ * Fins de ligne ramenées à \n. null si invalide. Jamais journalisée (clé privée).
+ */
+function parseVpnConfig(raw) {
+  if (typeof raw !== "string" || raw.length > VPN_CONFIG_MAX) return null;
+  const text = raw.replace(/\r\n?/g, "\n").trim();
+  if (!text || /[\u0000-\u0008\u000b-\u001f\u007f]/.test(text)) return null;
+  const has = (re) => re.test(text);
+  if (!has(/^\s*\[Interface\]\s*$/im) || !has(/^\s*\[Peer\]\s*$/im)) return null;
+  for (const key of ["PrivateKey", "Address", "PublicKey", "Endpoint"]) {
+    if (!has(new RegExp(`^\\s*${key}\\s*=\\s*\\S+`, "im"))) return null;
+  }
+  return text;
+}
 
 /** Adresse de guide XMLTV : http(s), hôte, chemin finissant par .xml ou .xml.gz (query string tolérée). null si invalide. */
 function parseGuideUrl(raw) {
@@ -785,7 +803,10 @@ async function envoiSend(req, env) {
   // GUIDE : adresse d'un guide XMLTV pour le guide complémentaire de la TV (pas une source ; la TV la vérifie avant de l'enregistrer).
   const guideUrl = kind === "GUIDE" ? parseGuideUrl(b.url) : null;
   if (kind === "GUIDE" && !guideUrl) return json({ error: "url" }, 400);
-  const r = kind === "GUIDE" ? { provider: { kind, name: "", url: guideUrl } } : parseDeviceProvider({ kind, name: b.name, url: b.url, username: b.username, password: b.password, mac: b.mac }, null);
+  // VPN : configuration WireGuard du VPN de l'appli (pas une source).
+  const vpnConfig = kind === "VPN" ? parseVpnConfig(b.config) : null;
+  if (kind === "VPN" && !vpnConfig) return json({ error: "vpn" }, 400);
+  const r = kind === "VPN" ? { provider: { kind, name: "", url: "" } } : kind === "GUIDE" ? { provider: { kind, name: "", url: guideUrl } } : parseDeviceProvider({ kind, name: b.name, url: b.url, username: b.username, password: b.password, mac: b.mac }, null);
   if (r.error) return json({ error: r.error }, 400);
   const fail = async () => {
     const f = await guardStub(env, `lock:envoi:${ip}`).lockFail(ENVOI_LOCK);
@@ -793,8 +814,8 @@ async function envoiSend(req, env) {
   };
   if (!code) return fail();
   const p = r.provider;
-  const named = typeof b.name === "string" && sanitizeText(b.name, 64).trim() ? p.name : "";
-  const blob = await encryptJson(keysFromEnv(env), {
+  const named = typeof b.name === "string" && sanitizeText(b.name, 64).trim() ? (p.kind === "VPN" ? sanitizeText(b.name, 64).trim() : p.name) : "";
+  const blob = await encryptJson(keysFromEnv(env), p.kind === "VPN" ? { kind: "VPN", name: named, config: vpnConfig } : {
     kind: p.kind, name: named, url: p.url, username: p.username || "", password: p.password || "", ...(p.kind === "STALKER" ? { mac: p.mac } : {}),
   }, `envoi:${code}`);
   const put = await guardStub(env, `envoi:${code}`).envoiPut(blob);
