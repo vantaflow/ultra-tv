@@ -54,8 +54,12 @@ class GroupKeyBackfill @Inject constructor(
         // Règles de clé plus récentes que les lignes en base : seules les lignes concernées repassent à « sans clé », puis sont
         // recalculées ci-dessous. La version n'est notée qu'APRÈS la remise à zéro (appli tuée entre les deux : refait, sans dommage).
         if (keyVersion != null && keyVersion.applied() < GroupKeyVersion.CURRENT) {
-            movieDao.resetSuffixGroupKeys()
-            seriesDao.resetSuffixGroupKeys()
+            // Lignes dont le nom finit par « [MULTI-SUB] » ou « - 2026 » (voir TitleGroup.stripSuffixes) : la clé repasse à vide.
+            db.withTransaction {
+                for (table in listOf("movie", "series")) db.openHelper.writableDatabase.execSQL(
+                    "UPDATE $table SET groupKey = '' WHERE groupKey != '' AND (name LIKE '%]%' OR name LIKE '% - 19__%' OR name LIKE '% - 20__%')",
+                )
+            }
             keyVersion.markApplied()
         }
         val ids = providers.allIds()
