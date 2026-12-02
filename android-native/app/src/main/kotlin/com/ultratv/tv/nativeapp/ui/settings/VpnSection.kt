@@ -118,7 +118,7 @@ internal fun VpnSection(vm: VpnSettingsViewModel = hiltViewModel()) {
     val name by vm.name.collectAsState()
     val offer by vm.offer.collectAsState()
     var choice by remember { mutableStateOf("") }
-    if (!showTechnical(summary != null)) return
+    // Toujours visible, même au niveau Simple : c'est une fonction que l'utilisateur vient chercher (import de sa configuration), pas un réglage technique.
     val settingsVm: SettingsViewModel = hiltViewModel()
     val webSendUi by settingsVm.webSendUi.collectAsState()
     val phoneReceived = D.phoneReceived
