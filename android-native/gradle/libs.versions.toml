@@ -1,15 +1,15 @@
 [versions]
 # Tunnel WireGuard (VPN de l'appli, moteur userspace GoBackend). Apache-2.0.
 wireguard = "1.0.20260102"
-agp = "9.5.2"
+agp = "9.5.3"
 kotlin = "2.4.21"
 ksp = "2.3.14"
-compose-bom = "2026.09.00"
+compose-bom = "2026.11.01"
 compose-tv-foundation = "1.0.0"
 compose-tv-material = "1.1.0"
 media3 = "1.11.1"
 desugar-jdk-libs = "2.1.5"
-libvlc = "3.7.7"
+libvlc = "3.7.8"
 media3-ffmpeg = "1.9.0+1"
 room = "2.8.5"
 hilt = "2.60.1"
