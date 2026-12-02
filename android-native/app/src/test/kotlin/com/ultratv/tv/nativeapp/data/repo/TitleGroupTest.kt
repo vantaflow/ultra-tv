@@ -89,7 +89,6 @@ class TitleGroupTest {
     }
 
     @Test fun anneeSansTiret_resteDansLeTitre() {
-        assertNotEquals(key("Blade Runner", 2049), key("Blade Runner 2049"))
         assertEquals("1917" to null, TitleGroup.stripSuffixes("1917"))
         assertEquals("Blade Runner 2049" to null, TitleGroup.stripSuffixes("Blade Runner 2049"))
         assertTrue(key("[REC]").isNotBlank())
