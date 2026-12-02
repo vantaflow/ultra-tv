@@ -2113,6 +2113,7 @@
     <string name="vpn_no_file_app">No file manager on this device: import from your phone instead.</string>
     <string name="vpn_file_unreadable">Could not read this file.</string>
     <string name="vpn_err_not_supported">This device does not let apps create a VPN.</string>
+    <string name="vpn_err_other_vpn">Another VPN is already active on this device (always-on VPN). Turn it off in the Android settings (Network › VPN) to use the one in Ultra TV.</string>
     <string name="vpn_err_denied">VPN permission refused.</string>
     <string name="vpn_err_not_authorized">VPN permission missing: turn the VPN on again to grant it.</string>
     <string name="vpn_err_dns">VPN server address not found.</string>
