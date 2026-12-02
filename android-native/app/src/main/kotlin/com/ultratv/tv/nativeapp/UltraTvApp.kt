@@ -72,6 +72,11 @@ class UltraTvApp : Application(), SingletonImageLoader.Factory, Configuration.Pr
     private val bgScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + BackgroundTasks.handler("app"))
 
     /** Tâche de démarrage protégée individuellement : l'échec de l'une est journalisé et n'empêche pas les suivantes. */
+    /** Attend le premier écran (plafond de [com.ultratv.tv.nativeapp.ui.startup.StartupSyncGate.CAP_MS], ex. lancement sans activité). */
+    private suspend fun afterFirstScreen() {
+        com.ultratv.tv.nativeapp.ui.startup.StartupSyncGate.awaitFirstScreen(StartupNav.firstScreenShown)
+    }
+
     private fun startTask(label: String, block: suspend CoroutineScope.() -> Unit) = BackgroundTasks.launch(bgScope, "app.$label", block)
 
     private val weakDecodeDispatcher by lazy {
@@ -194,6 +199,9 @@ class UltraTvApp : Application(), SingletonImageLoader.Factory, Configuration.Pr
 
     override fun onCreate() {
         super.onCreate()
+        // Repère de la trace de démarrage : les instants « reçu x@N ms » comptent depuis ici (avant : depuis le premier flux
+        // observé, ce qui masquait le temps passé avant la composition).
+        com.ultratv.tv.nativeapp.ui.startup.StartupTraceLog.mark("app")
         // Maroc revenu à GMT le 20/09/2026, base de fuseaux de la box pas à jour (Casablanca encore à GMT+1) : fuseau par défaut
         // de l'appli corrigé, pour l'horloge, le guide, le lecteur, les rappels et le replay (voir EpgClock.effectiveZone).
         runCatching {
@@ -292,7 +300,7 @@ class UltraTvApp : Application(), SingletonImageLoader.Factory, Configuration.Pr
 
         // Base migrée depuis la version 17 : ordre précalculé du Direct rempli en tâche de fond, après le premier écran
         // (sans effet une fois fait ; le Direct le lance aussi tout de suite s'il est ouvert avant).
-        startTask("liveOrder") { runCatching { liveOrderBackfill.get().ensure(delayMs = 4_000) } }
+        startTask("liveOrder") { afterFirstScreen(); runCatching { liveOrderBackfill.get().ensure(delayMs = 4_000) } }
 
         // Chiffre les mots de passe fournisseurs hérités (clair -> AES-GCM Keystore).
         startTask("secrets") { runCatching { secretsMigrator.get().migrate() } }
@@ -300,7 +308,10 @@ class UltraTvApp : Application(), SingletonImageLoader.Factory, Configuration.Pr
         startTask("hiddenCategories") { runCatching { hiddenCategories.get().importLegacyOnce() } }
         // Chaînes masquées globales → tous les profils (une seule fois), puis projections du profil courant (chaînes masquées,
         // ordre des catégories) alignées sur lui : sans effet si rien n'a changé depuis le dernier lancement.
+        // Après le premier écran : la projection écrit dans une transaction (connexion d'écriture de Room), que les flux
+        // du premier écran doivent obtenir pour démarrer. Un choix de profil sur « Qui regarde ? » la refait de toute façon.
         startTask("channelHiding") {
+            afterFirstScreen()
             runCatching {
                 profileChannelHiding.get().importLegacyOnce()
                 val id = profileRepo.get().currentId.first()

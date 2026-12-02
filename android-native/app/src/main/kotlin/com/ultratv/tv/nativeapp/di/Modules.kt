@@ -44,6 +44,8 @@ object DatabaseModule {
             .setJournalMode(androidx.room.RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
             .addCallback(object : androidx.room.RoomDatabase.Callback() {
                 override fun onOpen(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                    // Trace de démarrage : base ouverte (migrations comprises).
+                    com.ultratv.tv.nativeapp.ui.startup.StartupTraceLog.mark("db.open")
                     runCatching { db.query("PRAGMA synchronous = NORMAL").close() }
                     runCatching { db.query("PRAGMA journal_size_limit = 33554432").close() }
                     // Cache de pages de 8 Mo (≈ 2 Mo par défaut) : listes, guide et recherche relisent moins le stockage lent.

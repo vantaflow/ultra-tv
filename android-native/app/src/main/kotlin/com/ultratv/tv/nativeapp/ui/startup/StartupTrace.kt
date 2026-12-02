@@ -59,8 +59,8 @@ object StartupTraceLog {
     }
 }
 
-/** Marque la première émission du flux sans le modifier. */
-fun <T> Flow<T>.markStartup(name: String): Flow<T> = onEach { StartupTraceLog.mark(name) }
+/** Marque la première émission du flux qui satisfait [ready] (ex. pas la valeur « pas encore chargé »), sans le modifier. */
+fun <T> Flow<T>.markStartup(name: String, ready: (T) -> Boolean = { true }): Flow<T> = onEach { if (ready(it)) StartupTraceLog.mark(name) }
 
 /**
  * Synchro de démarrage : attend que le premier écran soit affiché pour ne pas concurrencer ses lectures Room par des
