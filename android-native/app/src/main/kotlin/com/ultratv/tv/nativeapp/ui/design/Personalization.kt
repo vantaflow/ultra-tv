@@ -165,9 +165,9 @@ enum class TextSize(val key: String, val scale: Float) {
 object BadgePalette {
     data class Chip(val bg: Long, val fg: Long)
 
-    /** Qualité 4 = 4K, 3 = FHD, 2 = HD, 1 = SD ; null sinon. Teintes discrètes : ambre, blanc, bleu, gris. */
+    /** Qualité 5 = 8K (teinte du 4K), 4 = 4K, 3 = FHD, 2 = HD, 1 = SD ; null sinon. Teintes discrètes : ambre, blanc, bleu, gris. */
     fun quality(q: Int, darkRow: Boolean): Chip? = when (q) {
-        4 -> if (darkRow) Chip(0xFFF2C14EL, 0xFF1A1300L) else Chip(0xFF7A4E00L, 0xFFFFFFFFL)
+        4, 5 -> if (darkRow) Chip(0xFFF2C14EL, 0xFF1A1300L) else Chip(0xFF7A4E00L, 0xFFFFFFFFL)
         3 -> if (darkRow) Chip(0xFFE4E4E7L, 0xFF0A0A0CL) else Chip(0xFF1C1C21L, 0xFFFFFFFFL)
         2 -> if (darkRow) Chip(0xFF9CC1FFL, 0xFF0A1A33L) else Chip(0xFF1E4FA8L, 0xFFFFFFFFL)
         1 -> if (darkRow) Chip(0xFF6B6B76L, 0xFFFFFFFFL) else Chip(0xFF4A4A53L, 0xFFFFFFFFL)
