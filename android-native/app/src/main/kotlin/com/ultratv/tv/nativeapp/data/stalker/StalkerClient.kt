@@ -80,8 +80,12 @@ class StalkerEndpointStore internal constructor(
  */
 @Singleton
 class StalkerClient @Inject constructor(okBase: OkHttpClient, private val endpoints: StalkerEndpointStore) {
-    // Listes de plusieurs Mo : pas de délai global d'appel, connexion 10 s et 30 s d'inactivité en lecture.
+    /** Délai de connexion allongé sur un réseau lent (réglage adaptatif) ; sans effet sur le client court du lecteur. */
+    val connectTimeout = com.ultratv.tv.nativeapp.data.net.SyncConnectTimeout()
+
+    // Listes de plusieurs Mo : pas de délai global d'appel, connexion 10 s (plus sur un réseau lent) et 30 s d'inactivité.
     private val ok: OkHttpClient = okBase.newBuilder()
+        .addInterceptor(connectTimeout)
         .connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
         .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
         .callTimeout(0, java.util.concurrent.TimeUnit.SECONDS)

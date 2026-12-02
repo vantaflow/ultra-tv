@@ -23,13 +23,6 @@ object CatalogPlan {
         else -> SyncStrategy.GLOBAL_FILTERED
     }
 
-    /** Requêtes simultanées autorisées selon le niveau de l'appareil (2 à 4). */
-    fun parallelism(tier: com.ultratv.tv.nativeapp.adaptive.Tier) = when (tier) {
-        com.ultratv.tv.nativeapp.adaptive.Tier.LOW -> 2
-        com.ultratv.tv.nativeapp.adaptive.Tier.MID -> 3
-        com.ultratv.tv.nativeapp.adaptive.Tier.HIGH -> 4
-    }
-
     /**
      * Fusionne les catégories reçues du serveur avec l'état local : l'activation, l'ordre et le verrouillage
      * de l'utilisateur sont conservés ; une catégorie NOUVELLE est active, sauf si sa langue détectée est exclue
