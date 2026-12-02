@@ -18,16 +18,43 @@ object BestCopies {
         providerId: (T) -> Long, groupKey: (T) -> String, repScore: (T) -> Int, id: (T) -> Long,
     ): List<T> {
         val shown = items.filter(visible)
+        val eff = effectiveKeys(shown, providerId, groupKey)
         val winner = HashMap<Pair<Long, String>, T>()
         for (x in shown) {
-            val key = groupKey(x)
+            val key = eff.getValue(x)
             if (key.isEmpty()) continue
             val k = providerId(x) to key
             val w = winner[k]
             if (w == null || repScore(x) > repScore(w) || (repScore(x) == repScore(w) && id(x) < id(w))) winner[k] = x
         }
-        return shown.filter { x -> groupKey(x).isEmpty() || winner[providerId(x) to groupKey(x)] === x }
+        return shown.filter { x -> eff.getValue(x).let { it.isEmpty() || winner[providerId(x) to it] === x } }
     }
+
+    /**
+     * Clé de chaque élément, une copie SANS année (« titre|0 », voir TitleGroup) rattachée à la copie du même titre AVEC année
+     * de la même source quand la liste n'en contient qu'une : « Gabriella - 2026 [MULTI-SUB] » et « Gabriella - » font une
+     * seule carte. Plusieurs années pour ce titre (vrais homonymes) : la copie sans année garde sa propre carte.
+     */
+    private fun <T> effectiveKeys(shown: List<T>, providerId: (T) -> Long, groupKey: (T) -> String): Map<T, String> {
+        val years = HashMap<Pair<Long, String>, MutableSet<String>>()
+        for (x in shown) {
+            val k = groupKey(x)
+            val i = k.lastIndexOf('|')
+            if (i <= 0 || k.substring(i + 1) == NO_YEAR) continue
+            years.getOrPut(providerId(x) to k.substring(0, i)) { HashSet() } += k.substring(i + 1)
+        }
+        val out = java.util.IdentityHashMap<T, String>()
+        for (x in shown) {
+            val k = groupKey(x)
+            val i = k.lastIndexOf('|')
+            out[x] = if (i > 0 && k.substring(i + 1) == NO_YEAR) {
+                years[providerId(x) to k.substring(0, i)]?.singleOrNull()?.let { k.substring(0, i) + "|" + it } ?: k
+            } else k
+        }
+        return out
+    }
+
+    private const val NO_YEAR = "0"
 }
 
 fun List<MovieEntity>.bestCopies(visible: (MovieEntity) -> Boolean = { true }): List<MovieEntity> =

@@ -11,9 +11,11 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 - Réglages › Sources › une source › « Désactiver cette source » : la source est gardée (identifiants, partage) mais n'est plus synchronisée, ne déclenche plus d'alerte et disparaît du catalogue, de la recherche et des choix de source. « Réactiver cette source » la resynchronise. Au moins une source reste active. Réglage propre à l'appareil.
 
 ### Corrigé
+- Films et séries en double dans les rangées de l'accueil chez certains fournisseurs : un nom écrit « Titre - 2026 [MULTI-SUB] » n'était pas reconnu comme le même titre que « Titre (2026) », et une copie sans année (« Titre - ») restait à part de la copie datée. Les deux forment maintenant une seule carte, sauf si plusieurs années existent pour ce titre (homonymes). Les clés déjà enregistrées sont recalculées une fois en tâche de fond.
 - Films et Séries (télé) : l'affiche focalisée, agrandie, était coupée par le bord de la grille (première et dernière colonnes, première ligne, ligne du haut après défilement) depuis le passage de la grille en pleine largeur. La grille garde maintenant la place de l'agrandissement, et l'affiche focalisée passe au-dessus de ses voisines (#308, #309).
 
 ### In English
+- Fixed duplicate movies and series in home rows with providers that write names like "Title - 2026 [MULTI-SUB]" or omit the year on one copy.
 - Source error banner: new "Hide" button; the alert stays hidden until that source syncs successfully again.
 - Settings › Sources: a source can be disabled without deleting it (no sync, no alerts, hidden everywhere) and enabled again later.
 - Movies and Series (TV): the focused, enlarged poster is no longer cut off by the edges of the grid (#308, #309).

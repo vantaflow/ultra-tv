@@ -702,6 +702,7 @@ interface MovieDao {
     @Query("SELECT id, providerId, name, year, poster FROM movie WHERE providerId = :pid AND groupKey = '' LIMIT :limit")
     suspend fun pendingGroupKeys(pid: Long, limit: Int): List<GroupKeyRow>
 
+
     @Query("UPDATE movie SET groupKey = :key, repScore = :score WHERE id = :id")
     suspend fun setGroupKey(id: Long, key: String, score: Int)
 
@@ -937,6 +938,7 @@ interface SeriesDao {
     /** Lignes d'une source sans clé de regroupement (après la migration 24 → 25), par tranches, via l'index (providerId, groupKey) : voir [GroupKeyBackfill]. */
     @Query("SELECT id, providerId, name, year, poster FROM series WHERE providerId = :pid AND groupKey = '' LIMIT :limit")
     suspend fun pendingGroupKeys(pid: Long, limit: Int): List<GroupKeyRow>
+
 
     @Query("UPDATE series SET groupKey = :key, repScore = :score WHERE id = :id")
     suspend fun setGroupKey(id: Long, key: String, score: Int)
