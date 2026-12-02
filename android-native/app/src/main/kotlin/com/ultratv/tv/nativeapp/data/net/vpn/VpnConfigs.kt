@@ -86,7 +86,7 @@ object VpnConfigs {
 }
 
 /** Causes d'erreur affichées (et seules journalisées : jamais la configuration ni le serveur). */
-enum class VpnError { NO_CONFIG, INVALID_CONFIG, NOT_SUPPORTED, DENIED, NOT_AUTHORIZED, DNS_FAILURE, START_FAILED }
+enum class VpnError { NO_CONFIG, INVALID_CONFIG, NOT_SUPPORTED, OTHER_VPN, DENIED, NOT_AUTHORIZED, DNS_FAILURE, START_FAILED }
 
 /** État du VPN de l'appli. */
 sealed interface VpnState {

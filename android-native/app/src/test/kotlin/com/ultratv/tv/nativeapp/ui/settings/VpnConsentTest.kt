@@ -10,6 +10,11 @@ class VpnConsentTest {
         assertEquals(VpnError.NOT_SUPPORTED, VpnConsent.errorFor(closedInstantly = true))
     }
 
+    @Test fun autreVpnPermanent_annonce() {
+        assertEquals(VpnError.OTHER_VPN, VpnConsent.errorFor(closedInstantly = true, otherVpn = true))
+        assertEquals(VpnError.DENIED, VpnConsent.errorFor(closedInstantly = false, otherVpn = true))
+    }
+
     @Test fun refusApresAffichage_refus() {
         assertEquals(VpnError.DENIED, VpnConsent.errorFor(closedInstantly = false))
     }
