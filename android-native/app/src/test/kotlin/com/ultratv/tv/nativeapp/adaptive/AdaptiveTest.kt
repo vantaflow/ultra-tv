@@ -94,7 +94,21 @@ class AdaptiveTest {
     @Test fun auto_grosseBox_reseauRapide_toutEnPleinEtFaibleLatence() {
         val a = AutoTuner.settings(profile(dev()), NetQuality.EXCELLENT, false, 50)
         assertEquals(UiEffects.FULL, a.uiEffects); assertEquals(BufferPreset.LOW_LATENCY, a.bufferPreset)
-        assertEquals(72, a.epgForwardHours); assertEquals(2, a.syncParallelism); assertNull(a.maxVideoBitrateBps)
+        assertEquals(72, a.epgForwardHours); assertEquals(4, a.syncParallelism); assertNull(a.maxVideoBitrateBps)
+    }
+    @Test fun syncParallelism_selonLaBoxEtLeReseau() {
+        assertEquals(2, AutoTuner.syncParallelism(Tier.LOW, NetQuality.EXCELLENT))
+        assertEquals(3, AutoTuner.syncParallelism(Tier.MID, NetQuality.GOOD))
+        assertEquals(4, AutoTuner.syncParallelism(Tier.HIGH, NetQuality.GOOD))
+        assertEquals(2, AutoTuner.syncParallelism(Tier.HIGH, NetQuality.FAIR))
+        assertEquals(2, AutoTuner.syncParallelism(Tier.LOW, NetQuality.FAIR))
+        assertEquals(1, AutoTuner.syncParallelism(Tier.HIGH, NetQuality.POOR))
+    }
+    @Test fun delaiDeConnexionDeSynchro_jamaisSousLePlancher() {
+        val rapide = AutoTuner.settings(profile(dev()), NetQuality.GOOD, false, 100)
+        val lent = AutoTuner.settings(profile(dev()), NetQuality.GOOD, false, 9_000)
+        assertEquals(10_000, AutoTuner.syncConnectTimeoutMs(rapide, 10_000))
+        assertEquals(20_000, AutoTuner.syncConnectTimeoutMs(lent, 10_000))
     }
     @Test fun auto_reseauMauvais_tamponStableEtDebitBorne() {
         val a = AutoTuner.settings(profile(dev()), NetQuality.POOR, false, 300)
