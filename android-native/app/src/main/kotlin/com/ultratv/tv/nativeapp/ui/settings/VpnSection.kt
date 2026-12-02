@@ -164,7 +164,10 @@ internal fun VpnSection(vm: VpnSettingsViewModel = hiltViewModel()) {
             }
             PrefRow(L.importPhone, "") { settingsVm.startWebSend(phoneReceived, stalkerFailed) }
             PrefRow(L.importFile, "") {
-                runCatching { pickFile.launch(arrayOf("*/*")) }.onFailure { Toaster.err(L.noFileApp) }
+                // Android TV sans sélecteur de fichiers : la demande aboutit à une page vide du système
+                // (frameworkpackagestubs), qui affiche « non pris en charge » et rend la main sans rien choisir.
+                if (!hasDocumentPicker(context)) Toaster.err(L.noFileApp)
+                else runCatching { pickFile.launch(arrayOf("*/*")) }.onFailure { Toaster.err(L.noFileApp) }
             }
             PrefRow(L.paste, "") { choice = "paste" }
         }
@@ -210,3 +213,14 @@ private fun VpnPasteDialog(L: VpnStrings, onSave: (String, String) -> Unit, onDi
             last = true, required = true, error = if (text.isBlank() || parsed is VpnConfigs.Parsed.Ok) null else L.invalidConfig, testTag = "field-vpn-config")
     }
 }
+
+/** Vrai si une vraie appli peut choisir un document (pas la page vide d'Android TV). */
+internal fun hasDocumentPicker(context: android.content.Context): Boolean {
+    val intent = android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT)
+        .addCategory(android.content.Intent.CATEGORY_OPENABLE).setType("*/*")
+    val pkg = runCatching { intent.resolveActivity(context.packageManager)?.packageName }.getOrNull() ?: return false
+    return pkg !in DOCUMENT_PICKER_STUBS
+}
+
+/** Paquets d'Android TV qui répondent à ACTION_OPEN_DOCUMENT sans rien proposer. */
+internal val DOCUMENT_PICKER_STUBS = setOf("com.android.tv.frameworkpackagestubs")
