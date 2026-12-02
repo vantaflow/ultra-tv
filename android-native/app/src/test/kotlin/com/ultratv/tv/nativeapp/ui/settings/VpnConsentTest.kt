@@ -15,6 +15,13 @@ class VpnConsentTest {
         assertEquals(VpnError.DENIED, VpnConsent.errorFor(closedInstantly = false, otherVpn = true))
     }
 
+    @Test fun vpnPermanentDUneAutreAppli_memeDeconnecte() {
+        assertTrue(VpnConsent.otherVpn(vpnActive = false, alwaysOnPackage = "com.tailscale.ipn", ownPackage = "com.ultratv.tv.nativeapp"))
+        assertTrue(VpnConsent.otherVpn(vpnActive = true, alwaysOnPackage = null, ownPackage = "com.ultratv.tv.nativeapp"))
+        assertEquals(false, VpnConsent.otherVpn(vpnActive = false, alwaysOnPackage = "com.ultratv.tv.nativeapp", ownPackage = "com.ultratv.tv.nativeapp"))
+        assertEquals(false, VpnConsent.otherVpn(vpnActive = false, alwaysOnPackage = null, ownPackage = "com.ultratv.tv.nativeapp"))
+    }
+
     @Test fun refusApresAffichage_refus() {
         assertEquals(VpnError.DENIED, VpnConsent.errorFor(closedInstantly = false))
     }
