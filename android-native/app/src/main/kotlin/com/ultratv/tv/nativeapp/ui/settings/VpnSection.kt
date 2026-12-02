@@ -159,22 +159,10 @@ internal fun VpnSection(vm: VpnSettingsViewModel = hiltViewModel()) {
         GroupLabel(L.group)
         SettingsCard {
             val s = summary
-            if (s != null) {
-                SwitchPrefRow(L.toggle, enabled, hint = vpnStateLabel(L, state, enabled)) { on -> if (on) turnOn() else vm.disable() }
-                // Configuration importée : OK propose de la supprimer (les imports restent dessous, une seule fois).
-                PrefRow(L.config, listOf(name, s.endpoint, if (s.peers > 1) L.peers(s.peers) else "").filter { it.isNotBlank() }.joinToString(" · "), hint = L.delete) { choice = "delete" }
-            } else {
-                // Aucune configuration : simple état (et l'erreur éventuelle) ; les trois façons d'importer suivent.
-                PrefRow(L.config, L.none, hint = (state as? VpnState.Error)?.let { L.error(it.error) }) { }
-            }
-            PrefRow(L.importPhone, "") { settingsVm.startWebSend(phoneReceived, stalkerFailed) }
-            PrefRow(L.importFile, "") {
-                // Android TV sans sélecteur de fichiers : la demande aboutit à une page vide du système
-                // (frameworkpackagestubs), qui affiche « non pris en charge » et rend la main sans rien choisir.
-                if (!hasDocumentPicker(context)) Toaster.err(L.noFileApp)
-                else runCatching { pickFile.launch(arrayOf("*/*")) }.onFailure { Toaster.err(L.noFileApp) }
-            }
-            PrefRow(L.paste, "") { choice = "paste" }
+            if (s != null) SwitchPrefRow(L.toggle, enabled, hint = vpnStateLabel(L, state, enabled)) { on -> if (on) turnOn() else vm.disable() }
+            // Une seule ligne : OK ouvre les choix (téléphone, fichier, collage, et Supprimer s'il y a une configuration).
+            val value = if (s == null) L.none else listOf(name, s.endpoint, if (s.peers > 1) L.peers(s.peers) else "").filter { it.isNotBlank() }.joinToString(" · ")
+            PrefRow(L.config, value, hint = if (s == null) (state as? VpnState.Error)?.let { L.error(it.error) } else null) { choice = "config" }
         }
         Text(L.scopeNote, color = Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, modifier = Modifier.padding(horizontal = 8.design))
     }
@@ -182,6 +170,24 @@ internal fun VpnSection(vm: VpnSettingsViewModel = hiltViewModel()) {
     PhoneSendDialog(webSendUi, onCancel = { settingsVm.cancelWebSend() }, onRetry = { settingsVm.startWebSend(phoneReceived, stalkerFailed) })
 
     when (choice) {
+        "config" -> ChoiceDialog(
+            L.config,
+            listOf("phone" to L.importPhone, "file" to L.importFile, "paste" to L.paste) + (if (summary != null) listOf("delete" to L.delete) else emptyList()),
+            null,
+            { c ->
+                choice = ""
+                when (c) {
+                    "phone" -> settingsVm.startWebSend(phoneReceived, stalkerFailed)
+                    // Android TV sans sélecteur de fichiers : la demande aboutit à une page vide du système
+                    // (frameworkpackagestubs), qui affiche « non pris en charge » et rend la main sans rien choisir.
+                    "file" -> if (!hasDocumentPicker(context)) Toaster.err(L.noFileApp)
+                        else runCatching { pickFile.launch(arrayOf("*/*")) }.onFailure { Toaster.err(L.noFileApp) }
+                    "paste" -> choice = "paste"
+                    "delete" -> choice = "delete"
+                }
+            },
+            { choice = "" },
+        )
         "paste" -> VpnPasteDialog(L, onSave = { text, n ->
             vm.importText(text, n) { ok -> if (ok) { choice = ""; Toaster.ok(L.received) } else Toaster.err(L.invalidConfig) }
         }, onDismiss = { choice = "" })
