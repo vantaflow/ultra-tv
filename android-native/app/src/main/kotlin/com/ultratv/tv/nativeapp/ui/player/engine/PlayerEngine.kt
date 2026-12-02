@@ -120,6 +120,13 @@ interface PlayerEngine {
     fun play()
     fun pause()
     fun seekTo(ms: Long)
+    /**
+     * Fenêtre de retour arrière du direct exposée par le flux (HLS / DASH avec DVR) ; null si le flux n'en a pas ou si
+     * le moteur ne sait pas la lire (LibVLC). Lecture d'état seulement, fil principal (comme [positionMs]).
+     */
+    fun liveWindow(): com.ultratv.tv.nativeapp.data.timeshift.DvrWindow? = null
+    /** Retour au bord du direct dans la fenêtre DVR. */
+    fun seekToLiveEdge() {}
 
     val isPlaying: Boolean
     val positionMs: Long
