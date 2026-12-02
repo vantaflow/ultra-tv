@@ -1378,6 +1378,31 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
     val osdCurrentChannel =if (isLive) vm.queue.collectAsState().value.firstOrNull { it.isCurrent }?.channel else null
     val osdChannelNumber = osdCurrentChannel?.let { com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.numbering.numberOf(it) }?.takeIf { showNumbers && it > 0 }
     val osdSchedule by vm.schedule.collectAsState()
+    // Qualité RÉELLE du direct (#312) : résolution et cadence lues dans les statistiques du moteur quelques secondes après
+    // le début de l'image (valeurs déjà relevées par le moteur : aucun appel natif sur ce fil, voir VlcStateCache), puis
+    // mémorisée pour la pastille de la chaîne dans le Direct. Quelques relectures au plus par lancement de chaîne.
+    var liveMeasured by remember { mutableStateOf<Int?>(null) }
+    val measureCtx = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    LaunchedEffect(currentUrl) { liveMeasured = null }
+    LaunchedEffect(currentUrl, state.phase) {
+        if (!isLive || state.phase != Phase.PLAYING) return@LaunchedEffect
+        val ch = osdCurrentChannel ?: return@LaunchedEffect
+        val store = com.ultratv.tv.nativeapp.data.quality.MeasuredQualityStore
+        store.load(measureCtx)
+        repeat(4) {
+            delay(2_000)
+            val st = session.engine?.stats()
+            val m = com.ultratv.tv.nativeapp.data.quality.MeasuredQuality.measure(st?.resolution, st?.frameRate)
+            if (m != null) {
+                liveMeasured = m
+                // Cadence parfois connue un peu plus tard (VLC) : on continue tant qu'elle manque.
+                if (com.ultratv.tv.nativeapp.data.quality.MeasuredQuality.fpsOfPacked(m) != null || it == 3) {
+                    store.put(measureCtx, store.key(ch.providerId, ch.remoteId), m)
+                    return@LaunchedEffect
+                }
+            }
+        }
+    }
     // Pastille HDR : type du flux lu dans les statistiques du moteur (quelques relectures après le début de la lecture, pas en continu).
     var liveHdr by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(currentUrl) { liveHdr = null }
@@ -1397,7 +1422,12 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             channel = OsdChannelInfo(
                 item?.poster, osdChannelNumber, item?.title ?: title, item?.badge,
                 // Pastille HDR dès que le moteur le détecte (aussi au changement de chaîne), relevés des statistiques en secours.
-                quality = osdCurrentChannel?.let { OsdText.qualityLabel(it.quality) }, hdr = state.hdr ?: liveHdr ?: if (osdCurrentChannel?.let { it.flags and com.ultratv.tv.nativeapp.data.repo.ChannelNameParser.F_HDR != 0 } == true) "hdr" else null,
+                quality = osdCurrentChannel?.let { c ->
+                    com.ultratv.tv.nativeapp.data.quality.MeasuredQuality.osdLabel(
+                        c.quality,
+                        liveMeasured ?: com.ultratv.tv.nativeapp.data.quality.MeasuredQualityStore.state[com.ultratv.tv.nativeapp.data.quality.MeasuredQualityStore.key(c.providerId, c.remoteId)],
+                    )
+                }, hdr = state.hdr ?: liveHdr ?: if (osdCurrentChannel?.let { it.flags and com.ultratv.tv.nativeapp.data.repo.ChannelNameParser.F_HDR != 0 } == true) "hdr" else null,
             ),
             ribbon = if (osdSchedule.isEmpty()) emptyList() else OsdRibbon.slots(osdSchedule, nowMs, EpgClock::hm, O.onAir),
             favorite = isFavNow, nowWord = O.now, favoriteWord = O.favoritePill, recentsShort = O.recentsShort,

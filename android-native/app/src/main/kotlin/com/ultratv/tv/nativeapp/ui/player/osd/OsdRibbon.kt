@@ -75,7 +75,7 @@ object OsdText {
             .joinToString(" · ").uppercase()
 
     /** Qualité de la chaîne (4 = 4K … 1 = SD) ; null si inconnue. */
-    fun qualityLabel(q: Int): String? = when (q) { 4 -> "4K"; 3 -> "FHD"; 2 -> "HD"; 1 -> "SD"; else -> null }
+    fun qualityLabel(q: Int): String? = com.ultratv.tv.nativeapp.data.quality.MeasuredQuality.label(q)
 }
 
 private val WHITESPACE = Regex("\\s+")
