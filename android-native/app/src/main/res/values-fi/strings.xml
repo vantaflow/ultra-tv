@@ -1880,4 +1880,10 @@
     <string name="ver_seen">Katsottu %1$s%%</string>
     <string name="ver_series_note">Tuotantokaudet ja jaksot seuraavat valittua versiota.</string>
     <string name="ver_episodes_suffix">versio %1$s</string>
+    <string name="ds_source_disable">Poista tämä lähde käytöstä</string>
+    <string name="ds_source_enable">Ota tämä lähde uudelleen käyttöön</string>
+    <string name="ds_source_disabled">pois käytöstä</string>
+    <string name="ds_source_disabled_hint">Tämä lähde on pois käytöstä: sitä ei synkronoida ja sen sisältö on piilotettu. Ota se uudelleen käyttöön käyttääksesi sitä.</string>
+    <string name="ds_source_disable_last">Vähintään yhden lähteen on oltava käytössä</string>
+    <string name="ds_hide_alert">Piilota</string>
 </resources>

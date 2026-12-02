@@ -92,7 +92,7 @@ class CloudSyncManager @Inject constructor(
     suspend fun connectionWarning(): Boolean {
         val s = _state.value
         if (s.deviceCount < 2) return false
-        return repo.observeProviders().first().any { p ->
+        return repo.observeAllProviders().first().any { p ->
             val cid = links.cloudIdOf(p.id) ?: return@any false
             CloudSyncLogic.connectionWarning(limits.maxConnections(p.id), links.sharedWith(cid))
         }
@@ -179,7 +179,7 @@ class CloudSyncManager @Inject constructor(
             var received = false
             runCatching { if (syncProfilesLocked(base)) received = true }
                 .onFailure { android.util.Log.w("UltraCloud", "profiles failed: ${it.javaClass.simpleName}") }
-            for (p in repo.observeProviders().first()) {
+            for (p in repo.observeAllProviders().first()) {
                 val cid = links.cloudIdOf(p.id) ?: continue
                 runCatching { if (syncStateOf(base, p.id, cid)) received = true }
                     .onFailure { android.util.Log.w("UltraCloud", "shared state failed: ${it.javaClass.simpleName}") }
@@ -336,7 +336,7 @@ class CloudSyncManager @Inject constructor(
                 }
                 // Réconciliation : un état local qui diffère de la dernière version échangée (changement jamais publié,
                 // catégories arrivées après coup…) est publié. Sans cela, la TV et le Mac divergeaient en silence.
-                for (p in repo.observeProviders().first()) {
+                for (p in repo.observeAllProviders().first()) {
                     val cid = links.cloudIdOf(p.id) ?: continue
                     if (cid in links.pendingPrefsIds() || links.prefsAt(cid) <= 0L) continue
                     publishPrefs(p.id)
@@ -523,7 +523,7 @@ class CloudSyncManager @Inject constructor(
     private data class Summary(val added: Int, val updated: Int, val removed: Int, val pending: List<PendingRemoval>, val failedMedia: Int = 0)
 
     private suspend fun apply(cfg: CloudConfig): Summary {
-        val locals = repo.observeProviders().first()
+        val locals = repo.observeAllProviders().first()
         // Serveurs à jeton (Jellyfin, Emby, Plex) : seulement ceux reçus du site (liés) ; ceux ajoutés sur l'appareil
         // ne sont jamais rapprochés ni supprimés par la synchro.
         val localModels = locals.filter { it.kind in SUPPORTED_KINDS }.map { localModel(it) }
@@ -758,10 +758,10 @@ class CloudSyncManager @Inject constructor(
     }
 
     private suspend fun hasCloudLinkedSources(): Boolean =
-        runCatching { repo.observeProviders().first().any { links.cloudIdOf(it.id) != null } }.getOrDefault(false)
+        runCatching { repo.observeAllProviders().first().any { links.cloudIdOf(it.id) != null } }.getOrDefault(false)
 
     private suspend fun onRevoked() {
-        val linked = repo.observeProviders().first().filter { links.cloudIdOf(it.id) != null }.map { it.id }
+        val linked = repo.observeAllProviders().first().filter { links.cloudIdOf(it.id) != null }.map { it.id }
         linked.forEach { runCatching { removeLocal(it) } }
         tokens.clear()
         links.clearAll()

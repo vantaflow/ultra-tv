@@ -1918,4 +1918,10 @@
     <string name="ver_seen">Zhlédnuto %1$s%%</string>
     <string name="ver_series_note">Řady a epizody se řídí zvolenou verzí.</string>
     <string name="ver_episodes_suffix">verze %1$s</string>
+    <string name="ds_source_disable">Vypnout tento zdroj</string>
+    <string name="ds_source_enable">Znovu zapnout tento zdroj</string>
+    <string name="ds_source_disabled">vypnuto</string>
+    <string name="ds_source_disabled_hint">Tento zdroj je vypnutý: nesynchronizuje se a jeho obsah je skrytý. Pro použití jej znovu zapněte.</string>
+    <string name="ds_source_disable_last">Alespoň jeden zdroj musí zůstat zapnutý</string>
+    <string name="ds_hide_alert">Skrýt</string>
 </resources>
