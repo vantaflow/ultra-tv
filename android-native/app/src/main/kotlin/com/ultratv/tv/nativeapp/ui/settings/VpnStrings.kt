@@ -38,6 +38,8 @@ class VpnStrings(private val lang: AppLang) {
         VpnError.NO_CONFIG -> tx(R.string.vpn_err_no_config)
         VpnError.INVALID_CONFIG -> tx(R.string.vpn_invalid)
         VpnError.NOT_SUPPORTED -> tx(R.string.vpn_err_not_supported)
+        VpnError.OTHER_VPN -> tx(R.string.vpn_err_other_vpn)
+        VpnError.NO_HANDSHAKE -> tx(R.string.vpn_err_no_handshake)
         VpnError.DENIED -> tx(R.string.vpn_err_denied)
         VpnError.NOT_AUTHORIZED -> tx(R.string.vpn_err_not_authorized)
         VpnError.DNS_FAILURE -> tx(R.string.vpn_err_dns)

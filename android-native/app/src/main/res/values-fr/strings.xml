@@ -2099,6 +2099,8 @@
     <string name="vpn_no_file_app">Aucun gestionnaire de fichiers sur cet appareil : importe depuis le téléphone.</string>
     <string name="vpn_file_unreadable">Impossible de lire ce fichier.</string>
     <string name="vpn_err_not_supported">Cet appareil ne permet pas aux applis de créer un VPN.</string>
+    <string name="vpn_err_other_vpn">Un autre VPN est déjà actif sur l\'appareil (VPN permanent). Désactivez-le dans les réglages Android (Réseau › VPN) pour utiliser celui d\'Ultra TV.</string>
+    <string name="vpn_err_no_handshake">Le serveur VPN ne répond pas : le VPN a été coupé. Vérifiez la configuration auprès de votre fournisseur (clé non enregistrée ou expirée, serveur hors ligne).</string>
     <string name="vpn_err_denied">Autorisation VPN refusée.</string>
     <string name="vpn_err_not_authorized">Autorisation VPN absente : réactive le VPN pour l\'accorder.</string>
     <string name="vpn_err_dns">Adresse du serveur VPN introuvable.</string>

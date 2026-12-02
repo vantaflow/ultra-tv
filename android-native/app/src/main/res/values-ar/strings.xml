@@ -2160,6 +2160,8 @@
     <string name="vpn_no_file_app">لا يوجد مدير ملفات على هذا الجهاز: استورد من الهاتف.</string>
     <string name="vpn_file_unreadable">تعذّرت قراءة هذا الملف.</string>
     <string name="vpn_err_not_supported">هذا الجهاز لا يسمح للتطبيقات بإنشاء شبكة خاصة.</string>
+    <string name="vpn_err_other_vpn">هناك شبكة VPN أخرى نشطة على الجهاز (VPN دائمة التشغيل). أوقفها من إعدادات Android (الشبكة › VPN) لاستخدام شبكة Ultra TV.</string>
+    <string name="vpn_err_no_handshake">خادم VPN لا يستجيب: تم إيقاف VPN. تحقق من الإعدادات لدى مزود الخدمة (مفتاح غير مسجل أو منتهي الصلاحية، أو الخادم غير متصل).</string>
     <string name="vpn_err_denied">تم رفض إذن الشبكة الخاصة.</string>
     <string name="vpn_err_not_authorized">إذن الشبكة الخاصة غير موجود: أعد تفعيلها لمنحه.</string>
     <string name="vpn_err_dns">تعذّر العثور على عنوان خادم الشبكة الخاصة.</string>

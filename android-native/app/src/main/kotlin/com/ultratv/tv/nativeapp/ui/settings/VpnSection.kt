@@ -130,7 +130,7 @@ internal fun VpnSection(vm: VpnSettingsViewModel = hiltViewModel()) {
     var consentAt by remember { mutableStateOf(0L) }
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val quick = android.os.SystemClock.elapsedRealtime() - consentAt < VpnConsent.INSTANT_CLOSE_MS
-        if (r.resultCode == Activity.RESULT_OK) vm.enable() else vm.consentFailed(VpnConsent.errorFor(quick))
+        if (r.resultCode == Activity.RESULT_OK) vm.enable() else vm.consentFailed(VpnConsent.errorFor(quick, otherVpnActive(context)))
     }
     val turnOn: () -> Unit = {
         vm.consentIntent().fold(
@@ -241,5 +241,34 @@ internal object VpnConsent {
     /** En dessous, la fenêtre s'est refermée seule : personne n'a pu répondre. */
     const val INSTANT_CLOSE_MS = 1_000L
 
-    fun errorFor(closedInstantly: Boolean): VpnError = if (closedInstantly) VpnError.NOT_SUPPORTED else VpnError.DENIED
+    /**
+     * Fenêtre refermée seule : Android refuse un nouveau VPN quand une autre appli est réglée en « VPN permanent »
+     * (vu sur la box de test : Tailscale) ; sinon la box ne sait pas afficher la fenêtre.
+     */
+    fun errorFor(closedInstantly: Boolean, otherVpn: Boolean = false): VpnError = when {
+        !closedInstantly -> VpnError.DENIED
+        otherVpn -> VpnError.OTHER_VPN
+        else -> VpnError.NOT_SUPPORTED
+    }
+
+    /** Autre VPN : un VPN actif, ou un « VPN permanent » désigné qui n'est pas Ultra TV. */
+    fun otherVpn(vpnActive: Boolean, alwaysOnPackage: String?, ownPackage: String): Boolean =
+        vpnActive || (!alwaysOnPackage.isNullOrBlank() && alwaysOnPackage != ownPackage)
 }
+
+/**
+ * Vrai si une autre appli occupe le VPN : un VPN porte déjà le réseau de l'appli (le nôtre n'est pas encore lancé), ou
+ * une autre appli est désignée « VPN permanent ». Ce réglage reste posé même quand l'autre VPN est déconnecté, et
+ * Android refuse alors tout nouveau VPN (vu sur la box de test avec Tailscale déconnecté).
+ */
+internal fun otherVpnActive(context: android.content.Context): Boolean {
+    val active = runCatching {
+        val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
+        cm.getNetworkCapabilities(cm.activeNetwork)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) == true
+    }.getOrDefault(false)
+    // Clé non publique : lecture permise ou non selon la version d'Android (refus → on ne conclut rien).
+    val alwaysOn = runCatching { android.provider.Settings.Secure.getString(context.contentResolver, ALWAYS_ON_VPN_APP) }.getOrNull()
+    return VpnConsent.otherVpn(active, alwaysOn, context.packageName)
+}
+
+private const val ALWAYS_ON_VPN_APP = "always_on_vpn_app"

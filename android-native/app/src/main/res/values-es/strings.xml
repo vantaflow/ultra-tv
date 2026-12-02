@@ -2091,6 +2091,8 @@
     <string name="vpn_no_file_app">No hay gestor de archivos en este dispositivo: importa desde el teléfono.</string>
     <string name="vpn_file_unreadable">No se pudo leer este archivo.</string>
     <string name="vpn_err_not_supported">Este dispositivo no permite a las aplicaciones crear una VPN.</string>
+    <string name="vpn_err_other_vpn">Ya hay otra VPN activa en el dispositivo (VPN siempre activa). Desactívala en los ajustes de Android (Red › VPN) para usar la de Ultra TV.</string>
+    <string name="vpn_err_no_handshake">El servidor VPN no responde: se ha desactivado la VPN. Revisa la configuración con tu proveedor (clave no registrada o caducada, servidor fuera de línea).</string>
     <string name="vpn_err_denied">Permiso de VPN denegado.</string>
     <string name="vpn_err_not_authorized">Falta el permiso de VPN: vuelve a activar la VPN para concederlo.</string>
     <string name="vpn_err_dns">No se encontró la dirección del servidor VPN.</string>
