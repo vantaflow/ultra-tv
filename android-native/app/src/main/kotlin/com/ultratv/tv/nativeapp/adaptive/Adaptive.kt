@@ -135,6 +135,18 @@ object AutoTuner {
     const val LOW_TIER_MAX_HEIGHT = 720
     const val LOW_TIER_MAX_BITRATE = 6_000_000
 
+    /**
+     * Requêtes simultanées de la synchro « une requête par catégorie » : 2 / 3 / 4 selon la box, ramenées à 2 sur un réseau
+     * moyen et à 1 sur un mauvais réseau (plusieurs téléchargements en parallèle s'y gênent et finissent en délais dépassés).
+     */
+    fun syncParallelism(tier: Tier, quality: NetQuality): Int {
+        val base = when (tier) { Tier.LOW -> 2; Tier.MID -> 3; Tier.HIGH -> 4 }
+        return when (quality) { NetQuality.POOR -> 1; NetQuality.FAIR -> minOf(base, 2); else -> base }
+    }
+
+    /** Délai de connexion de la synchro : jamais sous [floorMs] (réglage historique), allongé si le réseau est lent. */
+    fun syncConnectTimeoutMs(auto: AutoSettings, floorMs: Int) = maxOf(floorMs, auto.connectTimeoutMs)
+
     fun settings(device: DeviceProfile, quality: NetQuality, metered: Boolean, ttfbMs: Int?): AutoSettings {
         val tier = device.tier
         val i = device.info
@@ -168,7 +180,7 @@ object AutoTuner {
             epgBackHours = if (tier == Tier.HIGH) 4 else 2,
             epgForwardHours = when (tier) { Tier.LOW -> 24; Tier.MID -> 36; Tier.HIGH -> 72 },
             insertBatch = when (tier) { Tier.LOW -> 500; Tier.MID -> 1_000; Tier.HIGH -> 2_000 },
-            syncParallelism = if (tier == Tier.HIGH && quality >= NetQuality.GOOD) 2 else 1,
+            syncParallelism = syncParallelism(tier, quality),
             syncHeavyOnlyUnmetered = metered,
             refreshHours = when (tier) { Tier.LOW -> 12; Tier.MID -> 8; Tier.HIGH -> 6 },
             connectTimeoutMs = ((ttfbMs ?: 1_500) * 4).coerceIn(5_000, 20_000),

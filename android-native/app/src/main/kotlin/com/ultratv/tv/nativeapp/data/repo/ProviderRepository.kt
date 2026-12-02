@@ -90,6 +90,10 @@ class ProviderRepository @Inject constructor(
     // chunking keeps RAM flat and lets the UI repaint between batches.
     private val INSERT_CHUNK = 500
     private val INSERT_BATCH = 1_000
+    /** Table des chaînes (index plein texte `channel_fts`), voir [FtsTriggers]. */
+    private val CHANNEL_TABLE = "channel"
+    private val EPG_GROUP_FACTOR = 5
+    private val EPG_GROUP_MS = 1_500L
 
     private suspend inline fun <T> insertChunked(items: List<T>, crossinline block: suspend (List<T>) -> Unit) {
         if (items.isEmpty()) return
@@ -245,12 +249,15 @@ class ProviderRepository @Inject constructor(
             db.withTransaction {
                 categoryDao.deleteForProviderKind(p.id, "LIVE")
                 categoryDao.upsertAll(cats)
+                // Index de recherche reconstruit une fois à la fin plutôt que tenu à jour chaîne par chaîne (voir FtsTriggers).
+                FtsTriggers.drop(db.openHelper.writableDatabase, CHANNEL_TABLE)
                 channelDao.deleteForProvider(p.id)
                 step("Saving ${channels.size} channels…", 90)
                 val ranks = LiveOrder.ranks(categoryDao.forProviderKind(p.id, LiveOrder.KIND))
                 insertChunked(channels) { channelDao.upsertAll(ranks.stamp(it)) }
                 // Chaînes ajoutées à la main : la table `channel` vient d'être vidée, on les y remet (même transaction).
                 ManualChannels.reinject(db, p.id)
+                FtsTriggers.restoreAndRebuild(db.openHelper.writableDatabase, CHANNEL_TABLE)
             }
             // Liste acceptée par la garde et écrite : les nouvelles catégories masquées sont signalées (jamais en cas de refus).
             newCategories?.add(p.id, "LIVE", md.newMasked)
@@ -375,6 +382,14 @@ class ProviderRepository @Inject constructor(
         }
     }
 
+    /**
+     * Regroupement des écritures du guide (voir [CommitGroup]) : une transaction pour plusieurs lots (taille de lot adaptée à la
+     * box × [EPG_GROUP_FACTOR]) ou toutes les [EPG_GROUP_MS] ms, au lieu d'une par lot de 1 000 programmes. Moins
+     * d'invalidations Room donc moins de relectures du Guide pendant l'import ; le guide s'affiche toujours au fil de l'eau.
+     */
+    private fun epgGroup(commit: suspend (List<com.ultratv.tv.nativeapp.data.db.EpgEntity>) -> Unit) =
+        CommitGroup(adaptive.state.value.auto.insertBatch * EPG_GROUP_FACTOR, EPG_GROUP_MS, commit = commit)
+
     /** Écrit un lot de programmes en UNE transaction (commitée tout de suite : le guide l'affiche au fil de l'eau). */
     private suspend fun writeEpgBatch(batch: List<com.ultratv.tv.nativeapp.data.db.EpgEntity>, cleared: MutableSet<Long>) {
         // Les anciens programmes d'une chaîne sont supprimés au premier lot qui la contient (et non plus tout le guide d'un
@@ -418,13 +433,16 @@ class ProviderRepository @Inject constructor(
         val plan = archivePlan(p.id)
         xmltv.withExternal(url, resolver::resolve, window = plan.window, onBytes = { b, t -> report(b, t, null) }) { seq ->
             var run = 0
+            val group = epgGroup { writeEpgBatch(it, cleared) }
             com.ultratv.tv.nativeapp.data.sync.SyncThread.background {
-                seq.forEachBatchAhead(INSERT_BATCH) { raw ->
-                    val batch = plan.apply(raw)
-                    if (batch.isNotEmpty()) writeEpgBatch(batch, cleared)
-                    run += batch.size
-                    total = maxOf(total, run)
-                    report(null, null, total)
+                group.around {
+                    seq.forEachBatchAhead(INSERT_BATCH) { raw ->
+                        val batch = plan.apply(raw)
+                        group.add(batch)
+                        run += batch.size
+                        total = maxOf(total, run)
+                        report(null, null, total)
+                    }
                 }
             }
         }
@@ -440,11 +458,14 @@ class ProviderRepository @Inject constructor(
         var total = 0
         xmltv.withExternal(url, resolver::resolve) { seq ->
             var run = 0
-            seq.forEachBatchAhead(INSERT_BATCH) { batch ->
-                db.withTransaction { epgDao.upsertAll(batch) }
-                run += batch.size
-                total = maxOf(total, run)
-                onCount(total)
+            val group = epgGroup { rows -> db.withTransaction { epgDao.upsertAll(rows) } }
+            group.around {
+                seq.forEachBatchAhead(INSERT_BATCH) { batch ->
+                    group.add(batch)
+                    run += batch.size
+                    total = maxOf(total, run)
+                    onCount(total)
+                }
             }
         }
         return total
@@ -470,16 +491,19 @@ class ProviderRepository @Inject constructor(
         xmltv.withProgrammes(p, map, window = plan.window, onBytes = { b, t -> report(b, t, null) }) { seq ->
             // Reprise après une erreur : le flux repart du début ; les lignes déjà écrites sont remplacées (index unique).
             var run = 0
+            val group = epgGroup { writeEpgBatch(it, cleared) }
             com.ultratv.tv.nativeapp.data.sync.SyncThread.background {
-                seq.forEachBatchAhead(INSERT_BATCH) { raw ->
-                    val batch = plan.apply(if (siblings.isEmpty() && shifted.isEmpty()) raw else raw.flatMap { e ->
-                        listOf(e) + siblings[e.channelId].orEmpty().map { id -> e.copy(id = 0, channelId = id) } +
-                            shifted[e.channelId].orEmpty().map { (id, h) -> e.copy(id = 0, channelId = id, startMs = e.startMs + h * 3_600_000L, endMs = e.endMs + h * 3_600_000L) }
-                    })
-                    if (batch.isNotEmpty()) writeEpgBatch(batch, cleared)
-                    run += batch.size
-                    total = maxOf(total, run)
-                    report(null, null, total)
+                group.around {
+                    seq.forEachBatchAhead(INSERT_BATCH) { raw ->
+                        val batch = plan.apply(if (siblings.isEmpty() && shifted.isEmpty()) raw else raw.flatMap { e ->
+                            listOf(e) + siblings[e.channelId].orEmpty().map { id -> e.copy(id = 0, channelId = id) } +
+                                shifted[e.channelId].orEmpty().map { (id, h) -> e.copy(id = 0, channelId = id, startMs = e.startMs + h * 3_600_000L, endMs = e.endMs + h * 3_600_000L) }
+                        })
+                        group.add(batch)
+                        run += batch.size
+                        total = maxOf(total, run)
+                        report(null, null, total)
+                    }
                 }
             }
         }
@@ -504,13 +528,16 @@ class ProviderRepository @Inject constructor(
                 var base = total
                 xmltv.withExternal(url, resolve, window = plan.window, onBytes = { b, t -> report(b, t, null) }) { seq ->
                     var run = 0
+                    val group = epgGroup { writeEpgBatch(it, cleared) }
                     com.ultratv.tv.nativeapp.data.sync.SyncThread.background {
-                        seq.forEachBatchAhead(INSERT_BATCH) { raw ->
-                            val batch = plan.apply(raw)
-                            if (batch.isNotEmpty()) writeEpgBatch(batch, cleared)
-                            run += batch.size
-                            total = maxOf(total, base + run)
-                            report(null, null, total)
+                        group.around {
+                            seq.forEachBatchAhead(INSERT_BATCH) { raw ->
+                                val batch = plan.apply(raw)
+                                group.add(batch)
+                                run += batch.size
+                                total = maxOf(total, base + run)
+                                report(null, null, total)
+                            }
                         }
                     }
                 }
@@ -801,6 +828,10 @@ class ProviderRepository @Inject constructor(
         val u = prefs.flow.first()
         val a = adaptive.state.value
         if (p.kind == "STALKER") stalker.pageConcurrency = a.auto.stalkerPageConcurrency
+        // Réseau lent (latence élevée) : délai de connexion des catalogues allongé, jamais raccourci (voir SyncConnectTimeout).
+        val connectMs = com.ultratv.tv.nativeapp.adaptive.AutoTuner.syncConnectTimeoutMs(a.auto, com.ultratv.tv.nativeapp.data.net.SyncConnectTimeout.FLOOR_MS)
+        xtream.connectTimeout.valueMs = connectMs
+        stalker.connectTimeout.valueMs = connectMs
         val ttl = SyncPolicy.ttl(if (u.syncMode == "launch") 1 else u.syncIntervalHours)
         val enabledParts = buildSet { if (u.syncLive) add(SyncPart.LIVE); if (u.syncEpg) add(SyncPart.EPG); if (u.syncVod) add(SyncPart.VOD); if (u.syncSeries) add(SyncPart.SERIES) }
         val heavyOk = !(u.syncUnmeteredOnly && a.net.metered)
@@ -1438,7 +1469,6 @@ class ProviderRepository @Inject constructor(
         var written = 0
         // Catégories qui ont renvoyé au moins un élément (règle des catégories vides, voir CatalogGuard.mayEmptyCategories).
         val responded = java.util.concurrent.atomic.AtomicInteger(0)
-        val tier = adaptive.state.value.device.tier
 
         // Portail Stalker (films, séries) : lecture et écriture catégorie par catégorie, toutes les catégories actives.
         val stalkerInc = spec.incremental
@@ -1467,7 +1497,8 @@ class ProviderRepository @Inject constructor(
                 val total = (idx + queue.size).coerceAtLeast(1)
                 val done = java.util.concurrent.atomic.AtomicInteger(idx)
                 val count = java.util.concurrent.atomic.AtomicInteger(written)
-                val gate = kotlinx.coroutines.sync.Semaphore(CatalogPlan.parallelism(tier))
+                // Requêtes simultanées : selon la box ET le réseau (voir AutoSettings.syncParallelism).
+                val gate = kotlinx.coroutines.sync.Semaphore(adaptive.state.value.auto.syncParallelism.coerceAtLeast(1))
                 kotlinx.coroutines.coroutineScope {
                     queue.map { id ->
                         async {
@@ -1572,6 +1603,11 @@ class ProviderRepository @Inject constructor(
         spec.streamAll(p) { seq ->
             onDownloaded()
             db.withTransaction {
+                // Direct (liste complète) : tout est supprimé puis réécrit. L'index de recherche n'est plus tenu à jour ligne
+                // par ligne (une suppression + une insertion FTS par chaîne) : déclencheurs retirés, puis index reconstruit une
+                // fois à la fin. Une liste refusée par la garde annule tout, déclencheurs compris.
+                val bulkFts = spec.kind == LiveOrder.KIND
+                if (bulkFts) FtsTriggers.drop(db.openHelper.writableDatabase, CHANNEL_TABLE)
                 spec.deleteAll(p.id)
                 val seqState = ChannelSeq(hiddenChannels.ids(p.id))   // masquées : aucun numéro
                 seq.filter { all || spec.catOf(it) == null || spec.catOf(it) in enabledSet }
@@ -1584,6 +1620,7 @@ class ProviderRepository @Inject constructor(
                     }
                 // Liste vide ou effondrée : l'exception annule la transaction, suppression comprise (voir CatalogGuard).
                 guard(p, spec.kind, itemsBefore, n)
+                if (bulkFts) FtsTriggers.restoreAndRebuild(db.openHelper.writableDatabase, CHANNEL_TABLE)
             }
         }
         return n

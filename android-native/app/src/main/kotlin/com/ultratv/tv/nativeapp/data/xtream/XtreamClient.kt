@@ -41,9 +41,13 @@ import javax.inject.Singleton
  */
 @Singleton
 class XtreamClient @Inject constructor(okBase: OkHttpClient) {
+    /** Délai de connexion allongé sur un réseau lent (réglage adaptatif, posé au début de la synchro). */
+    val connectTimeout = com.ultratv.tv.nativeapp.data.net.SyncConnectTimeout()
+
     // Catalogues de 20 à 70 Mo : pas de délai global d'appel (le téléchargement peut
-    // légitimement durer des minutes), mais connexion 10 s et 30 s d'inactivité en lecture.
+    // légitimement durer des minutes), mais connexion 10 s (plus sur un réseau lent) et 30 s d'inactivité en lecture.
     private val ok: OkHttpClient = okBase.newBuilder()
+        .addInterceptor(connectTimeout)
         .connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
         .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
         .callTimeout(0, java.util.concurrent.TimeUnit.SECONDS)

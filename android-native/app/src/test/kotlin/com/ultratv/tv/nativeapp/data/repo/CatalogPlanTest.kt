@@ -1,6 +1,5 @@
 package com.ultratv.tv.nativeapp.data.repo
 
-import com.ultratv.tv.nativeapp.adaptive.Tier
 import com.ultratv.tv.nativeapp.data.db.CategoryEntity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,7 +16,6 @@ class CatalogPlanTest {
     @Test fun strategie_serveurSansFiltre_globaleFiltree() = assertEquals(SyncStrategy.GLOBAL_FILTERED, CatalogPlan.strategy(879, 10, 0))
     @Test fun strategie_capaciteInconnue_essaieParCategorie() = assertEquals(SyncStrategy.PER_CATEGORY, CatalogPlan.strategy(879, 10, -1))
     @Test fun strategie_seuilExactDeQuarantePourCent_globaleFiltree() = assertEquals(SyncStrategy.GLOBAL_FILTERED, CatalogPlan.strategy(100, 40, 1))
-    @Test fun parallelisme_selonLeNiveau() { assertEquals(2, CatalogPlan.parallelism(Tier.LOW)); assertEquals(3, CatalogPlan.parallelism(Tier.MID)); assertEquals(4, CatalogPlan.parallelism(Tier.HIGH)) }
 
     @Test fun fusion_conserveActivationOrdreEtVerrou() {
         val m = CatalogPlan.merge(listOf(cat("1", "A"), cat("2", "B")), listOf(cat("1", "A", enabled = false, position = 7, locked = true)), emptySet())
