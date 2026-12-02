@@ -3,7 +3,8 @@ package com.ultratv.tv.nativeapp.data.profile
 import com.ultratv.tv.nativeapp.data.db.ProviderEntity
 import com.ultratv.tv.nativeapp.data.repo.ProviderRepository
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -60,6 +61,19 @@ object ProfileSourcesRules {
     fun withSources(names: List<String>?, sources: List<String>?): List<String>? =
         ((sources ?: emptyList()) + names.orEmpty().filter { it.startsWith(HIDE) }).takeIf { it.isNotEmpty() }
 
+    /**
+     * Source à rendre active en arrivant sur un profil : celle choisie à la main pour ce profil ([remembered]) si elle existe
+     * encore et lui est visible, sinon la règle [activeToSet]. Sans cela, passer par un profil limité à une autre source
+     * (ou un choix de sources reçu d'un autre appareil) changeait la source active pour de bon : au retour sur un profil qui
+     * voit toutes les sources, l'autre restait active.
+     */
+    fun sourceForProfile(providers: List<ProviderEntity>, names: List<String>?, remembered: Long?): Long? {
+        val vis = visible(providers, names)
+        val keep = remembered?.takeIf { id -> vis.any { it.id == id } }
+        if (keep != null) return keep.takeIf { id -> providers.firstOrNull { it.active }?.id != id }
+        return activeToSet(providers, names)
+    }
+
     /** Identifiant de la source à rendre active : null si la source active est déjà visible (ou s'il n'y en a aucune). */
     fun activeToSet(providers: List<ProviderEntity>, names: List<String>?): Long? {
         val vis = visible(providers, names)
@@ -94,26 +108,64 @@ object SourceBadge {
 class ProfileSources @Inject constructor(
     private val profiles: ProfileRepository,
     private val providers: ProviderRepository,
+    private val memory: ActiveSourceMemory,
 ) {
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     fun start(scope: CoroutineScope) {
         scope.launch {
+            // Profil ET son choix lus ensemble : avant, combine(choix du profil, profil) émettait au changement de profil le
+            // NOUVEAU profil avec le choix de l'ANCIEN (le choix suit le profil avec un temps de retard).
             // Seuls le profil et son choix déclenchent : une source ajoutée plus tard n'est pas rattachée de force.
-            profiles.currentSources.combine(profiles.currentId) { names, id -> id to names }.distinctUntilChanged().collect { (_, names) ->
+            profiles.currentId.flatMapLatest { id -> profiles.sourcesFlowOf(id).map { id to it } }.distinctUntilChanged().collect { (id, names) ->
                 runCatching {
                     val all = providers.observeProviders().first()
-                    ProfileSourcesRules.activeToSet(all, names)?.let { providers.setDefault(it) }
+                    ProfileSourcesRules.sourceForProfile(all, names, memory.get(id))?.let { providers.setDefault(it) }
                 }
             }
         }
     }
 
-    /** Un choix manuel de source par défaut doit rester visible : on l'ajoute au choix du profil courant s'il en a un. */
+    /**
+     * Un choix manuel de source par défaut : retenu pour le profil courant (rétabli quand on y revient), et gardé visible
+     * (ajouté au choix du profil courant s'il en a un).
+     */
     suspend fun ensureVisible(providerId: Long) {
+        memory.put(profiles.currentIdNow, providerId)
         val names = profiles.sourcesOf(profiles.currentIdNow) ?: return
         if (ProfileSourcesRules.sourceNames(names) == null) return
         val all = providers.observeProviders().first()
         val p = all.firstOrNull { it.id == providerId } ?: return
         if (ProfileSourcesRules.visible(all, names).any { it.id == providerId }) return
         profiles.setSourcesFor(profiles.currentIdNow, names + p.name)
+    }
+}
+
+/**
+ * Source choisie à la main pour chaque profil, propre à l'appareil (les identifiants de source ne valent que sur cet
+ * appareil : stockage local, pas dans les préférences du profil partagées entre appareils).
+ */
+@Singleton
+class ActiveSourceMemory internal constructor(
+    private val read: (String) -> Long?,
+    private val write: (String, Long) -> Unit,
+) {
+    @Inject constructor(@dagger.hilt.android.qualifiers.ApplicationContext ctx: android.content.Context) : this(
+        { k -> ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).let { sp -> if (sp.contains(k)) sp.getLong(k, 0L) else null } },
+        { k, v -> ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).edit().putLong(k, v).apply() },
+    )
+
+    fun get(profileId: Long): Long? = read(key(profileId))
+    fun put(profileId: Long, providerId: Long) = write(key(profileId), providerId)
+
+    private fun key(profileId: Long) = "p$profileId"
+
+    companion object {
+        private const val PREFS = "profile_active_source"
+
+        /** Sans persistance (tests). */
+        fun inMemory(): ActiveSourceMemory {
+            val m = HashMap<String, Long>()
+            return ActiveSourceMemory({ m[it] }, { k, v -> m[k] = v })
+        }
     }
 }

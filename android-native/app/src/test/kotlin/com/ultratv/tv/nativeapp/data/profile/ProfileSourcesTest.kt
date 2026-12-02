@@ -77,4 +77,32 @@ class ProfileSourcesTest {
         val back = ProfileSyncLogic.parse(ProfileSyncLogic.toJson(listOf(SharedProfile("Papa", 1, false, 5, s = both)))).first().s
         assertEquals(both, back)
     }
+
+    /**
+     * Box de test : profil Khalil (toutes les sources, STRONG choisie à la main) et un profil limité à THECHANNELGUYS.
+     * Passer par le profil limité rend THECHANNELGUYS active ; au retour sur Khalil, elle restait active pour de bon.
+     */
+    @Test fun retourSurUnProfil_sourceChoisieALaMainRetablie() {
+        val strong = 1L; val jf = 2L; val tcg = 3L
+        val avantTcg = listOf(p(strong, "STRONG", active = true), p(jf, "JF"), p(tcg, "THECHANNELGUYS"))
+        // Profil limité : THECHANNELGUYS devient active (règle inchangée).
+        assertEquals(tcg, ProfileSourcesRules.sourceForProfile(avantTcg, listOf("THECHANNELGUYS"), remembered = null))
+        val apresTcg = listOf(p(strong, "STRONG"), p(jf, "JF"), p(tcg, "THECHANNELGUYS", active = true))
+        // Ancienne règle : au retour sur Khalil (toutes visibles), rien ne change, THECHANNELGUYS reste active.
+        assertEquals(null, ProfileSourcesRules.activeToSet(apresTcg, null))
+        // Nouvelle règle : la source choisie à la main pour Khalil est rétablie.
+        assertEquals(strong, ProfileSourcesRules.sourceForProfile(apresTcg, null, remembered = strong))
+        // Déjà active : rien à faire.
+        assertEquals(null, ProfileSourcesRules.sourceForProfile(avantTcg, null, remembered = strong))
+        // Source retenue supprimée ou cachée pour ce profil : règle habituelle (première visible si l'active ne l'est pas).
+        assertEquals(null, ProfileSourcesRules.sourceForProfile(apresTcg, null, remembered = 99L))
+        assertEquals(tcg, ProfileSourcesRules.sourceForProfile(avantTcg, listOf("THECHANNELGUYS"), remembered = strong))
+    }
+
+    @Test fun memoireDeLaSourceParProfil() {
+        val m = ActiveSourceMemory.inMemory()
+        assertEquals(null, m.get(1))
+        m.put(1, 7); m.put(2, 9)
+        assertEquals(7L, m.get(1)); assertEquals(9L, m.get(2))
+    }
 }
