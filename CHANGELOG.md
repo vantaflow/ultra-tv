@@ -12,15 +12,22 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 - Réglages › Sources › une source › « Désactiver cette source » : la source est gardée (identifiants, partage) mais n'est plus synchronisée, ne déclenche plus d'alerte et disparaît du catalogue, de la recherche et des choix de source. « Réactiver cette source » la resynchronise. Au moins une source reste active. Réglage propre à l'appareil.
 - TV en direct : pause et retour arrière sur les chaînes HLS et DASH lues par le lecteur intégré, dans la fenêtre de retour arrière que propose la chaîne (sauts de 30 s, « Retour au direct ») ; pause simple sur les chaînes HLS sans fenêtre. Aucun tampon ni seconde connexion au fournisseur (#314).
 
+- Lecteur (direct) : le bandeau affiche la qualité réellement reçue, mesurée sur le flux (SD, HD, FHD, 4K, 8K), et sa cadence (« FHD · 50 fps »). Dans la liste du Direct, la pastille d'une chaîne déjà regardée reprend cette mesure au lieu de ce qu'annonce son nom (#312, #323).
+
 ### Modifié
 - Démarrage plus rapide : le rafraîchissement du Guide, la synchro cloud et deux mises à jour internes de la base attendent l'affichage du premier écran. Ils bloquaient la lecture des réglages et des sources au lancement (jusqu'à plusieurs dizaines de secondes sur certaines box) (#316).
 - Synchro plus légère : l'index de recherche des chaînes est reconstruit une seule fois à la fin au lieu de ligne par ligne, l'import du Guide rafraîchit l'écran environ 5 fois moins souvent, et le nombre de requêtes simultanées et le délai de connexion s'adaptent à la box et au réseau (#317).
 
+- Réglages › VPN : une seule ligne « Configuration WireGuard », qui ouvre les choix d'import (téléphone, fichier, collage) et « Supprimer » ; la section est visible aussi au niveau Simple (#320, #321).
+- Mises à jour internes : Gradle 9.9.3, Compose BOM 2026.11.01, LibVLC 3.7.8, plugin Android 9.5.3 (#322).
+
 ### Corrigé
+- Box Android TV sans sélecteur de fichiers ou sans fenêtre d'autorisation VPN : « Importer un fichier .conf » et l'activation du VPN expliquent que l'appareil ne le permet pas, au lieu de ne rien faire ou d'annoncer un refus (#321).
 - Gels de l'appli (« ne répond pas ») avec le lecteur VLC : la position, la durée et les pistes ne sont plus demandées au lecteur depuis le fil principal, et ses bibliothèques se chargent en arrière-plan (#318).
 - Films et séries en double dans les rangées de l'accueil chez certains fournisseurs : un nom écrit « Titre - 2026 [MULTI-SUB] » n'était pas reconnu comme le même titre que « Titre (2026) », et une copie sans année (« Titre - ») restait à part de la copie datée. Les deux forment maintenant une seule carte, sauf si plusieurs années existent pour ce titre (homonymes). Les clés déjà enregistrées sont recalculées une fois en tâche de fond.
 
 ### In English
+- Player (live): the info bar shows the quality actually received (SD to 8K) and its frame rate; channel badges in Live TV use the measured quality once a channel has been watched (#323).
 - Faster startup: guide refresh, cloud sync and internal database updates now wait for the first screen (#316).
 - Lighter sync: faster channel indexing, fewer screen refreshes while importing the guide, network-aware parallel requests and timeouts (#317).
 - Live TV: pause and rewind on HLS/DASH channels that offer a rewind window (#314).
