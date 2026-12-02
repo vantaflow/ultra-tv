@@ -69,8 +69,11 @@ val ultraEdition = resolveBuildConfigValue("ULTRA_EDITION", "standard")
 
 android {
     namespace = "com.ultratv.tv.nativeapp"
-    // 37 : exigé par Media3 1.11 et les bibliothèques AndroidX 2026 (targetSdk inchangé : même comportement à l’exécution).
-    compileSdk = 37
+    // 37.1 : exigé par Media3 1.11 et Compose 1.13 (BOM 2026.11, version mineure d'API 37.1). targetSdk inchangé : même
+    // comportement à l'exécution.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     // NDK installé par le workflow de publication : il sert à retirer les symboles de débogage des bibliothèques natives.
     ndkVersion = "27.1.12297006"
 
