@@ -774,6 +774,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             subtitles = { subVm.current },
             uiLanguage = { if (latestPrefs.language == "system") java.util.Locale.getDefault().language else latestPrefs.language },
             propsLookup = { k -> vm.streamProps(k) },
+            vlcNatives = com.ultratv.tv.nativeapp.ui.player.engine.VlcNatives,
         )
     }
     val state by session.state.collectAsState()

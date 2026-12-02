@@ -258,6 +258,7 @@ class LivePreviewViewModel @Inject constructor(
             subtitles = { (shared.env ?: fallback).subtitles() },
             uiLanguage = { (shared.env ?: fallback).uiLanguage() },
             propsLookup = { k -> channelDao.streamProps(k) },
+            vlcNatives = com.ultratv.tv.nativeapp.ui.player.engine.VlcNatives,
         )
     }
 
