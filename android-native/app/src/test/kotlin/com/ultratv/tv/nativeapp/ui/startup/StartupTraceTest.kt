@@ -66,4 +66,21 @@ class StartupTraceTest {
         }
         assertTrue(ResetConfirmation.body(StartupWatchdog.text("fr"), false).contains("perdus"))
     }
+
+    @Test fun `markStartup ne marque pas une valeur pas encore chargee`() = runBlocking {
+        kotlinx.coroutines.flow.flowOf<Boolean?>(null, null).markStartup("test.pret.null") { it != null }.collect {}
+        assertFalse(StartupTraceLog.trace.summary().contains("test.pret.null@"))
+        kotlinx.coroutines.flow.flowOf<Boolean?>(null, true).markStartup("test.pret.vrai") { it != null }.collect {}
+        assertTrue(StartupTraceLog.trace.summary().contains("test.pret.vrai@"))
+    }
+
+    @Test fun `les marqueurs hors liste attendue apparaissent dans le resume sans compter comme manquants`() {
+        var now = 0L
+        val t = StartupTrace { now }
+        now += 50; t.mark("app")
+        now += 900; t.mark("db.open")
+        assertEquals(t.expected, t.missing())
+        val s = t.summary()
+        assertTrue(s, s.contains("app@50ms, db.open@950ms"))
+    }
 }
