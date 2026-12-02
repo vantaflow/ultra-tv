@@ -70,6 +70,11 @@ class ProfileRepository(
         }
     }
 
+    /** Sources visibles d'un profil donné (null = toutes), suivies. */
+    fun sourcesFlowOf(profileId: Long): Flow<List<String>?> = dao.observePrefs(profileId)
+        .map { rows -> rows.firstOrNull { it.key == ProfilePrefs.SOURCES }?.value?.let(ProfileSourcesRules::decode) }
+        .distinctUntilChanged()
+
     /** Sources visibles du profil courant (null = toutes). */
     val currentSources: Flow<List<String>?> = currentPrefs.map { it.sources }.distinctUntilChanged()
 
