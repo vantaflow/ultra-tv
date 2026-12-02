@@ -134,6 +134,11 @@ class PlaybackSession(
     private val nowMs: () -> Long = { android.os.SystemClock.elapsedRealtime() },
     /** Chaînes passées sur VLC après des pannes ExoPlayer répétées (durée de vie de l'appli) ; voir [LiveRecoveryPolicy]. */
     private val liveEngineMemo: LiveEngineMemo = LiveEngineMemo.session,
+    /**
+     * Bibliothèques natives de VLC, chargées hors du fil principal avant la création d'un moteur VLC ([VlcNatives] dans
+     * l'appli ; rien à attendre par défaut, moteurs factices des tests).
+     */
+    private val vlcNatives: NativeLibraryGate = NativeLibraryGate.Ready,
 ) {
     private val _state = MutableStateFlow(SessionState())
     val state: StateFlow<SessionState> = _state.asStateFlow()
@@ -561,7 +566,15 @@ class PlaybackSession(
         // Box basse : on libère les images en mémoire avant que le décodeur ne réclame la sienne.
         if (s.lowRam) runCatching { coil3.SingletonImageLoader.get(ctx).memoryCache?.clear() }
         // Adresse stalker:// : le lien (à usage unique) est demandé à CHAQUE lancement de moteur, avant sa création.
-        if (pre == null && needsOpener) openJob = scope.launch { openNow()?.let { launchEngine(c, s, buffer, it) } }
+        // Moteur VLC dont les bibliothèques natives ne sont pas encore chargées : chargement sur un fil dédié, puis création
+        // (le chargement dans le constructeur de LibVLC bloquait le fil principal plusieurs secondes : ANR nativeLoad).
+        val needOpen = pre == null && needsOpener
+        val needNatives = c.engine == EngineKind.VLC && !vlcNatives.ready
+        if (needOpen || needNatives) openJob = scope.launch {
+            if (needNatives) vlcNatives.await()
+            val o = if (needOpen) openNow() else pre ?: StreamOpen(url)
+            o?.let { launchEngine(c, s, buffer, it) }
+        }
         else launchEngine(c, s, buffer, pre ?: StreamOpen(url))
     }
 
