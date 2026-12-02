@@ -33,6 +33,8 @@ class GroupKeyBackfill @Inject constructor(
     private val providers: ProviderRawDao,
     private val movieDao: MovieDao,
     private val seriesDao: SeriesDao,
+    /** Version des règles de clé déjà appliquée aux lignes en base ; absente dans les tests (pas de remise à zéro). */
+    private val keyVersion: GroupKeyVersion? = null,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + com.ultratv.tv.nativeapp.BackgroundTasks.handler("groupKeys"))
     private val lock = Mutex()
@@ -49,6 +51,13 @@ class GroupKeyBackfill @Inject constructor(
     /** Remplit films puis séries, recalcule les représentants de toutes les sources ; renvoie le nombre de lignes remplies. */
     suspend fun runNow(batch: Int = BATCH, pauseMs: Long = PAUSE_MS): Int = lock.withLock {
         var total = 0
+        // Règles de clé plus récentes que les lignes en base : seules les lignes concernées repassent à « sans clé », puis sont
+        // recalculées ci-dessous. La version n'est notée qu'APRÈS la remise à zéro (appli tuée entre les deux : refait, sans dommage).
+        if (keyVersion != null && keyVersion.applied() < GroupKeyVersion.CURRENT) {
+            movieDao.resetSuffixGroupKeys()
+            seriesDao.resetSuffixGroupKeys()
+            keyVersion.markApplied()
+        }
         val ids = providers.allIds()
         // Source par source : la requête passe par l'index (providerId, groupKey) ; sans lui, chaque lancement relirait toute la table.
         for (pid in ids) {
@@ -79,5 +88,18 @@ class GroupKeyBackfill @Inject constructor(
     private companion object {
         const val BATCH = 1_000
         const val PAUSE_MS = 40L
+    }
+}
+
+/** Version des règles de [TitleGroup.keyOf] appliquée aux clés déjà enregistrées (2 : « [MULTI-SUB] » et « - 2026 » en fin de nom). */
+@Singleton
+class GroupKeyVersion @Inject constructor(@dagger.hilt.android.qualifiers.ApplicationContext ctx: android.content.Context) {
+    private val sp = ctx.getSharedPreferences("group_keys", android.content.Context.MODE_PRIVATE)
+    fun applied(): Int = sp.getInt(KEY, 1)
+    fun markApplied() { sp.edit().putInt(KEY, CURRENT).apply() }
+
+    companion object {
+        const val CURRENT = 2
+        private const val KEY = "version"
     }
 }

@@ -78,4 +78,19 @@ class TitleGroupTest {
         assertEquals(key("Alien Romulus", 2024), key("ALIEN: Romulus", 2024))
         assertNotEquals(key("Romulus", 2024), key("ALIEN: Romulus", 2024))
     }
+
+    @Test fun anneeApresTiretEtCrochets_lues() {
+        // Fournisseur qui écrit « Titre - 2026 [MULTI-SUB] » : même groupe que « Titre (2026) ».
+        assertEquals(key("Learning You (2026)"), key("Learning You - 2026 [MULTI-SUB]"))
+        assertEquals("learning you|2026", key("Learning You - 2026 [MULTI-SUB]"))
+        assertEquals(key("Gabriella", 2026), key("Gabriella - 2026 [MULTI-SUB]"))
+        // Sans année : son propre groupe (« |0 »), réuni dans les rangées par BestCopies.
+        assertEquals("gabriella|0", key("Gabriella -"))
+    }
+
+    @Test fun anneeSansTiret_resteDansLeTitre() {
+        assertNotEquals(key("Blade Runner", 2049), key("Blade Runner 2049"))
+        assertEquals("1917|0", key("1917"))
+        assertTrue(key("[REC]").isNotBlank())
+    }
 }

@@ -702,6 +702,10 @@ interface MovieDao {
     @Query("SELECT id, providerId, name, year, poster FROM movie WHERE providerId = :pid AND groupKey = '' LIMIT :limit")
     suspend fun pendingGroupKeys(pid: Long, limit: Int): List<GroupKeyRow>
 
+    /** Clés à recalculer après l'évolution de [com.ultratv.tv.nativeapp.data.repo.TitleGroup] (« [MULTI-SUB] », « - 2026 » en fin de nom) : voir GroupKeyBackfill. */
+    @Query("UPDATE movie SET groupKey = '' WHERE groupKey != '' AND (name LIKE '%]%' OR name LIKE '% - 19__%' OR name LIKE '% - 20__%')")
+    suspend fun resetSuffixGroupKeys(): Int
+
     @Query("UPDATE movie SET groupKey = :key, repScore = :score WHERE id = :id")
     suspend fun setGroupKey(id: Long, key: String, score: Int)
 
@@ -937,6 +941,10 @@ interface SeriesDao {
     /** Lignes d'une source sans clé de regroupement (après la migration 24 → 25), par tranches, via l'index (providerId, groupKey) : voir [GroupKeyBackfill]. */
     @Query("SELECT id, providerId, name, year, poster FROM series WHERE providerId = :pid AND groupKey = '' LIMIT :limit")
     suspend fun pendingGroupKeys(pid: Long, limit: Int): List<GroupKeyRow>
+
+    /** Clés à recalculer après l'évolution de [com.ultratv.tv.nativeapp.data.repo.TitleGroup] (« [MULTI-SUB] », « - 2026 » en fin de nom) : voir GroupKeyBackfill. */
+    @Query("UPDATE series SET groupKey = '' WHERE groupKey != '' AND (name LIKE '%]%' OR name LIKE '% - 19__%' OR name LIKE '% - 20__%')")
+    suspend fun resetSuffixGroupKeys(): Int
 
     @Query("UPDATE series SET groupKey = :key, repScore = :score WHERE id = :id")
     suspend fun setGroupKey(id: Long, key: String, score: Int)
