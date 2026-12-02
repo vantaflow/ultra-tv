@@ -465,6 +465,7 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
     }
 
     PaneTitle(D.rubSources, D.sourcesSubtitle)
+    val disabledIds by vm.disabledSources.collectAsState()
     // Plusieurs sources : la recherche peut les interroger toutes (sources visibles du profil), avec une pastille par résultat.
     if (providers.size > 1) {
         val PS = com.ultratv.tv.nativeapp.ui.profile.ProfileStrings(LocalDs.current.lang)
@@ -498,7 +499,7 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
                         val libCounts by androidx.compose.runtime.produceState<Pair<Int, Int>?>(null, p.id, p.lastVodSyncAt, p.lastSeriesSyncAt) {
                             value = if (com.ultratv.tv.nativeapp.data.mediaserver.MediaServer.isMediaKind(p.kind) || com.ultratv.tv.nativeapp.data.nas.Nas.isNasKind(p.kind)) runCatching { vm.mediaCounts(p.id) }.getOrNull() else null
                         }
-                        val meta = listOfNotNull(kindName(S.wiz, p.kind) ?: (if (p.kind == "STALKER") D.kindStalker else D.unsupportedSource), cloudTag, if (p.active) D.active else null, if (p.active && counts.live > 0) D.channels(counts.live) else null, libCounts?.let { D.mlibCounts(it.first, it.second) }).joinToString(" · ")
+                        val meta = listOfNotNull(kindName(S.wiz, p.kind) ?: (if (p.kind == "STALKER") D.kindStalker else D.unsupportedSource), cloudTag, if (p.id in disabledIds) D.sourceDisabled else null, if (p.active) D.active else null, if (p.active && counts.live > 0) D.channels(counts.live) else null, libCounts?.let { D.mlibCounts(it.first, it.second) }).joinToString(" · ")
                         Text(meta, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Text(D.edit, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.Bold, fontSize = 22.spx, maxLines = 1)
@@ -662,14 +663,18 @@ private fun SourcesPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, on
             val shareable = paired && (p.kind == "XTREAM" || p.kind == "M3U" || p.kind == "STALKER")
             val linked = vm.cloudIdOf(p.id) != null
             val supported = p.kind in SUPPORTED_KINDS
+            val off = p.id in disabledIds
             val opts = buildList {
-                if (supported) { add("default" to D.setDefault); if (p.kind in com.ultratv.tv.nativeapp.data.repo.SourceEdit.EDITABLE_KINDS) add("edit" to D.sourceEdit); add("sync" to D.syncNow); if (!com.ultratv.tv.nativeapp.data.mediaserver.MediaServer.isMediaKind(p.kind) && !com.ultratv.tv.nativeapp.data.nas.Nas.isNasKind(p.kind)) add("guide" to D.sourceGuide) }
-                if (supported && shareable && !linked) add("share" to C.shareSource)
-                if (supported && shareable && linked) { add("share" to C.editSharing); add("stop" to C.stopSharing) }
+                // Source désactivée : seulement la réactiver, la modifier ou la supprimer (ni défaut, ni synchro, ni guide).
+                if (off) { add("enable" to D.sourceEnable); if (supported && p.kind in com.ultratv.tv.nativeapp.data.repo.SourceEdit.EDITABLE_KINDS) add("edit" to D.sourceEdit) }
+                else if (supported) { add("default" to D.setDefault); if (p.kind in com.ultratv.tv.nativeapp.data.repo.SourceEdit.EDITABLE_KINDS) add("edit" to D.sourceEdit); add("sync" to D.syncNow); if (!com.ultratv.tv.nativeapp.data.mediaserver.MediaServer.isMediaKind(p.kind) && !com.ultratv.tv.nativeapp.data.nas.Nas.isNasKind(p.kind)) add("guide" to D.sourceGuide) }
+                if (!off && supported && shareable && !linked) add("share" to C.shareSource)
+                if (!off && supported && shareable && linked) { add("share" to C.editSharing); add("stop" to C.stopSharing) }
+                if (!off && providers.size > 1) add("disable" to D.sourceDisable)
                 add("delete" to D.deleteSource)
             }
-            ChoiceDialog(p.name, opts, if (supported) null else D.unsupportedSourceHint,
-                onPick = { k -> when (k) { "default" -> vm.setDefault(p.id); "sync" -> vm.resync(p.id); "delete" -> vm.delete(p.id); "stop" -> vm.stopSharing(p.id) }; dialog = when (k) { "share" -> OpenDialog.SHARE; "guide" -> OpenDialog.SOURCE_GUIDE; "edit" -> OpenDialog.EDIT_SOURCE; else -> OpenDialog.NONE } }, onDismiss = { dialog = OpenDialog.NONE })
+            ChoiceDialog(p.name, opts, if (off) D.sourceDisabledHint else if (supported) null else D.unsupportedSourceHint,
+                onPick = { k -> when (k) { "default" -> vm.setDefault(p.id); "sync" -> vm.resync(p.id); "delete" -> vm.delete(p.id); "stop" -> vm.stopSharing(p.id); "disable" -> vm.setSourceDisabled(p.id, true, D.sourceDisableLast); "enable" -> vm.setSourceDisabled(p.id, false, D.sourceDisableLast) }; dialog = when (k) { "share" -> OpenDialog.SHARE; "guide" -> OpenDialog.SOURCE_GUIDE; "edit" -> OpenDialog.EDIT_SOURCE; else -> OpenDialog.NONE } }, onDismiss = { dialog = OpenDialog.NONE })
         }
         // « Modifier » : formulaire d'ajout rouvert et prérempli ; la MÊME source est mise à jour (identifiant local gardé),
         // puis synchronisée. Autre fournisseur : confirmation « Remplacer le catalogue ? » avant d'enregistrer.

@@ -1880,4 +1880,10 @@
     <string name="ver_seen">İzlendi %1$s%%</string>
     <string name="ver_series_note">Sezonlar ve bölümler seçilen sürümü izler.</string>
     <string name="ver_episodes_suffix">%1$s sürümü</string>
+    <string name="ds_source_disable">Bu kaynağı devre dışı bırak</string>
+    <string name="ds_source_enable">Bu kaynağı yeniden etkinleştir</string>
+    <string name="ds_source_disabled">devre dışı</string>
+    <string name="ds_source_disabled_hint">Bu kaynak devre dışı: eşitlenmiyor ve içeriği gizli. Kullanmak için yeniden etkinleştirin.</string>
+    <string name="ds_source_disable_last">En az bir kaynak etkin kalmalıdır</string>
+    <string name="ds_hide_alert">Gizle</string>
 </resources>

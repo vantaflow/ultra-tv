@@ -57,7 +57,13 @@ class SyncStatusViewModel @Inject constructor(
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     val pill: kotlinx.coroutines.flow.StateFlow<SyncStatusBus.Status?> = bus.status.let { f -> kotlinx.coroutines.flow.flow { f.sample(500).collect { emit(it) } } }
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000), null)
-    val failure = bus.failure
+    /** Échec de synchro à afficher : rien si l'utilisateur l'a masqué (« Masquer ») pour cette source et cette erreur. */
+    val failure: kotlinx.coroutines.flow.StateFlow<SyncStatusBus.Failure?> =
+        kotlinx.coroutines.flow.combine(bus.failure, providers.mutedFailures) { f, m ->
+            f?.takeUnless { com.ultratv.tv.nativeapp.data.repo.SourceLocalRules.isMuted(m, it.providerId, it.kind.name) }
+        }.stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, null)
+    /** « Masquer » : l'alerte ne revient plus pour cette erreur, jusqu'à une synchro réussie de la source. */
+    fun muteFailure(f: SyncStatusBus.Failure) = providers.muteFailure(f.providerId, f.kind)
     val partial = bus.partial
     fun dismissFailure() = bus.clearFailure()
     fun dismissPartial() = bus.clearPartial()
@@ -101,6 +107,7 @@ fun SyncStatusBanner(onFixSource: () -> Unit = {}, vm: SyncStatusViewModel = hil
             if (canConvert) com.ultratv.tv.nativeapp.ui.design.PillButton(com.ultratv.tv.nativeapp.i18n.LocalDs.current.switchToXtream, onClick = { vm.convertToXtream(f.providerId) }, heightPx = 52, hPadPx = 26, fontPx = 20, bg = Ux.Cta)
             com.ultratv.tv.nativeapp.ui.design.PillButton(S.retry, onClick = { vm.retry(f.providerId) }, heightPx = 52, hPadPx = 26, fontPx = 20)
             com.ultratv.tv.nativeapp.ui.design.PillButton(com.ultratv.tv.nativeapp.i18n.LocalDs.current.openSourceSettings, onClick = { vm.dismissFailure(); onFixSource() }, heightPx = 52, hPadPx = 26, fontPx = 20, bg = Ux.Cta)
+            com.ultratv.tv.nativeapp.ui.design.PillButton(com.ultratv.tv.nativeapp.i18n.LocalDs.current.hideAlert, onClick = { vm.muteFailure(f) }, heightPx = 52, hPadPx = 26, fontPx = 20)
         }
         return
     }

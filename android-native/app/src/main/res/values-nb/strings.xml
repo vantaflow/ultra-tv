@@ -1910,4 +1910,10 @@
     <string name="ver_seen">Sett %1$s%%</string>
     <string name="ver_series_note">Sesonger og episoder følger den valgte versjonen.</string>
     <string name="ver_episodes_suffix">versjon %1$s</string>
+    <string name="ds_source_disable">Deaktiver denne kilden</string>
+    <string name="ds_source_enable">Aktiver denne kilden igjen</string>
+    <string name="ds_source_disabled">deaktivert</string>
+    <string name="ds_source_disabled_hint">Denne kilden er deaktivert: den synkroniseres ikke, og innholdet er skjult. Aktiver den igjen for å bruke den.</string>
+    <string name="ds_source_disable_last">Minst én kilde må forbli aktiv</string>
+    <string name="ds_hide_alert">Skjul</string>
 </resources>
