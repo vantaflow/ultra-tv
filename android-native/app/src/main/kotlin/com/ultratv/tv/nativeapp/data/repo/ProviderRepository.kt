@@ -59,6 +59,8 @@ class ProviderRepository @Inject constructor(
     private val guardMemory: SyncGuardMemory = SyncGuardMemory.inMemory(),
     /** Nouvelles catégories masquées d'office (ligne de Réglages › Catégories) ; absent dans la plupart des tests. */
     private val newCategories: com.ultratv.tv.nativeapp.data.prefs.NewCategoriesStore? = null,
+    /** Sources désactivées et alertes masquées (réglages propres à l'appareil). */
+    private val local: SourceLocalPrefs = SourceLocalPrefs.inMemory(),
 ) {
     /**
      * Garde anti-effacement d'une partie de la source [p] (voir [CatalogGuard]) : liste acceptée, ou refus qui lève
@@ -109,7 +111,39 @@ class ProviderRepository @Inject constructor(
         }
     }
 
-    fun observeProviders(): Flow<List<ProviderEntity>> = providerDao.observeAll()
+    /** Sources utilisables (sans les désactivées) : catalogue, recherche, choix de source, synchro. */
+    fun observeProviders(): Flow<List<ProviderEntity>> =
+        kotlinx.coroutines.flow.combine(providerDao.observeAll(), local.disabled) { ps, off -> SourceLocalRules.enabled(ps, off) }
+    /** Toutes les sources, désactivées comprises : liste des Réglages et synchro cloud. */
+    fun observeAllProviders(): Flow<List<ProviderEntity>> = providerDao.observeAll()
+    val disabledSources: kotlinx.coroutines.flow.StateFlow<Set<Long>> get() = local.disabled
+
+    /**
+     * Désactive (ou réactive) une source sans la supprimer. Désactivée : plus de synchro ni d'alerte, et si elle était la
+     * source active, la première autre source le devient. Réactivée : synchronisée de nouveau par [onEnabled].
+     * Faux si c'est la dernière source utilisable.
+     */
+    suspend fun setSourceDisabled(id: Long, off: Boolean): Boolean {
+        if (off) {
+            val all = providerDao.observeAll().first()
+            if (!SourceLocalRules.canDisable(all, local.disabled.value, id)) return false
+            local.setDisabled(id, true)
+            local.unmute(id)
+            syncStatus.clearFailure(id)
+            syncStatus.clearPartial(id)
+            if (all.firstOrNull { it.id == id }?.active == true) {
+                SourceLocalRules.enabled(all, local.disabled.value).firstOrNull()?.let { setDefault(it.id) }
+            }
+        } else local.setDisabled(id, false)
+        return true
+    }
+
+    /** « Masquer » sur le bandeau d'erreur : cette erreur de cette source n'est plus affichée jusqu'à une synchro réussie. */
+    fun muteFailure(id: Long, kind: com.ultratv.tv.nativeapp.data.net.SyncErrorKind) {
+        local.mute(id, kind.name)
+        syncStatus.clearFailure(id)
+    }
+    val mutedFailures: kotlinx.coroutines.flow.StateFlow<Map<Long, String>> get() = local.mutes
     suspend fun firstActive(): ProviderEntity? = providerDao.firstActive()
     /** Identifiant de la source active, SANS déchiffrer ses identifiants (Keystore, lent) : recherche, favoris. */
     suspend fun firstActiveId(): Long? = providerDao.firstActiveId()
@@ -673,6 +707,7 @@ class ProviderRepository @Inject constructor(
     }
 
     suspend fun delete(id: Long) {
+        local.forget(id)
         channelDao.deleteForProvider(id)
         db.manualChannelDao().deleteForProvider(id)
         movieDao.deleteForProvider(id)
@@ -692,6 +727,8 @@ class ProviderRepository @Inject constructor(
      */
     suspend fun syncAll(providerId: Long, onProgress: (String) -> Unit = {}, force: Boolean = false): Int {
         val name = providerDao.byId(providerId)?.name ?: return 0
+        // Source désactivée : jamais synchronisée (ni au lancement, ni par le travail périodique), donc jamais d'alerte.
+        if (local.isDisabled(providerId)) { syncStatus.clearFailure(providerId); return 0 }
         // La synchro (minutes, des dizaines de Mo) tourne dans un scope propre au dépôt :
         // quitter l'écran qui l'a lancée (ViewModel détruit) ne l'annule plus.
         return syncScope.async {
@@ -703,6 +740,7 @@ class ProviderRepository @Inject constructor(
                     syncStatus.clearPartial(providerId)
                     syncAllInternal(providerId, onProgress, force).also {
                         syncStatus.clearFailure(providerId)
+                        local.unmute(providerId)
                         val lib = if (MediaServer.isMediaKind(kind0) || Nas.isNasKind(kind0)) " films=${movieDao.observeCount(providerId).first()} séries=${seriesDao.observeCount(providerId).first()}" else ""
                         if (MediaServer.isMediaKind(kind0) || Nas.isNasKind(kind0)) {
                             val perLib = listOf("MOVIE", "SERIES").flatMap { k -> categoryDao.forProviderKind(providerId, k).map { c -> "${c.name}=${if (k == "MOVIE") movieDao.countInCategory(providerId, c.remoteId) else seriesDao.countInCategory(providerId, c.remoteId)}" } }

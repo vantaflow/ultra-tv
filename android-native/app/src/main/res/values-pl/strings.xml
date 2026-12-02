@@ -1890,4 +1890,10 @@
     <string name="ver_seen">Obejrzano %1$s%%</string>
     <string name="ver_series_note">Sezony i odcinki odpowiadają wybranej wersji.</string>
     <string name="ver_episodes_suffix">wersja %1$s</string>
+    <string name="ds_source_disable">Wyłącz to źródło</string>
+    <string name="ds_source_enable">Włącz ponownie to źródło</string>
+    <string name="ds_source_disabled">wyłączone</string>
+    <string name="ds_source_disabled_hint">To źródło jest wyłączone: nie jest synchronizowane, a jego zawartość jest ukryta. Włącz je ponownie, aby z niego korzystać.</string>
+    <string name="ds_source_disable_last">Co najmniej jedno źródło musi pozostać włączone</string>
+    <string name="ds_hide_alert">Ukryj</string>
 </resources>

@@ -2131,4 +2131,10 @@
     <string name="ver_seen">تمت مشاهدة %1$s%%</string>
     <string name="ver_series_note">المواسم والحلقات تتبع النسخة المختارة.</string>
     <string name="ver_episodes_suffix">نسخة %1$s</string>
+    <string name="ds_source_disable">تعطيل هذا المصدر</string>
+    <string name="ds_source_enable">إعادة تفعيل هذا المصدر</string>
+    <string name="ds_source_disabled">معطّل</string>
+    <string name="ds_source_disabled_hint">هذا المصدر معطّل: لا تتم مزامنته ومحتواه مخفي. أعد تفعيله لاستخدامه.</string>
+    <string name="ds_source_disable_last">يجب أن يبقى مصدر واحد على الأقل مفعّلًا</string>
+    <string name="ds_hide_alert">إخفاء</string>
 </resources>

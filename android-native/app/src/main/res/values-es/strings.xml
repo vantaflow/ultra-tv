@@ -2062,4 +2062,10 @@
     <string name="ver_seen">Visto al %1$s %%</string>
     <string name="ver_series_note">Las temporadas y los episodios siguen la versión elegida.</string>
     <string name="ver_episodes_suffix">versión %1$s</string>
+    <string name="ds_source_disable">Desactivar esta fuente</string>
+    <string name="ds_source_enable">Reactivar esta fuente</string>
+    <string name="ds_source_disabled">desactivada</string>
+    <string name="ds_source_disabled_hint">Esta fuente está desactivada: no se sincroniza y su contenido está oculto. Reactívela para usarla.</string>
+    <string name="ds_source_disable_last">Al menos una fuente debe seguir activa</string>
+    <string name="ds_hide_alert">Ocultar</string>
 </resources>
