@@ -250,10 +250,25 @@ internal object VpnConsent {
         otherVpn -> VpnError.OTHER_VPN
         else -> VpnError.NOT_SUPPORTED
     }
+
+    /** Autre VPN : un VPN actif, ou un « VPN permanent » désigné qui n'est pas Ultra TV. */
+    fun otherVpn(vpnActive: Boolean, alwaysOnPackage: String?, ownPackage: String): Boolean =
+        vpnActive || (!alwaysOnPackage.isNullOrBlank() && alwaysOnPackage != ownPackage)
 }
 
-/** Vrai si un VPN (forcément d'une autre appli : le nôtre n'est pas encore lancé) porte le réseau de l'appli. */
-internal fun otherVpnActive(context: android.content.Context): Boolean = runCatching {
-    val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
-    cm.getNetworkCapabilities(cm.activeNetwork)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) == true
-}.getOrDefault(false)
+/**
+ * Vrai si une autre appli occupe le VPN : un VPN porte déjà le réseau de l'appli (le nôtre n'est pas encore lancé), ou
+ * une autre appli est désignée « VPN permanent ». Ce réglage reste posé même quand l'autre VPN est déconnecté, et
+ * Android refuse alors tout nouveau VPN (vu sur la box de test avec Tailscale déconnecté).
+ */
+internal fun otherVpnActive(context: android.content.Context): Boolean {
+    val active = runCatching {
+        val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
+        cm.getNetworkCapabilities(cm.activeNetwork)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) == true
+    }.getOrDefault(false)
+    // Clé non publique : lecture permise ou non selon la version d'Android (refus → on ne conclut rien).
+    val alwaysOn = runCatching { android.provider.Settings.Secure.getString(context.contentResolver, ALWAYS_ON_VPN_APP) }.getOrNull()
+    return VpnConsent.otherVpn(active, alwaysOn, context.packageName)
+}
+
+private const val ALWAYS_ON_VPN_APP = "always_on_vpn_app"
