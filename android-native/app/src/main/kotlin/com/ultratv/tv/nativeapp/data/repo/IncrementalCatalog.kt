@@ -31,7 +31,6 @@ class IncrementalTable<T>(
     private val insertSql = "INSERT OR IGNORE INTO `$table` (${columns.joinToString { "`$it`" }}) VALUES (${columns.joinToString { "?" }})"
     /** Insertion en masse : REPLACE garde la logique « le dernier doublon gagne » de la voie incrémentale. */
     internal val bulkInsertSql = insertSql.replaceFirst("INSERT OR IGNORE", "INSERT OR REPLACE")
-    internal val ftsEvents = listOf("BEFORE_UPDATE", "BEFORE_DELETE", "AFTER_UPDATE", "AFTER_INSERT")
     private val updateSql = buildString {
         append("UPDATE `$table` SET ")
         append(updatable.joinToString { c -> if (c in keepIfNull) "`$c` = COALESCE(?, `$c`)" else "`$c` = ?" })
@@ -57,7 +56,7 @@ class IncrementalTable<T>(
                 db.query("SELECT `name`, `sql` FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND `sql` IS NOT NULL AND `sql` NOT LIKE '%UNIQUE%'", arrayOf<Any>(t.table)).use { c ->
                     while (c.moveToNext()) { droppedIndexes += c.getString(1); db.execSQL("DROP INDEX IF EXISTS `${c.getString(0)}`") }
                 }
-                for (e in t.ftsEvents) db.execSQL("DROP TRIGGER IF EXISTS `room_fts_content_sync_${t.table}_fts_$e`")
+                FtsTriggers.drop(db, t.table)
             }
         }
 
@@ -104,12 +103,7 @@ class IncrementalTable<T>(
             if (bulk) {
                 runCatching { ins.close() }
                 for (sql in droppedIndexes) db.execSQL(sql)
-                val tb = t.table
-                db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_${tb}_fts_BEFORE_UPDATE BEFORE UPDATE ON `$tb` BEGIN DELETE FROM `${tb}_fts` WHERE `docid`=OLD.`rowid`; END")
-                db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_${tb}_fts_BEFORE_DELETE BEFORE DELETE ON `$tb` BEGIN DELETE FROM `${tb}_fts` WHERE `docid`=OLD.`rowid`; END")
-                db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_${tb}_fts_AFTER_UPDATE AFTER UPDATE ON `$tb` BEGIN INSERT INTO `${tb}_fts`(`docid`, `name`) VALUES (NEW.`rowid`, NEW.`name`); END")
-                db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_${tb}_fts_AFTER_INSERT AFTER INSERT ON `$tb` BEGIN INSERT INTO `${tb}_fts`(`docid`, `name`) VALUES (NEW.`rowid`, NEW.`name`); END")
-                db.execSQL("INSERT INTO `${tb}_fts`(`${tb}_fts`) VALUES('rebuild')")
+                FtsTriggers.restoreAndRebuild(db, t.table)
                 return 0
             }
             val del = db.compileStatement("DELETE FROM `${t.table}` WHERE `providerId` = ? AND `remoteId` NOT IN (SELECT `remoteId` FROM temp.`sync_seen`)")
@@ -166,6 +160,29 @@ class IncrementalTable<T>(
                 s.title, s.sortKey, s.backdrop, s.genre, s.cast, s.lang, s.addedKey, s.groupKey, s.repScore) },
             remoteIdOf = { it.remoteId },
         )
+    }
+}
+
+/**
+ * Déclencheurs de l'index plein texte (FTS4 à contenu externe) d'une table du catalogue, tels que Room les crée. Une écriture
+ * en masse les retire, écrit toutes les lignes, puis les recrée et reconstruit l'index UNE fois ([restoreAndRebuild]) : bien
+ * plus rapide que l'index tenu à jour ligne par ligne (une suppression puis une insertion FTS par ligne). À appeler dans une
+ * transaction : en cas d'échec, tout est annulé, déclencheurs compris.
+ */
+internal object FtsTriggers {
+    val events = listOf("BEFORE_UPDATE", "BEFORE_DELETE", "AFTER_UPDATE", "AFTER_INSERT")
+
+    fun drop(db: SupportSQLiteDatabase, table: String) {
+        for (e in events) db.execSQL("DROP TRIGGER IF EXISTS `room_fts_content_sync_${table}_fts_$e`")
+    }
+
+    fun restoreAndRebuild(db: SupportSQLiteDatabase, table: String) {
+        val tb = table
+        db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_${tb}_fts_BEFORE_UPDATE BEFORE UPDATE ON `$tb` BEGIN DELETE FROM `${tb}_fts` WHERE `docid`=OLD.`rowid`; END")
+        db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_${tb}_fts_BEFORE_DELETE BEFORE DELETE ON `$tb` BEGIN DELETE FROM `${tb}_fts` WHERE `docid`=OLD.`rowid`; END")
+        db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_${tb}_fts_AFTER_UPDATE AFTER UPDATE ON `$tb` BEGIN INSERT INTO `${tb}_fts`(`docid`, `name`) VALUES (NEW.`rowid`, NEW.`name`); END")
+        db.execSQL("CREATE TRIGGER IF NOT EXISTS room_fts_content_sync_${tb}_fts_AFTER_INSERT AFTER INSERT ON `$tb` BEGIN INSERT INTO `${tb}_fts`(`docid`, `name`) VALUES (NEW.`rowid`, NEW.`name`); END")
+        db.execSQL("INSERT INTO `${tb}_fts`(`${tb}_fts`) VALUES('rebuild')")
     }
 }
 
