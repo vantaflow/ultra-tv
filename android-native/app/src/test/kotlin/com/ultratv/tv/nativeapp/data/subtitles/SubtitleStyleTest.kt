@@ -15,7 +15,17 @@ class SubtitleStyleTest {
         assertEquals(0xFFFFEB3B.toInt(), c.foregroundArgb)
         assertEquals(0x8C, (c.backgroundArgb ushr 24))              // 0,55 * 255
         assertEquals(CaptionStyleCompat.EDGE_TYPE_DROP_SHADOW, c.edgeType)
-        assertEquals(0.14f, c.bottomPaddingFraction, 1e-6f)
+        // Marge Media3 fixe ; la hauteur choisie remonte toute la zone (sous-titres placés par le flux compris).
+        assertEquals(0.06f, c.bottomPaddingFraction, 1e-6f)
+        assertEquals(0.08f, c.areaLiftFraction, 1e-6f)
+    }
+
+    @Test fun positions_plusHautes_etNomsMemorisesStables() {
+        assertEquals(listOf("BOTTOM", "RAISED", "HIGH", "HIGHER", "HIGHEST"), SubPosition.entries.map { it.name })
+        assertEquals(0f, SubtitleStyleMapper.toCaption(SubtitleStyle(position = SubPosition.BOTTOM)).areaLiftFraction, 1e-6f)
+        val lifts = SubPosition.entries.map { SubtitleStyleMapper.toCaption(SubtitleStyle(position = it)).areaLiftFraction }
+        assertEquals(lifts.sorted(), lifts)
+        assertTrue(SubtitleStyleMapper.toVlcOptions(SubtitleStyle(position = SubPosition.HIGHEST)).contains("--sub-margin=${(0.45f * 1080).toInt() - 65}"))
     }
 
     @Test fun media3_sans_fond_ni_contour() {

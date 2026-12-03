@@ -978,6 +978,8 @@
     <string name="pex_position_name_bottom">أسفل</string>
     <string name="pex_position_name_raised">مرتفع</string>
     <string name="pex_position_name_high">عالٍ</string>
+    <string name="pex_position_name_higher">أعلى</string>
+    <string name="pex_position_name_highest">عالٍ جدًا</string>
     <string name="pex_delayed">مؤجّل</string>
     <string name="pex_direct_mark">مباشر</string>
     <string name="pex_ts_hls">الإيقاف المؤقت غير متاح لهذا البث (HLS)</string>

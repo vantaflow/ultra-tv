@@ -909,6 +909,8 @@
     <string name="pex_position_name_bottom">Embaixo</string>
     <string name="pex_position_name_raised">Elevado</string>
     <string name="pex_position_name_high">Alto</string>
+    <string name="pex_position_name_higher">Mais alto</string>
+    <string name="pex_position_name_highest">Muito alto</string>
     <string name="pex_delayed">ATRASADO</string>
     <string name="pex_direct_mark">AO VIVO</string>
     <string name="pex_ts_hls">Pausa indisponível neste canal (HLS)</string>

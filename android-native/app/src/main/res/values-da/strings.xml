@@ -893,6 +893,8 @@
     <string name="pex_position_name_bottom">Nederst</string>
     <string name="pex_position_name_raised">Hævet</string>
     <string name="pex_position_name_high">Højt</string>
+    <string name="pex_position_name_higher">Højere</string>
+    <string name="pex_position_name_highest">Meget højt</string>
     <string name="pex_delayed">FORSKUDT</string>
     <string name="pex_direct_mark">LIVE</string>
     <string name="pex_ts_hls">Pause er ikke tilgængelig på denne stream (HLS)</string>

@@ -879,6 +879,8 @@
     <string name="pex_position_name_bottom">Alhaalla</string>
     <string name="pex_position_name_raised">Korotettu</string>
     <string name="pex_position_name_high">Korkea</string>
+    <string name="pex_position_name_higher">Korkeammalla</string>
+    <string name="pex_position_name_highest">Hyvin korkealla</string>
     <string name="pex_delayed">AJANSIIRTO</string>
     <string name="pex_direct_mark">SUORA</string>
     <string name="pex_ts_hls">Tauko ei ole käytettävissä tässä streamissa (HLS)</string>
