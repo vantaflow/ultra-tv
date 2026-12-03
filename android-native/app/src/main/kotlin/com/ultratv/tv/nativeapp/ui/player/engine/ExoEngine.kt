@@ -110,6 +110,12 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
         override fun onTracksChanged(tracks: androidx.media3.common.Tracks) { autoSelectTracks(); forceHighestVideo(); detectHdr(tracks) }
     }
 
+    /** Hauteur choisie appliquée à toute la zone des sous-titres (marge basse de la vue, voir CaptionSpec.areaLiftFraction). */
+    private var subLiftFraction = 0f
+    private val subLiftOnLayout = View.OnLayoutChangeListener { v, _, top, _, bottom, _, oldTop, _, oldBottom ->
+        if (bottom - top != oldBottom - oldTop) liftSubtitles(v)
+    }
+
     init {
         val b = config.buffer
         val loadControl = DefaultLoadControl.Builder()
@@ -210,7 +216,7 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
             }
         }
         playerView.player = player
-        playerView.subtitleView?.apply { setApplyEmbeddedStyles(false); setApplyEmbeddedFontSizes(false) }
+        playerView.subtitleView?.apply { setApplyEmbeddedStyles(false); setApplyEmbeddedFontSizes(false); addOnLayoutChangeListener(subLiftOnLayout) }
         applySubtitleStyle(config.subtitleStyle)
         // Choix automatique des pistes : listes ordonnées de langues préférées (la première disponible l'emporte).
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
@@ -313,8 +319,15 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
             setStyle(androidx.media3.ui.CaptionStyleCompat(c.foregroundArgb, c.backgroundArgb, android.graphics.Color.TRANSPARENT, c.edgeType, c.edgeArgb, null))
             setFractionalTextSize(c.textSizeFraction)
             setBottomPaddingFraction(c.bottomPaddingFraction)
+            subLiftFraction = c.areaLiftFraction
+            liftSubtitles(this)
         }
         return true
+    }
+
+    private fun liftSubtitles(v: View) {
+        val pad = (v.height * subLiftFraction).toInt()
+        if (v.paddingBottom != pad) v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, pad)
     }
 
     override fun addExternalSubtitle(path: String): Boolean {
@@ -555,6 +568,7 @@ class ExoEngine(private val ctx: Context, override val config: EngineConfig) : P
         mainHandler.removeCallbacksAndMessages(null)
         runCatching { player.removeListener(listener) }
         runCatching { player.release() }
+        runCatching { playerView.subtitleView?.removeOnLayoutChangeListener(subLiftOnLayout) }
         runCatching { playerView.player = null }
     }
 

@@ -925,6 +925,8 @@
     <string name="pex_position_name_bottom">Abajo</string>
     <string name="pex_position_name_raised">Elevado</string>
     <string name="pex_position_name_high">Alto</string>
+    <string name="pex_position_name_higher">Más alto</string>
+    <string name="pex_position_name_highest">Muy alto</string>
     <string name="pex_delayed">EN DIFERIDO</string>
     <string name="pex_direct_mark">DIRECTO</string>
     <string name="pex_ts_hls">Pausa no disponible en esta señal (HLS)</string>

@@ -933,6 +933,8 @@
     <string name="pex_position_name_bottom">Bas</string>
     <string name="pex_position_name_raised">Relevé</string>
     <string name="pex_position_name_high">Haut</string>
+    <string name="pex_position_name_higher">Plus haut</string>
+    <string name="pex_position_name_highest">Très haut</string>
     <string name="pex_delayed">EN DIFFÉRÉ</string>
     <string name="pex_direct_mark">DIRECT</string>
     <string name="pex_ts_hls">Pause du direct indisponible sur ce flux (HLS)</string>
