@@ -1343,6 +1343,8 @@
   "PlayerExtraStrings.outlineName(THIN)": "Fino",
   "PlayerExtraStrings.positionName(BOTTOM)": "Abajo",
   "PlayerExtraStrings.positionName(HIGH)": "Alto",
+  "PlayerExtraStrings.positionName(HIGHER)": "Más alto",
+  "PlayerExtraStrings.positionName(HIGHEST)": "Muy alto",
   "PlayerExtraStrings.positionName(RAISED)": "Elevado",
   "PlayerExtraStrings.sizeName(LARGE)": "Grande",
   "PlayerExtraStrings.sizeName(MEDIUM)": "Mediano",

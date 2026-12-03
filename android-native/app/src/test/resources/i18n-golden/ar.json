@@ -1343,6 +1343,8 @@
   "PlayerExtraStrings.outlineName(THIN)": "رفيع",
   "PlayerExtraStrings.positionName(BOTTOM)": "أسفل",
   "PlayerExtraStrings.positionName(HIGH)": "عالٍ",
+  "PlayerExtraStrings.positionName(HIGHER)": "أعلى",
+  "PlayerExtraStrings.positionName(HIGHEST)": "عالٍ جدًا",
   "PlayerExtraStrings.positionName(RAISED)": "مرتفع",
   "PlayerExtraStrings.sizeName(LARGE)": "كبير",
   "PlayerExtraStrings.sizeName(MEDIUM)": "متوسط",
