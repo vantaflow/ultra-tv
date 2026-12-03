@@ -4,6 +4,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 Chaque version Android peut finir par une sous-section `### In English` : quelques puces courtes en anglais, reprises en tête des notes de la release GitHub (« English summary ») par `.github/release-notes.sh` ; le reste de la section y figure en français. Uniquement des puces sous ce titre, sans autre sous-titre.
 
+## [1.3.84] — 2026-12-03 (Android)
+
+### Ajouté
+- Sous-titres : deux positions de plus, « Plus haut » et « Très haut » (Lecteur › Sous-titres › Position) (#329, #330).
+
+### Corrigé
+- Sous-titres trop bas et en partie coupés, même en position « Haut », avec le lecteur intégré : la position choisie ne déplaçait que les sous-titres texte simples. Ceux que le flux place lui-même (ligne imposée, sous-titres en image DVB/PGS) restaient en bas de l'image, parfois rognée par la TV. La hauteur choisie remonte maintenant toute la zone des sous-titres (#329, #330).
+
+### In English
+- Subtitles: two new, higher positions, "Higher" and "Very high".
+- Subtitles too low or cut off even on "High" (built-in player): the chosen height now lifts the whole subtitle area, including subtitles positioned by the stream and image-based subtitles.
+
 ## [1.3.83] — 2026-12-02 (Android)
 
 ### Ajouté
