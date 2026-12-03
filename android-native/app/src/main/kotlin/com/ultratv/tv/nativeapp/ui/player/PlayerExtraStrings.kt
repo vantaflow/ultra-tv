@@ -85,6 +85,8 @@ class PlayerExtraStrings(val lang: AppLang) {
         com.ultratv.tv.nativeapp.data.subtitles.SubPosition.BOTTOM -> tx(R.string.pex_position_name_bottom)
         com.ultratv.tv.nativeapp.data.subtitles.SubPosition.RAISED -> tx(R.string.pex_position_name_raised)
         com.ultratv.tv.nativeapp.data.subtitles.SubPosition.HIGH -> tx(R.string.pex_position_name_high)
+        com.ultratv.tv.nativeapp.data.subtitles.SubPosition.HIGHER -> tx(R.string.pex_position_name_higher)
+        com.ultratv.tv.nativeapp.data.subtitles.SubPosition.HIGHEST -> tx(R.string.pex_position_name_highest)
     }
 
     // Pause du direct

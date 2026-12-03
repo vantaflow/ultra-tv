@@ -877,6 +877,8 @@
     <string name="pex_position_name_bottom">Dưới</string>
     <string name="pex_position_name_raised">Nổi</string>
     <string name="pex_position_name_high">Cao</string>
+    <string name="pex_position_name_higher">Cao hơn</string>
+    <string name="pex_position_name_highest">Rất cao</string>
     <string name="pex_delayed">DỊCH THỜI GIAN</string>
     <string name="pex_direct_mark">TRỰC TIẾP</string>
     <string name="pex_ts_hls">Luồng này không thể tạm dừng (HLS)</string>

@@ -911,6 +911,8 @@
     <string name="pex_position_name_bottom">Dole</string>
     <string name="pex_position_name_raised">Zvýšená</string>
     <string name="pex_position_name_high">Vysoká</string>
+    <string name="pex_position_name_higher">Výše</string>
+    <string name="pex_position_name_highest">Velmi vysoko</string>
     <string name="pex_delayed">S POSUNEM</string>
     <string name="pex_direct_mark">ŽIVĚ</string>
     <string name="pex_ts_hls">Pozastavení není u tohoto streamu (HLS) k dispozici</string>

@@ -909,6 +909,8 @@
     <string name="pex_position_name_bottom">Jos</string>
     <string name="pex_position_name_raised">Ridicat</string>
     <string name="pex_position_name_high">Sus</string>
+    <string name="pex_position_name_higher">Mai sus</string>
+    <string name="pex_position_name_highest">Foarte sus</string>
     <string name="pex_delayed">DECALAT</string>
     <string name="pex_direct_mark">DIRECT</string>
     <string name="pex_ts_hls">Pauza nu este disponibilă pe acest flux (HLS)</string>

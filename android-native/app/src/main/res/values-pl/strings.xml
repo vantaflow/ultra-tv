@@ -893,6 +893,8 @@
     <string name="pex_position_name_bottom">Dół</string>
     <string name="pex_position_name_raised">Podniesione</string>
     <string name="pex_position_name_high">Wysoko</string>
+    <string name="pex_position_name_higher">Wyżej</string>
+    <string name="pex_position_name_highest">Bardzo wysoko</string>
     <string name="pex_delayed">PRZESUNIĘTE</string>
     <string name="pex_direct_mark">NA ŻYWO</string>
     <string name="pex_ts_hls">Pauza jest niedostępna w tym strumieniu (HLS)</string>

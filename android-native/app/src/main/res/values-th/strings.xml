@@ -877,6 +877,8 @@
     <string name="pex_position_name_bottom">ด้านล่าง</string>
     <string name="pex_position_name_raised">ยกขึ้น</string>
     <string name="pex_position_name_high">สูง</string>
+    <string name="pex_position_name_higher">สูงขึ้น</string>
+    <string name="pex_position_name_highest">สูงมาก</string>
     <string name="pex_delayed">เลื่อนเวลา</string>
     <string name="pex_direct_mark">สด</string>
     <string name="pex_ts_hls">สตรีมนี้หยุดชั่วคราวไม่ได้ (HLS)</string>
