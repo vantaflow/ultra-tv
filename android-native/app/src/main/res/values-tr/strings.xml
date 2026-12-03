@@ -881,6 +881,8 @@
 <string name="pex_position_name_bottom">Alt</string>
 <string name="pex_position_name_raised">Yükseltilmiş</string>
 <string name="pex_position_name_high">Yüksek</string>
+<string name="pex_position_name_higher">Daha yüksek</string>
+<string name="pex_position_name_highest">Çok yüksek</string>
 <string name="pex_delayed">ZAMAN KAYDIRMALI</string>
 <string name="pex_direct_mark">CANLI</string>
 <string name="pex_ts_hls">Bu yayında duraklatma kullanılamıyor (HLS)</string>

@@ -893,6 +893,8 @@
     <string name="pex_position_name_bottom">Κάτω</string>
     <string name="pex_position_name_raised">Ψηλότερα</string>
     <string name="pex_position_name_high">Ψηλά</string>
+    <string name="pex_position_name_higher">Πιο ψηλά</string>
+    <string name="pex_position_name_highest">Πολύ ψηλά</string>
     <string name="pex_delayed">ΜΕ ΚΑΘΥΣΤΕΡΗΣΗ</string>
     <string name="pex_direct_mark">ΖΩΝΤΑΝΑ</string>
     <string name="pex_ts_hls">Η παύση δεν είναι διαθέσιμη σε αυτή τη ροή (HLS)</string>

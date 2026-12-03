@@ -7,8 +7,8 @@ enum class SubColor(val rgb: Int) { WHITE(0xFFFFFF), YELLOW(0xFFEB3B), CYAN(0x4D
 /** Opacité du fond derrière le texte. */
 enum class SubBackground(val alpha: Float) { NONE(0f), SEMI(0.55f), OPAQUE(1f) }
 enum class SubOutline { NONE, THIN, THICK }
-/** Hauteur du texte : part de la hauteur de l'image réservée sous le texte. */
-enum class SubPosition(val bottomFraction: Float) { BOTTOM(0.06f), RAISED(0.14f), HIGH(0.28f) }
+/** Hauteur du texte : part de la hauteur de l'image réservée sous le texte (valeurs ajoutées en fin : noms mémorisés). */
+enum class SubPosition(val bottomFraction: Float) { BOTTOM(0.06f), RAISED(0.14f), HIGH(0.28f), HIGHER(0.36f), HIGHEST(0.45f) }
 
 /** Réglages d'apparence des sous-titres (aperçu en direct, appliqués aux deux moteurs). */
 data class SubtitleStyle(
@@ -32,6 +32,12 @@ data class SubtitleStyle(
 data class CaptionSpec(
     val foregroundArgb: Int, val backgroundArgb: Int, val edgeType: Int, val edgeArgb: Int,
     val textSizeFraction: Float, val bottomPaddingFraction: Float,
+    /**
+     * Part de la hauteur retirée sous TOUTE la zone des sous-titres. La marge Media3 ([bottomPaddingFraction]) ne
+     * déplace que les sous-titres sans position propre ; ceux que le flux place lui-même (ligne imposée, sous-titres
+     * en image) restaient en bas, parfois rognés par l'écran.
+     */
+    val areaLiftFraction: Float = 0f,
 )
 
 /** Correspondance pure style -> moteurs. */
@@ -48,7 +54,8 @@ object SubtitleStyleMapper {
         },
         edgeArgb = OPAQUE,
         textSizeFraction = s.size.px1080 / 1080f,
-        bottomPaddingFraction = s.position.bottomFraction,
+        bottomPaddingFraction = SubPosition.BOTTOM.bottomFraction,
+        areaLiftFraction = s.position.bottomFraction - SubPosition.BOTTOM.bottomFraction,
     )
 
     /** Options LibVLC (`--freetype-*`), à la création du moteur. Taille : relative à la hauteur de l'image (valeur plus grande = texte plus petit). */
