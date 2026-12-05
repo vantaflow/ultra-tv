@@ -63,12 +63,9 @@ class CategoryManager @Inject constructor(
         if (ids.isEmpty()) return
         // Décision manuelle : la catégorie ne dépend plus de la langue (réactiver une langue n'y touchera pas).
         langDisabled.remove(pid, kind, ids)
-        db.withTransaction {
-            ids.chunked(500).forEach { chunk ->
-                categoryDao.setEnabled(pid, kind, chunk, enabled)
-                if (!enabled) when (kind) { "LIVE" -> channelDao.deleteForCategories(pid, chunk); "MOVIE" -> movieDao.deleteForCategories(pid, chunk); else -> seriesDao.deleteForCategories(pid, chunk) }
-            }
-        }
+        db.withTransaction { ids.chunked(500).forEach { chunk -> categoryDao.setEnabled(pid, kind, chunk, enabled) } }
+        // Contenu purgé par lots courts hors transaction : la base reste disponible (voir CategoryPurge).
+        if (!enabled) CategoryPurge.purge(kind, pid, ids, channelDao, movieDao, seriesDao)
         if (enabled) sync.requestCategories(pid, kind, ids)
     }
 

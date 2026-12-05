@@ -70,21 +70,22 @@ class LanguageManager @Inject constructor(
         val resync = ArrayList<Long>()
         for (p in providers.observeAll().first().filter { it.kind == "XTREAM" || it.kind == "STALKER" || it.kind == "M3U" }) {
             var reopened = false
+            val toPurge = ArrayList<Pair<String, List<String>>>()
             db.withTransaction {
                 for (kind in listOf("LIVE", "MOVIE", "SERIES")) {
                     val cats = categoryDao.forProviderKind(p.id, kind)
                     val byLang = langDisabled.ids(p.id, kind)
                     val off = cats.filter { it.enabled && old.allows(it.lang) && !new.allows(it.lang) }.map { it.remoteId }
                     val on = cats.filter { !it.enabled && it.remoteId in byLang && new.allows(it.lang) }.map { it.remoteId }
-                    off.chunked(500).forEach { chunk ->
-                        categoryDao.setEnabled(p.id, kind, chunk, false)
-                        when (kind) { "LIVE" -> channelDao.deleteForCategories(p.id, chunk); "MOVIE" -> movieDao.deleteForCategories(p.id, chunk); else -> seriesDao.deleteForCategories(p.id, chunk) }
-                    }
+                    off.chunked(500).forEach { chunk -> categoryDao.setEnabled(p.id, kind, chunk, false) }
+                    if (off.isNotEmpty()) toPurge += kind to off
                     if (off.isNotEmpty()) { purged = true; langDisabled.add(p.id, kind, off) }
                     on.chunked(500).forEach { categoryDao.setEnabled(p.id, kind, it, true) }
                     if (on.isNotEmpty()) { reopened = true; langDisabled.remove(p.id, kind, on) }
                 }
             }
+            // Contenu purgé par lots courts hors transaction : la base reste disponible (voir CategoryPurge).
+            for ((kind, off) in toPurge) CategoryPurge.purge(kind, p.id, off, channelDao, movieDao, seriesDao)
             if (reopened) resync += p.id
         }
         return Outcome(purged, resync)

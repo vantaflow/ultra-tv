@@ -32,6 +32,24 @@ class ProfileSyncLogicTest {
         assertEquals(listOf("Principal" to true, "Invité" to false), sent.map { it.n to it.on })
     }
 
+    @Test fun principalAutomatique_supprimeAilleurs_estSupprimeIci_etNeRessusciteJamais() {
+        // Installation neuve : « Principal » posé automatiquement maintenant (10 000), supprimé ailleurs avant (900).
+        val local = listOf(prof(1, "Principal", created = 10_000), prof(2, "Khalil", created = 50))
+        assertEquals(listOf(Action.Delete(1, SharedProfile("principal", 0, false, 900, false))),
+            ProfileSyncLogic.plan(local, emptyMap(), listOf(SharedProfile("principal", 0, false, 900, false))))
+        // Envoyé comme le plus ancien possible : il ne gagne jamais contre une suppression.
+        assertEquals(1L, ProfileSyncLogic.local(local, emptyMap()).first { it.n == "Principal" }.at)
+        // Un profil créé par l'utilisateur garde sa date.
+        assertEquals(50L, ProfileSyncLogic.local(local, emptyMap()).first { it.n == "Khalil" }.at)
+    }
+
+    @Test fun principalModifieIci_gardeSaDate() {
+        val local = listOf(prof(1, "Principal", created = 10_000))
+        val log = mapOf("principal" to SharedProfile("Principal", 0, false, 2_000, true))
+        assertTrue(ProfileSyncLogic.plan(local, log, listOf(SharedProfile("principal", 0, false, 900, false))).isEmpty())
+        assertEquals(2_000L, ProfileSyncLogic.local(local, log).first().at)
+    }
+
     @Test fun couleurPlusRecente_misAJour_etJsonAllerRetour() {
         val acts = ProfileSyncLogic.plan(listOf(prof(1, "Papa", color = 1)), emptyMap(), listOf(SharedProfile("Papa", 9, true, 500)))
         assertEquals(listOf(Action.Update(1, SharedProfile("Papa", 9, true, 500))), acts)
