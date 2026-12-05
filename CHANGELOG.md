@@ -4,6 +4,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 Chaque version Android peut finir par une sous-section `### In English` : quelques puces courtes en anglais, reprises en tête des notes de la release GitHub (« English summary ») par `.github/release-notes.sh` ; le reste de la section y figure en français. Uniquement des puces sous ce titre, sans autre sous-titre.
 
+## [1.3.85] — 2026-12-05 (Android)
+
+### Corrigé
+- Suppression de profil sans effet, appli qui ne répond plus au choix du profil : sur une box modeste, la purge du contenu des catégories désactivées (des dizaines de milliers de films en un seul effacement) gardait la base verrouillée plusieurs minutes après chaque synchro, et toute autre écriture attendait derrière. La purge se fait maintenant par petits lots, hors transaction, et la base reste disponible entre deux lots.
+- Profil « Principal » qui revenait après sa suppression : le « Principal » créé automatiquement par une installation neuve, daté du jour, l'emportait sur la suppression faite sur un autre appareil. Il compte maintenant comme le plus ancien, comme sur le bureau, et une suppression n'est plus annulée.
+
+### In English
+- Profile deletion not taking effect, and the app not responding when picking a profile, on low-end boxes: purging disabled categories locked the database for minutes. It now runs in small batches.
+- A deleted "Principal" profile no longer comes back when another device is freshly installed.
+
 ## [1.3.84] — 2026-12-03 (Android)
 
 ### Ajouté
