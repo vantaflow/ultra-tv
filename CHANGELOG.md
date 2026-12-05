@@ -6,10 +6,14 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 
 ## [1.3.86] — 2026-12-05 (Android)
 
+### Amélioré
+- Resynchro des playlists M3U beaucoup plus rapide. Playlist inchangée (le serveur le signale) et mêmes réglages : rien n'est téléchargé ni écrit. Playlist peu modifiée : seules les chaînes ajoutées, modifiées ou disparues sont écrites, au lieu de tout le catalogue. Favoris et guide restent rattachés aux chaînes gardées (#335, reprise de #332).
+
 ### Corrigé
 - Réglages › Synchronisation › « Quand mettre à jour » : les choix avaient chacun un fond arrondi et un fond plus clair pour le choix coché, et on voyait le fond de la carte entre les lignes. Dans une carte de réglages, ils s'affichent maintenant à plat comme les autres lignes. Le choix coché reste marqué par la coche et sa couleur.
 
 ### In English
+- Much faster M3U playlist resync: an unchanged playlist is skipped, a lightly changed one only writes the channels that changed.
 - Settings › Sync › "When to update": options no longer show their own rounded backgrounds inside the settings card.
 
 ## [1.3.85] — 2026-12-05 (Android)
