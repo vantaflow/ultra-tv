@@ -52,6 +52,7 @@ class ProviderRepository @Inject constructor(
     private val adaptive: com.ultratv.tv.nativeapp.adaptive.AdaptiveProfile,
     private val limits: com.ultratv.tv.nativeapp.data.prefs.ProviderLimitsStore,
     private val stalker: com.ultratv.tv.nativeapp.data.stalker.StalkerClient,
+    private val etagStore: com.ultratv.tv.nativeapp.data.m3u.EtagStore = com.ultratv.tv.nativeapp.data.m3u.EtagStore(),
     private val langDisabled: com.ultratv.tv.nativeapp.data.prefs.LangDisabledStore,
     private val hiddenChannels: com.ultratv.tv.nativeapp.data.prefs.HiddenChannelsStore,
     private val mediaServer: com.ultratv.tv.nativeapp.data.mediaserver.MediaServerClient = com.ultratv.tv.nativeapp.data.mediaserver.MediaServerClient(okhttp3.OkHttpClient(), { "ultra-tv" }),
@@ -220,7 +221,16 @@ class ProviderRepository @Inject constructor(
         }
         try {
             step("Downloading playlist…", 20)
-            val res = m3u.fetch(p.baseUrl, p.id)
+            val fetched = m3u.fetch(p.baseUrl, p.id, etagStore)
+            if (fetched.result == null) {
+                // 304 Not Modified : playlist inchangée depuis la dernière synchro, rien à écrire.
+                providerDao.markSynced(p.id, SyncPart.LIVE, System.currentTimeMillis())
+                val n = channelDao.countProvided(p.id)
+                step("Unchanged — $n channels", 100)
+                return n
+            }
+            val res = fetched.result
+            etagStore.put(p.baseUrl, fetched.etag, fetched.lastModified)
             step("Parsed ${res.channels.size} channels…", 60)
             limits.setEpgUrls(p.id, res.epgUrls)   // url-tvg / x-tvg-url de l'en-tête : guide de cette playlist
             val pinSet = parental.isSet()
@@ -246,18 +256,24 @@ class ProviderRepository @Inject constructor(
             guard(p, "LIVE", channelDao.countProvided(p.id), channels.size)
             // Suppression + réinsertion dans UNE transaction : atomique (jamais de catalogue vide
             // si on coupe au milieu) et une seule invalidation Room au lieu d'une par lot.
+            val existing = channelDiffDao.fingerprints(p.id)
+            val plan = CatalogDiff.plan(existing, channels)
+            step("Diff: +${plan.toInsert.size} ~${plan.toUpdate.size} −${plan.toDelete.size} =${plan.unchangedCount}", 80)
             db.withTransaction {
                 categoryDao.deleteForProviderKind(p.id, "LIVE")
                 categoryDao.upsertAll(cats)
-                // Index de recherche reconstruit une fois à la fin plutôt que tenu à jour chaîne par chaîne (voir FtsTriggers).
-                FtsTriggers.drop(db.openHelper.writableDatabase, CHANNEL_TABLE)
-                channelDao.deleteForProvider(p.id)
-                step("Saving ${channels.size} channels…", 90)
+                if (plan.hasWrites) {
+                    // Index de recherche reconstruit une fois à la fin plutôt que tenu à jour chaîne par chaîne (voir FtsTriggers).
+                    FtsTriggers.drop(db.openHelper.writableDatabase, CHANNEL_TABLE)
+                }
+                if (plan.toDelete.isNotEmpty()) channelDiffDao.deleteByIds(plan.toDelete)
+                step("Saving ${plan.toInsert.size + plan.toUpdate.size} of ${channels.size} channels…", 90)
                 val ranks = LiveOrder.ranks(categoryDao.forProviderKind(p.id, LiveOrder.KIND))
-                insertChunked(channels) { channelDao.upsertAll(ranks.stamp(it)) }
-                // Chaînes ajoutées à la main : la table `channel` vient d'être vidée, on les y remet (même transaction).
-                ManualChannels.reinject(db, p.id)
-                FtsTriggers.restoreAndRebuild(db.openHelper.writableDatabase, CHANNEL_TABLE)
+                // Lignes existantes : id Room conservé (favoris, programmes, liens), seules les différences sont réécrites.
+                insertChunked(plan.toUpdate) { channelDao.upsertAll(ranks.stamp(it)) }
+                insertChunked(plan.toInsert) { channelDao.upsertAll(ranks.stamp(it)) }
+                if (plan.toDelete.isNotEmpty()) ManualChannels.reinject(db, p.id)
+                if (plan.hasWrites) FtsTriggers.restoreAndRebuild(db.openHelper.writableDatabase, CHANNEL_TABLE)
             }
             // Liste acceptée par la garde et écrite : les nouvelles catégories masquées sont signalées (jamais en cas de refus).
             newCategories?.add(p.id, "LIVE", md.newMasked)
