@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 Chaque version Android peut finir par une sous-section `### In English` : quelques puces courtes en anglais, reprises en tête des notes de la release GitHub (« English summary ») par `.github/release-notes.sh` ; le reste de la section y figure en français. Uniquement des puces sous ce titre, sans autre sous-titre.
 
+## [1.3.86] — 2026-12-05 (Android)
+
+### Corrigé
+- Réglages › Synchronisation › « Quand mettre à jour » : les choix avaient chacun un fond arrondi et un fond plus clair pour le choix coché, et on voyait le fond de la carte entre les lignes. Dans une carte de réglages, ils s'affichent maintenant à plat comme les autres lignes. Le choix coché reste marqué par la coche et sa couleur.
+
+### In English
+- Settings › Sync › "When to update": options no longer show their own rounded backgrounds inside the settings card.
+
 ## [1.3.85] — 2026-12-05 (Android)
 
 ### Corrigé

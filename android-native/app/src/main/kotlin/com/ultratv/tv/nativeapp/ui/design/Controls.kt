@@ -161,7 +161,14 @@ fun ChoiceRow(
     sub: String? = null,
 ) {
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(16.design), bg = if (selected) selectedBg else bg, ringWidth = ringWidth, focusedScale = 1f, modifier = modifier.fillMaxWidth().settingsRowHeight(touch, heightPx)) { f ->
+    // Dans une carte de réglages : ligne à plat, sans anneau ni fond propre au choix coché, comme les autres lignes de la
+    // carte. Sinon les coins arrondis et le fond plus clair du choix coché laissaient voir le fond de la carte entre les lignes.
+    val inCard = LocalSettingsCard.current
+    FocusSurface(
+        onClick = onClick, shape = if (inCard) settingsRowShape() else RoundedCornerShape(16.design),
+        bg = if (selected && !inCard) selectedBg else bg, ringWidth = if (inCard) settingsRowRing() else ringWidth, focusedScale = 1f,
+        modifier = modifier.fillMaxWidth().settingsRowHeight(touch, heightPx),
+    ) { f ->
         Row(if (touch) Modifier.fillMaxWidth().padding(horizontal = 22.design, vertical = 10.design) else Modifier.fillMaxSize().padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically) {
             // Place de la coche toujours réservée : les libellés restent alignés, cochés ou non.
             Box(Modifier.width(36.design), contentAlignment = Alignment.CenterStart) {
