@@ -39,6 +39,17 @@ class ProfileSyncLog @Inject constructor(@ApplicationContext ctx: Context) {
 object ProfileSyncLogic {
     fun key(name: String) = name.trim().lowercase()
 
+    /**
+     * Date d'un profil face aux autres appareils : celle du journal, sinon sa création. Exception : le profil
+     * « Principal » posé automatiquement (id 1, jamais modifié) compte comme le plus ancien possible (1, comme sur le
+     * bureau). Sinon chaque installation neuve, datée de maintenant, ressuscitait un « Principal » supprimé ailleurs.
+     */
+    fun localAt(p: ProfileEntity, log: Map<String, SharedProfile>): Long =
+        log[key(p.name)]?.at ?: if (isAutoDefault(p)) 1L else p.createdAt
+
+    private fun isAutoDefault(p: ProfileEntity) =
+        p.id == DEFAULT_PROFILE_ID && key(p.name) == key(com.ultratv.tv.nativeapp.data.config.SharedStateLogic.DEFAULT_PROFILE)
+
     sealed class Action {
         data class Create(val p: SharedProfile) : Action()
         data class Update(val id: Long, val p: SharedProfile) : Action()
@@ -50,7 +61,7 @@ object ProfileSyncLogic {
     /** Ce que cet appareil envoie : ses profils (date du journal, sinon de création) et ses suppressions. */
     fun local(profiles: List<ProfileEntity>, log: Map<String, SharedProfile>, langs: Map<Long, String> = emptyMap(), sources: Map<Long, List<String>> = emptyMap(), screenTimes: Map<Long, String> = emptyMap()): List<SharedProfile> {
         val names = profiles.map { key(it.name) }.toSet()
-        return profiles.map { p -> val l = log[key(p.name)]?.takeIf { it.on }; SharedProfile(p.name, p.color, p.isKids, l?.at ?: p.createdAt, true, l?.from, langs[p.id], sources[p.id]?.takeIf { it.isNotEmpty() }, screenTimes[p.id] ?: "") } +
+        return profiles.map { p -> val l = log[key(p.name)]?.takeIf { it.on }; SharedProfile(p.name, p.color, p.isKids, l?.at ?: localAt(p, emptyMap()), true, l?.from, langs[p.id], sources[p.id]?.takeIf { it.isNotEmpty() }, screenTimes[p.id] ?: "") } +
             log.values.filter { !it.on && key(it.n) !in names }
     }
 
@@ -63,14 +74,14 @@ object ProfileSyncLogic {
             val from = r.from ?: continue
             if (!r.on || profiles.any { key(it.name) == key(r.n) }) continue
             val l = profiles.firstOrNull { key(it.name) == key(from) } ?: continue
-            if (r.at <= (log[key(from)]?.at ?: l.createdAt)) continue
+            if (r.at <= localAt(l, log)) continue
             add(Action.Rename(l.id, r)); renamed += key(r.n); renamed += key(from)
         }
         for (r in remote) {
             if (key(r.n) in renamed) continue
             val k = key(r.n)
             val l = profiles.firstOrNull { key(it.name) == k }
-            val localAt = log[k]?.at ?: l?.createdAt ?: 0L
+            val localAt = l?.let { localAt(it, log) } ?: log[k]?.at ?: 0L
             if (r.on) {
                 if (l == null) { if (r.at > localAt || log[k] == null) add(Action.Create(r)) }
                 else if (r.at > localAt && (l.color != r.c || l.isKids != r.k || (r.l != null && langs[l.id] != r.l) || (r.s ?: emptyList<String>()) != (sources[l.id] ?: emptyList<String>()) || (r.t != null && (screenTimes[l.id] ?: "") != r.t))) add(Action.Update(l.id, r))
