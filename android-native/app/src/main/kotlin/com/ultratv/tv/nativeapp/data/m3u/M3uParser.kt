@@ -44,6 +44,27 @@ class M3uParser @Inject constructor(okBase: OkHttpClient) {
         }
     }
 
+
+    /**
+     * Reprise HTTP conditionnelle : envoie [etag] / [lastModified] s'ils sont connus ; 304 = playlist inchangée
+     * ([M3uFetch.result] null, rien n'est lu). Même lecture en flux que [fetch] sinon.
+     */
+    suspend fun fetchConditional(url: String, providerId: Long, etag: String?, lastModified: String?): M3uFetch = withContext(Dispatchers.IO) {
+        val rb = Request.Builder().url(url)
+        if (!etag.isNullOrEmpty()) rb.header("If-None-Match", etag)
+        if (!lastModified.isNullOrEmpty()) rb.header("If-Modified-Since", lastModified)
+        ok.newCall(rb.build()).execute().use { resp ->
+            when {
+                resp.code == 304 -> M3uFetch(null, etag.orEmpty(), lastModified.orEmpty())
+                !resp.isSuccessful -> throw com.ultratv.tv.nativeapp.data.net.HttpStatusException(resp.code)
+                else -> {
+                    val parsed = resp.body?.charStream()?.buffered()?.use { parse(it, providerId) } ?: M3uResult(emptyList(), emptyList())
+                    M3uFetch(parsed, resp.header("ETag").orEmpty(), resp.header("Last-Modified").orEmpty())
+                }
+            }
+        }
+    }
+
     private val attrRegex = Regex("""([\w-]+)="([^"]*)"""")
 
     fun parse(text: String, providerId: Long): M3uResult =

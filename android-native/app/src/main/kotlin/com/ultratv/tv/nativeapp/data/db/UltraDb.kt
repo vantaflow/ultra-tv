@@ -38,6 +38,7 @@ import androidx.room.RoomDatabase
 abstract class UltraDb : RoomDatabase() {
     abstract fun providerDao(): ProviderRawDao
     abstract fun channelDao(): ChannelDao
+    abstract fun channelDiffDao(): com.ultratv.tv.nativeapp.data.repo.ChannelDiffDao
     abstract fun movieDao(): MovieDao
     abstract fun seriesDao(): SeriesDao
     abstract fun episodeDao(): EpisodeDao
