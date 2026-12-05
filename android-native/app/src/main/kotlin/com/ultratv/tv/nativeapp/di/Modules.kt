@@ -56,6 +56,7 @@ object DatabaseModule {
 
     @Provides fun provideProviderRawDao(db: UltraDb): com.ultratv.tv.nativeapp.data.db.ProviderRawDao = db.providerDao()
     @Provides fun provideChannelDao(db: UltraDb): ChannelDao = db.channelDao()
+    @Provides fun provideM3uEtagStore(s: com.ultratv.tv.nativeapp.data.m3u.EtagStore.Persistent): com.ultratv.tv.nativeapp.data.m3u.EtagStore = s
     @Provides fun provideMovieDao(db: UltraDb): com.ultratv.tv.nativeapp.data.db.MovieDao = db.movieDao()
     @Provides fun provideSeriesDao(db: UltraDb): com.ultratv.tv.nativeapp.data.db.SeriesDao = db.seriesDao()
     @Provides fun provideEpisodeDao(db: UltraDb): com.ultratv.tv.nativeapp.data.db.EpisodeDao = db.episodeDao()

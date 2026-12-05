@@ -57,6 +57,8 @@ class ProviderRepository @Inject constructor(
     private val mediaServer: com.ultratv.tv.nativeapp.data.mediaserver.MediaServerClient = com.ultratv.tv.nativeapp.data.mediaserver.MediaServerClient(okhttp3.OkHttpClient(), { "ultra-tv" }),
     private val nas: com.ultratv.tv.nativeapp.data.nas.NasClient = com.ultratv.tv.nativeapp.data.nas.NasClient(com.ultratv.tv.nativeapp.data.nas.NasSmb()) { null },
     private val guardMemory: SyncGuardMemory = SyncGuardMemory.inMemory(),
+    /** Validateurs HTTP des playlists M3U (reprise conditionnelle, voir syncM3u). */
+    private val etagStore: com.ultratv.tv.nativeapp.data.m3u.EtagStore = com.ultratv.tv.nativeapp.data.m3u.EtagStore(),
     /** Nouvelles catégories masquées d'office (ligne de Réglages › Catégories) ; absent dans la plupart des tests. */
     private val newCategories: com.ultratv.tv.nativeapp.data.prefs.NewCategoriesStore? = null,
     /** Sources désactivées et alertes masquées (réglages propres à l'appareil). */
@@ -220,15 +222,28 @@ class ProviderRepository @Inject constructor(
         }
         try {
             step("Downloading playlist…", 20)
-            val res = m3u.fetch(p.baseUrl, p.id)
+            // Réglages qui filtrent l'écriture (catégories actives, langues, masquées, code parental) : un 304 ne vaut
+            // « rien à faire » que s'ils n'ont pas changé depuis la dernière écriture (voir EtagStore).
+            val u = prefs.flow.first()
+            val pinSet = parental.isSet()
+            val before = categoryDao.forProviderKind(p.id, "LIVE")
+            val filterKey = m3uFilterKey(before, u.languages, u.includeMulti, u.includeUnknownLang, pinSet, hiddenChannels.ids(p.id))
+            val etagKey = com.ultratv.tv.nativeapp.data.m3u.EtagStore.key(p.id, p.baseUrl)
+            val cached = etagStore.get(etagKey)?.takeIf { it.filterKey == filterKey && channelDao.countProvided(p.id) > 0 }
+            val fetched = m3u.fetchConditional(p.baseUrl, p.id, cached?.etag, cached?.lastModified)
+            val res = fetched.result
+            if (res == null) {
+                // 304 : playlist inchangée et mêmes réglages qu'à la dernière écriture, rien à lire ni à écrire.
+                providerDao.markSynced(p.id, SyncPart.LIVE, System.currentTimeMillis())
+                val n = channelDao.countProvided(p.id)
+                step("Unchanged — $n channels", 100)
+                return n
+            }
             step("Parsed ${res.channels.size} channels…", 60)
             limits.setEpgUrls(p.id, res.epgUrls)   // url-tvg / x-tvg-url de l'en-tête : guide de cette playlist
-            val pinSet = parental.isSet()
             val locked = if (!pinSet) res.categories
             else res.categories.map { it.copy(locked = adultRegex.containsMatchIn(it.name)) }
             // Langues masquées : catégories désactivées (état de l'utilisateur conservé) et titres sautés avant l'écriture.
-            val u = prefs.flow.first()
-            val before = categoryDao.forProviderKind(p.id, "LIVE")
             // Synchros suivantes : une catégorie inconnue arrive masquée (désactivée), voir CatalogPlan.mergeDetailed.
             val md = CatalogPlan.mergeDetailed(locked, before, LangSelection.of(u.languages, u.includeMulti, u.includeUnknownLang).selected, u.includeMulti, u.includeUnknownLang, CatalogPlan.shouldMaskNew(p.kind, before))
             val cats = md.categories
@@ -244,21 +259,24 @@ class ProviderRepository @Inject constructor(
                 .let { if (it.any { c -> c.num > 0 }) it else ChannelSeq().assign(it) }
             // Page vide, page HTML d'erreur (compte expiré) ou liste effondrée : rien n'est effacé (voir CatalogGuard).
             guard(p, "LIVE", channelDao.countProvided(p.id), channels.size)
-            // Suppression + réinsertion dans UNE transaction : atomique (jamais de catalogue vide
-            // si on coupe au milieu) et une seule invalidation Room au lieu d'une par lot.
+            // Écriture des seules DIFFÉRENCES, dans UNE transaction (atomique, une seule invalidation Room) : une playlist
+            // peu modifiée ne réécrit plus ses dizaines de milliers de chaînes. Id Room gardé (favoris, guide).
             db.withTransaction {
                 categoryDao.deleteForProviderKind(p.id, "LIVE")
                 categoryDao.upsertAll(cats)
-                // Index de recherche reconstruit une fois à la fin plutôt que tenu à jour chaîne par chaîne (voir FtsTriggers).
-                FtsTriggers.drop(db.openHelper.writableDatabase, CHANNEL_TABLE)
-                channelDao.deleteForProvider(p.id)
-                step("Saving ${channels.size} channels…", 90)
                 val ranks = LiveOrder.ranks(categoryDao.forProviderKind(p.id, LiveOrder.KIND))
-                insertChunked(channels) { channelDao.upsertAll(ranks.stamp(it)) }
-                // Chaînes ajoutées à la main : la table `channel` vient d'être vidée, on les y remet (même transaction).
+                val plan = CatalogDiff.plan(db.channelDiffDao().allForProvider(p.id), ranks.stamp(channels))
+                step("Saving ${plan.toWrite.size} of ${channels.size} channels…", 90)
+                // Gros changement : index de recherche reconstruit une fois à la fin (voir FtsTriggers) ; petit : tenu à jour.
+                val bulk = plan.writes > FTS_REBUILD_THRESHOLD
+                if (bulk) FtsTriggers.drop(db.openHelper.writableDatabase, CHANNEL_TABLE)
+                plan.toDelete.chunked(500).forEach { db.channelDiffDao().deleteByIds(it) }
+                insertChunked(plan.toWrite) { channelDao.upsertAll(it) }
+                // Chaînes ajoutées à la main : leur catégorie « Mes chaînes » vient d'être réécrite, on les y remet.
                 ManualChannels.reinject(db, p.id)
-                FtsTriggers.restoreAndRebuild(db.openHelper.writableDatabase, CHANNEL_TABLE)
+                if (bulk) FtsTriggers.restoreAndRebuild(db.openHelper.writableDatabase, CHANNEL_TABLE)
             }
+            etagStore.put(etagKey, com.ultratv.tv.nativeapp.data.m3u.EtagStore.Entry(fetched.etag, fetched.lastModified, filterKey))
             // Liste acceptée par la garde et écrite : les nouvelles catégories masquées sont signalées (jamais en cas de refus).
             newCategories?.add(p.id, "LIVE", md.newMasked)
             step("Done — ${channels.size} channels", 100)
@@ -268,6 +286,17 @@ class ProviderRepository @Inject constructor(
         }
     }
 
+
+    /** Au-delà de ce nombre de lignes écrites ou supprimées, l'index de recherche est reconstruit une fois plutôt que tenu à jour ligne par ligne. */
+    private val FTS_REBUILD_THRESHOLD = 2_000
+
+    /** Empreinte des réglages qui filtrent l'écriture d'une playlist M3U (voir syncM3u et EtagStore). */
+    private fun m3uFilterKey(cats: List<com.ultratv.tv.nativeapp.data.db.CategoryEntity>, langs: String, multi: Boolean, unknown: Boolean, pin: Boolean, hidden: Set<String>): String =
+        listOf(
+            cats.filter { it.enabled }.map { it.remoteId }.sorted().joinToString(","),
+            cats.filter { it.locked }.map { it.remoteId }.sorted().joinToString(","),
+            langs, multi, unknown, pin, hidden.sorted().joinToString(","),
+        ).joinToString("|").hashCode().toString()
 
     // (Xtream path uses insertChunked(chans) above — see syncAll.)
 
