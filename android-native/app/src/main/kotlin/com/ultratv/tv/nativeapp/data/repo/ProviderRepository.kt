@@ -996,7 +996,7 @@ class ProviderRepository @Inject constructor(
         { p, blk -> if (kind == "STALKER") stalker.withAllChannels(p, blk) else xtream.withLiveStreams(p, blk) },
         { p, c -> if (kind == "STALKER") stalker.channelsOfGenre(p, c) else xtream.liveOfCategory(p, c) },
         { it.categoryId }, { c, lang -> c.copy(lang = LanguageDetector.forItem(c.name, lang)) },
-        { channelDao.deleteForProvider(it) }, { pid, ids -> channelDao.deleteForCategories(pid, ids) }, { pid, id -> channelDao.deleteForCategory(pid, id) },
+        { channelDao.deleteForProvider(it) }, { pid, ids -> CategoryPurge.run(ids) { c, n -> channelDao.deleteForCategoriesLimited(pid, c, n) } }, { pid, id -> channelDao.deleteForCategory(pid, id) },
         // Identifiant CONSERVÉ d'une synchro à l'autre : le guide est rattaché aux identifiants de chaînes ; les réécrire
         // (suppression + insertion) laissait tous les programmes orphelins jusqu'au guide de la nuit.
         // Rang de catégorie (ordre du Direct, voir LiveOrder) posé à l'insertion : aucune réécriture après coup.
@@ -1017,7 +1017,7 @@ class ProviderRepository @Inject constructor(
         { p, blk -> if (Nas.isNasKind(kind)) blk(nas.categories(p, "MOVIE").flatMap { nas.movies(p, it.remoteId) }.asSequence()) else if (MediaServer.isMediaKind(kind)) blk(mediaCategories(p, "MOVIE").flatMap { mediaServer.movies(p, it.remoteId) }.asSequence()) else if (kind == "STALKER") blk(emptySequence()) /* Stalker : lecture progressive, voir stalkerProgressive */ else xtream.withVodStreams(p, blk) },
         { p, c -> if (Nas.isNasKind(kind)) nas.movies(p, c) else if (MediaServer.isMediaKind(kind)) mediaServer.movies(p, c) else if (kind == "STALKER") stalkerMoviesOf(p, c) else xtream.vodOfCategory(p, c) },
         { it.categoryId }, { m, lang -> m.copy(lang = LanguageDetector.forItem(m.name, lang)) },
-        { movieDao.deleteForProvider(it) }, { pid, ids -> movieDao.deleteForCategories(pid, ids) }, { pid, id -> movieDao.deleteForCategory(pid, id) },
+        { movieDao.deleteForProvider(it) }, { pid, ids -> CategoryPurge.run(ids) { c, n -> movieDao.deleteForCategoriesLimited(pid, c, n) } }, { pid, id -> movieDao.deleteForCategory(pid, id) },
         { movieDao.upsertAll(it) },
         incremental = IncrementalTable.MOVIES,
         keepCats = { pid -> stalkerFailedCats(pid, "MOVIE") },
@@ -1031,7 +1031,7 @@ class ProviderRepository @Inject constructor(
         { p, blk -> if (Nas.isNasKind(kind)) blk(nas.categories(p, "SERIES").flatMap { nas.series(p, it.remoteId) }.asSequence()) else if (MediaServer.isMediaKind(kind)) blk(mediaCategories(p, "SERIES").flatMap { mediaServer.series(p, it.remoteId) }.asSequence()) else if (kind == "STALKER") blk(emptySequence()) /* Stalker : lecture progressive, voir stalkerProgressive */ else xtream.withSeries(p, blk) },
         { p, c -> if (Nas.isNasKind(kind)) nas.series(p, c) else if (MediaServer.isMediaKind(kind)) mediaServer.series(p, c) else if (kind == "STALKER") stalkerVod(p, c, needMovies = false).series.map { it.series } else xtream.seriesOfCategory(p, c) },
         { it.categoryId }, { s2, lang -> s2.copy(lang = LanguageDetector.forItem(s2.name, lang)) },
-        { seriesDao.deleteForProvider(it) }, { pid, ids -> seriesDao.deleteForCategories(pid, ids) }, { pid, id -> seriesDao.deleteForCategory(pid, id) },
+        { seriesDao.deleteForProvider(it) }, { pid, ids -> CategoryPurge.run(ids) { c, n -> seriesDao.deleteForCategoriesLimited(pid, c, n) } }, { pid, id -> seriesDao.deleteForCategory(pid, id) },
         { seriesDao.upsertAll(it) },
         incremental = IncrementalTable.SERIES,
         keepCats = { pid -> stalkerFailedCats(pid, "SERIES") },
@@ -1426,9 +1426,10 @@ class ProviderRepository @Inject constructor(
             categoryDao.deleteForProviderKind(p.id, spec.kind)
             // Les absentes d'abord, avec leur identifiant : les nouvelles (id 0) prennent les numéros suivants.
             categoryDao.upsertAll(absent + merged)
-            // SQLite plafonne les paramètres à 999 : purge par paquets.
-            disabledIds.chunked(500).forEach { spec.deleteCats(p.id, it) }
         }
+        // Contenu des catégories désactivées : purgé par lots courts APRÈS la transaction (voir CategoryPurge), sinon la
+        // base restait verrouillée plusieurs minutes sur une box modeste.
+        spec.deleteCats(p.id, disabledIds)
         // Les catégories viennent d'être réécrites (nouveaux id) : rangs du Direct relus avant d'insérer les chaînes.
         if (spec.kind == LiveOrder.KIND) liveRanks = LiveOrder.ranks(categoryDao.forProviderKind(p.id, spec.kind))
         val n = try {
@@ -1557,7 +1558,7 @@ class ProviderRepository @Inject constructor(
             com.ultratv.tv.nativeapp.RemoteLog.warn("SyncGuard", "catégories vides gardées partie=${spec.kind} vides=${empties.size} répondu=$responded")
             return
         }
-        db.withTransaction { empties.chunked(500).forEach { spec.deleteCats(p.id, it) } }
+        spec.deleteCats(p.id, empties)
     }
 
     /** Catégories NOUVELLES désactivées par la langue : la raison est retenue (réactivées avec leur langue, pas les autres). */

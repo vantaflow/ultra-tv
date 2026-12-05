@@ -197,6 +197,10 @@ interface ChannelDao {
     @Query("DELETE FROM channel WHERE providerId = :pid AND categoryId IN (:ids)")
     suspend fun deleteForCategories(pid: Long, ids: List<String>)
 
+    /** Au plus [limit] lignes des catégories [ids] : purge par lots courts (voir CategoryPurge), la base reste libre entre deux lots. */
+    @Query("DELETE FROM channel WHERE id IN (SELECT id FROM channel WHERE providerId = :pid AND categoryId IN (:ids) LIMIT :limit)")
+    suspend fun deleteForCategoriesLimited(pid: Long, ids: List<String>, limit: Int): Int
+
     /** Numéros séquentiels d'une catégorie, dans leur ordre (resserrés après un masquage, voir ChannelSeq.compact). */
     @Query("SELECT id, seq FROM channel WHERE providerId = :pid AND categoryId IS :cat AND isSeparator = 0 AND junk = 0 AND seq > 0 ORDER BY seq, id")
     suspend fun seqsInCategory(pid: Long, cat: String?): List<SeqRow>
@@ -824,6 +828,10 @@ interface MovieDao {
     @Query("DELETE FROM movie WHERE providerId = :pid AND categoryId IN (:ids)")
     suspend fun deleteForCategories(pid: Long, ids: List<String>)
 
+    /** Au plus [limit] lignes des catégories [ids] : purge par lots courts (voir CategoryPurge), la base reste libre entre deux lots. */
+    @Query("DELETE FROM movie WHERE id IN (SELECT id FROM movie WHERE providerId = :pid AND categoryId IN (:ids) LIMIT :limit)")
+    suspend fun deleteForCategoriesLimited(pid: Long, ids: List<String>, limit: Int): Int
+
     @Query("DELETE FROM movie WHERE providerId = :pid AND categoryId = :cat")
     suspend fun deleteForCategory(pid: Long, cat: String)
 }
@@ -1053,6 +1061,10 @@ interface SeriesDao {
 
     @Query("DELETE FROM series WHERE providerId = :pid AND categoryId IN (:ids)")
     suspend fun deleteForCategories(pid: Long, ids: List<String>)
+
+    /** Au plus [limit] lignes des catégories [ids] : purge par lots courts (voir CategoryPurge), la base reste libre entre deux lots. */
+    @Query("DELETE FROM series WHERE id IN (SELECT id FROM series WHERE providerId = :pid AND categoryId IN (:ids) LIMIT :limit)")
+    suspend fun deleteForCategoriesLimited(pid: Long, ids: List<String>, limit: Int): Int
 
     @Query("DELETE FROM series WHERE providerId = :pid AND categoryId = :cat")
     suspend fun deleteForCategory(pid: Long, cat: String)
