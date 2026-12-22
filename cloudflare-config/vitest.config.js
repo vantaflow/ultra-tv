@@ -24,6 +24,7 @@ export default defineConfig({
           // Plafond global de la télémétrie sans compte : large ici (les tests enchaînent les requêtes), testé à part.
           ANON_TELEMETRY_PER_HOUR: "1800",
           ...(turso ? { STORAGE_MODE: "turso", TURSO_URL: "libsql://simule.test", TURSO_AUTH_TOKEN: "simule" } : {}),
+          LEGACY_WORKER_HOST: "ancienne-adresse.test",
           SESSION_SECRET: "test-session-secret-0123456789abcdef0123456789",
           PROVIDER_ENC_KEY: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
           OPS_TOKEN: "test-ops-token-0123456789abcdef0123456789",

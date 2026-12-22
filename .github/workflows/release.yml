@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+env:
+  # Ancienne adresse du Worker (repli), injectée au build.
+  LEGACY_WORKER_HOST: ${{ secrets.LEGACY_WORKER_HOST }}
+
 jobs:
   release:
     name: Build APK + publish GitHub release
@@ -19,6 +23,11 @@ jobs:
         working-directory: android-native
     steps:
       - uses: actions/checkout@v7
+
+      - name: Vérifier l'ancienne adresse du Worker
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ -z "$LEGACY_WORKER_HOST" ]; then echo "::error::Secret LEGACY_WORKER_HOST absent : version publiée sans adresse de repli."; exit 1; fi
 
       # Fail fast if the pushed tag and the single-source VERSION file disagree.
       # Tag "v1.0.29" must equal "v$(cat VERSION)".

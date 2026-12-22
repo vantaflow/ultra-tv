@@ -19,6 +19,10 @@ concurrency:
   group: tv-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # Ancienne adresse du Worker (repli), injectée au build.
+  LEGACY_WORKER_HOST: ${{ secrets.LEGACY_WORKER_HOST }}
+
 jobs:
   tizen:
     name: Samsung TV (.wgt Tizen)
@@ -36,6 +40,12 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: web/package-lock.json
+
+      - name: Vérifier l'ancienne adresse du Worker
+        if: startsWith(github.ref, 'refs/tags/')
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ -z "$LEGACY_WORKER_HOST" ]; then echo "::error::Secret LEGACY_WORKER_HOST absent : version publiée sans adresse de repli."; exit 1; fi
 
       - name: Install web dependencies
         run: npm ci --prefix ../web
@@ -68,6 +78,12 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: web/package-lock.json
+
+      - name: Vérifier l'ancienne adresse du Worker
+        if: startsWith(github.ref, 'refs/tags/')
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ -z "$LEGACY_WORKER_HOST" ]; then echo "::error::Secret LEGACY_WORKER_HOST absent : version publiée sans adresse de repli."; exit 1; fi
 
       - name: Install web dependencies
         run: npm ci --prefix ../web

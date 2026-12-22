@@ -148,7 +148,7 @@ Toutes les captures du bureau (données synthétiques, FR et EN) : [`docs/screen
 
 ### Tableau de bord cloud
 
-Gérez appareils et sources depuis un navigateur : **<https://ultratv.dpdns.org>** (le site existe en anglais, français, espagnol, arabe et polonais). `tv.weedy.dpdns.org` sert l'API des applis ; ses pages redirigent vers le site. L'ancienne adresse `ultratv-config.khalilbenaz.workers.dev` reste active ; les applis basculent d'elle-même si l'une est bloquée sur votre réseau.
+Gérez appareils et sources depuis un navigateur : **<https://ultratv.dpdns.org>** (le site existe en anglais, français, espagnol, arabe et polonais). `tv.weedy.dpdns.org` sert l'API des applis ; ses pages redirigent vers le site. L'ancienne adresse `workers.dev` reste active ; les applis basculent d'elle-même si l'une est bloquée sur votre réseau.
 
 <p align="center">
   <img src="docs/screenshots/cloud/devices.png" alt="Appareils appairés" width="48%" />

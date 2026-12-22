@@ -13,6 +13,10 @@ concurrency:
   # (badge et commit en rouge) alors que rien n'était cassé.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # Ancienne adresse du Worker (repli), injectée au build.
+  LEGACY_WORKER_HOST: ${{ secrets.LEGACY_WORKER_HOST }}
+
 jobs:
   web:
     name: Web (tsc + vitest)

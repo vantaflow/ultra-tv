@@ -3,9 +3,11 @@
 //  - workers.dev (bloquée sur certains réseaux) : versions ≤ 1.2.95 Android, ≤ 1.2.45 bureau ;
 //  - tv.weedy.dpdns.org : adresse de l'API des versions actuelles (reste l'adresse API).
 
+import { env } from "cloudflare:workers";
+
 export const PRIMARY_HOST = "ultratv.dpdns.org";
-/** Adresse de retour déclarée chez Trakt (voir traktRedirect). */
-export const LEGACY_HOST = "ultratv-config.khalilbenaz.workers.dev";
+/** Adresse de retour déclarée chez Trakt (voir traktRedirect) : secret du Worker LEGACY_WORKER_HOST. */
+export const LEGACY_HOST = env.LEGACY_WORKER_HOST || "legacy-worker.invalid";
 export const API_HOST = "tv.weedy.dpdns.org";
 export const LEGACY_HOSTS = [LEGACY_HOST, API_HOST];
 

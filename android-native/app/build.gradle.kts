@@ -64,6 +64,11 @@ val ultraWorkerUrl = resolveBuildConfigValue(
     resolveBuildConfigValue("ULTRA_LOG_URL", "https://tv.weedy.dpdns.org"),
 )
 
+// Ancienne adresse du Worker (repli) : secret GitHub LEGACY_WORKER_HOST, jamais écrite dans le dépôt. Absente (build local,
+// PR d'un fork) : hôte réservé « .invalid », qui ne répond jamais, donc aucun repli.
+val legacyWorkerHost = resolveBuildConfigValue("LEGACY_WORKER_HOST", "legacy-worker.invalid").trim().lowercase()
+    .also { require(Regex("[a-z0-9.-]+").matches(it)) { "LEGACY_WORKER_HOST doit être un nom d'hôte, sans https://" } }
+
 // Édition : « standard » (app publique) ou « pro » (variante revendeur : -PULTRA_EDITION=pro).
 val ultraEdition = resolveBuildConfigValue("ULTRA_EDITION", "standard")
 
@@ -93,7 +98,7 @@ android {
         // URL par défaut du Worker — voir resolveBuildConfigValue() ci-dessus.
         buildConfigField("String", "WORKER_URL", "\"$ultraWorkerUrl\"")
         // Adresse de repli (ancienne, workers.dev) : utilisée automatiquement si le domaine principal est injoignable.
-        buildConfigField("String", "WORKER_FALLBACK_URL", "\"https://ultratv-config.khalilbenaz.workers.dev\"")
+        buildConfigField("String", "LEGACY_WORKER_HOST", "\"$legacyWorkerHost\"")
         // Édition déclarée au tableau de bord du compte (en-tête X-Ultra-Edition) ; « pro » dans la variante revendeur.
         buildConfigField("String", "EDITION", "\"$ultraEdition\"")
         // Étiquette de publication (« v1.3.73-rc2 ») posée par le workflow de publication (GITHUB_REF_NAME) : distingue une

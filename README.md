@@ -146,7 +146,7 @@ All desktop screenshots (synthetic data, FR and EN): [`docs/screenshots/desktop/
 
 ### Cloud dashboard
 
-Manage devices and sources from a browser: **<https://ultratv.dpdns.org>** (the site is available in English, French, Spanish, Arabic and Polish). `tv.weedy.dpdns.org` serves the apps' API; its pages redirect to the site. The old address `ultratv-config.khalilbenaz.workers.dev` still works; the apps switch automatically if one is blocked on your network.
+Manage devices and sources from a browser: **<https://ultratv.dpdns.org>** (the site is available in English, French, Spanish, Arabic and Polish). `tv.weedy.dpdns.org` serves the apps' API; its pages redirect to the site. The old `workers.dev` address still works; the apps switch automatically if one is blocked on your network.
 
 <p align="center">
   <img src="docs/screenshots/cloud/devices.png" alt="Paired devices" width="48%" />

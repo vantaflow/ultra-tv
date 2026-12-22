@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BACKUP_HOST, BackupBreaker, backupAccepted, backupEligible, isOutageStatus, toBackupUrl } from "./backup";
-import { resetFallbackMemory, withFallback, type HttpResult } from "./client";
+import { LEGACY_HOST, resetFallbackMemory, withFallback, type HttpResult } from "./client";
 
 const P = "https://tv.weedy.dpdns.org";
 const ok: HttpResult = { status: 200, text: "{}", retryAfter: "", etag: "" };
@@ -66,7 +66,7 @@ describe("withFallback + secours", () => {
     const seen: string[] = [];
     const h = withFallback(async (r) => { hosts(seen)(r); if (!r.url.includes(BACKUP_HOST)) throw new TypeError("fetch failed"); return ok; });
     expect((await h({ url: `${P}/api/config`, headers: { authorization: "Bearer utv_x" } })).status).toBe(200);
-    expect(seen).toEqual(["tv.weedy.dpdns.org", "ultratv-config.khalilbenaz.workers.dev", BACKUP_HOST]);
+    expect(seen).toEqual(["tv.weedy.dpdns.org", LEGACY_HOST, BACKUP_HOST]);
   });
 
   it("5xx du principal : le secours répond ; un 4xx du principal est rendu tel quel", async () => {

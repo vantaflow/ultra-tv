@@ -17,6 +17,8 @@ export default defineConfig({
   base: "./",
   define: {
     "import.meta.env.VITE_APP_VERSION": JSON.stringify(pkg.version),
+    // Ancienne adresse du Worker (repli) : secret GitHub LEGACY_WORKER_HOST. Absente : hôte « .invalid », jamais joignable.
+    "import.meta.env.VITE_LEGACY_WORKER_HOST": JSON.stringify(process.env.LEGACY_WORKER_HOST?.trim().toLowerCase() || "legacy-worker.invalid"),
     // « 1 » seulement pour les rendus de contrôle (scripts/screens.mjs) : sinon le chargeur de données fictives est éliminé du build.
     "import.meta.env.VITE_DEMO": JSON.stringify(process.env.VITE_DEMO === "1" ? "1" : ""),
     // « 1 » dans le paquet TV (tizen/, webos/) : le code peut adapter l'interface si besoin.

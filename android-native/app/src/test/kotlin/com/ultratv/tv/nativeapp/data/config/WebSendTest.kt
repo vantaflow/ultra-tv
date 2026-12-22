@@ -216,7 +216,7 @@ class AnonPingPlanTest {
 }
 
 class SiteAddressTest {
-    private val api = listOf("https://tv.weedy.dpdns.org", "https://tv.weedy.dpdns.org/", "https://ultratv-config.khalilbenaz.workers.dev")
+    private val api = listOf("https://tv.weedy.dpdns.org", "https://tv.weedy.dpdns.org/", "https://${WorkerFallbackLogic.LEGACY_HOST}")
 
     @org.junit.Test fun `envoi et appairage pointent vers le site quand l'API est la notre`() {
         for (b in api) {

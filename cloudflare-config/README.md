@@ -4,7 +4,7 @@ Un Worker Cloudflare qui laisse l'utilisateur gérer ses fournisseurs IPTV depui
 navigateur et les faire récupérer par la TV. Version 2 : **aucune lecture anonyme,
 aucun secret partagé dans l'APK**.
 
-Site : **<https://ultratv.dpdns.org>** (tableau de bord, `/apk`, `/envoyer`, `/download/*`, `/donate`) ; API des applis : `tv.weedy.dpdns.org` (ses pages redirigent vers le site). L'ancienne adresse `ultratv-config.khalilbenaz.workers.dev` reste active (même Worker, mêmes jetons) ; les applis basculent automatiquement de l'une à l'autre si une est injoignable. Les cookies de session sont liés à l'hôte : une reconnexion est nécessaire une fois sur le nouveau domaine. Trakt : ajouter `https://tv.weedy.dpdns.org/trakt/callback` aux adresses de retour de l'application Trakt.
+Site : **<https://ultratv.dpdns.org>** (tableau de bord, `/apk`, `/envoyer`, `/download/*`, `/donate`) ; API des applis : `tv.weedy.dpdns.org` (ses pages redirigent vers le site). L'ancienne adresse `workers.dev` (secret `LEGACY_WORKER_HOST`) reste active (même Worker, mêmes jetons) ; les applis basculent automatiquement de l'une à l'autre si une est injoignable. Les cookies de session sont liés à l'hôte : une reconnexion est nécessaire une fois sur le nouveau domaine. Trakt : ajouter `https://tv.weedy.dpdns.org/trakt/callback` aux adresses de retour de l'application Trakt.
 
 ```
 cloudflare-config/
