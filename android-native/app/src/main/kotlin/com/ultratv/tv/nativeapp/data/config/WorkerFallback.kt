@@ -11,7 +11,8 @@ import java.io.IOException
  */
 object WorkerFallbackLogic {
     const val PRIMARY_HOST = "tv.weedy.dpdns.org"
-    const val LEGACY_HOST = "ultratv-config.ancien-compte.workers.dev"
+    /** Ancienne adresse, fournie au build (secret LEGACY_WORKER_HOST). */
+    const val LEGACY_HOST = com.ultratv.tv.nativeapp.BuildConfig.LEGACY_WORKER_HOST
     /** Site (tableau de bord, appairage par QR) : distinct de l'adresse de l'API, qui reste [PRIMARY_HOST]. */
     const val SITE_HOST = "ultratv.dpdns.org"
 

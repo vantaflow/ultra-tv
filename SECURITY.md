@@ -16,7 +16,7 @@ TV box + your Cloudflare Worker), so the primary threats are:
 ## Already in place
 
 - **Network security config** pins TLS for `github.com`,
-  `api.github.com`, `githubusercontent.com`, `*.ancien-compte.workers.dev` and `*.weedy.dpdns.org` (the Worker's API address; the site itself is `ultratv.dpdns.org`),
+  `api.github.com`, `githubusercontent.com` and `*.weedy.dpdns.org` (the Worker's API address; the site itself is `ultratv.dpdns.org`),
   so the update channel and telemetry endpoints can't be downgraded.
 - **Backup encryption** (AES-GCM + PBKDF2-SHA256, 120 k iterations, 256-bit
   key) — opt-in via a password field in Settings. Plain exports are still

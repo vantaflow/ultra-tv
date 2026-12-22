@@ -66,6 +66,7 @@ tag = "v1"
 new_sqlite_classes = ["Guard"]
 
 # SECRETS (jamais dans ce fichier) — `wrangler secret put <NOM>` :
+#   LEGACY_WORKER_HOST  ancienne adresse workers.dev du Worker (nom d'hôte seul) : À POSER AVANT de déployer (retour Trakt, redirections)
 #   SESSION_SECRET      signature des cookies de session (>= 32 caractères)
 #   PROVIDER_ENC_KEY    clé AES-256 en base64 (openssl rand -base64 32)
 #   OPS_TOKEN           mot de passe des tableaux de bord /crashes et /logs

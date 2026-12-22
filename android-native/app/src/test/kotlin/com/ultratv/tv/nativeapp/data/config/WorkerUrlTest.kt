@@ -32,7 +32,7 @@ class WorkerUrlTest {
     }
 
     private val newUrl = "https://tv.weedy.dpdns.org"
-    private val oldUrl = "https://ultratv-config.ancien-compte.workers.dev"
+    private val oldUrl = "https://${WorkerFallbackLogic.LEGACY_HOST}"
 
     @Test fun `resolve - vide ou ancien defaut donne le nouveau defaut`() {
         assertEquals(newUrl, WorkerUrl.resolve("", newUrl))
@@ -51,7 +51,7 @@ class WorkerUrlTest {
 class SiteBaseTest {
     @org.junit.Test fun nosAdressesApi_affichentLeSite_autoHebergeInchange() {
         org.junit.Assert.assertEquals("https://ultratv.dpdns.org", WorkerFallbackLogic.siteBase("https://tv.weedy.dpdns.org"))
-        org.junit.Assert.assertEquals("https://ultratv.dpdns.org", WorkerFallbackLogic.siteBase("https://ultratv-config.ancien-compte.workers.dev/"))
+        org.junit.Assert.assertEquals("https://ultratv.dpdns.org", WorkerFallbackLogic.siteBase("https://${WorkerFallbackLogic.LEGACY_HOST}/"))
         org.junit.Assert.assertEquals("https://mon-worker.example", WorkerFallbackLogic.siteBase("https://mon-worker.example"))
     }
 }

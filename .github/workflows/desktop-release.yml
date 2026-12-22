@@ -19,6 +19,10 @@ concurrency:
   group: desktop-release-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  # Ancienne adresse du Worker (repli), injectée au build.
+  LEGACY_WORKER_HOST: ${{ secrets.LEGACY_WORKER_HOST }}
+
 jobs:
   # ffmpeg minimal LGPL (lecture http(s)/HLS/MKV/MP4/TS, audio → AAC, sortie MPEG-TS) pour la conversion audio du
   # bureau : Windows en compilation croisée mingw-w64 (TLS Schannel), Linux natif (TLS OpenSSL 3). macOS : ffmpeg du système.
@@ -139,6 +143,12 @@ jobs:
             echo "::error::Le tag '$TAG' ne correspond pas a electron/package.json ('$EXPECTED')."
             exit 1
           fi
+
+      - name: Vérifier l'ancienne adresse du Worker
+        if: startsWith(github.ref, 'refs/tags/')
+        working-directory: ${{ github.workspace }}
+        run: |
+          if [ -z "$LEGACY_WORKER_HOST" ]; then echo "::error::Secret LEGACY_WORKER_HOST absent : version publiée sans adresse de repli."; exit 1; fi
 
       - name: Web - install
         working-directory: web

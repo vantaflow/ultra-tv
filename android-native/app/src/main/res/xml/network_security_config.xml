@@ -17,7 +17,6 @@
         <domain includeSubdomains="true">github.com</domain>
         <domain includeSubdomains="true">githubusercontent.com</domain>
         <domain includeSubdomains="true">api.github.com</domain>
-        <domain includeSubdomains="true">ancien-compte.workers.dev</domain>
         <domain includeSubdomains="true">weedy.dpdns.org</domain>
     </domain-config>
 </network-security-config>

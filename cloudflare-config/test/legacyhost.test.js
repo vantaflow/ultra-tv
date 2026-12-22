@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { legacyDecision } from "../src/legacyhost.js";
+import { LEGACY_HOST, legacyDecision } from "../src/legacyhost.js";
 
-const OLD = "https://ultratv-config.ancien-compte.workers.dev";
+const OLD = `https://${LEGACY_HOST}`;
 const NEW = "https://ultratv.dpdns.org";
 const API = "https://tv.weedy.dpdns.org";
 
@@ -36,6 +36,6 @@ describe("tv.weedy.dpdns.org : adresse API, pages vers le site principal", () =>
 describe("SITE_HOST non défini : tv.weedy reste le site", () => {
   it("aucune redirection de tv.weedy, workers.dev redirige vers tv.weedy", () => {
     expect(legacyDecision("GET", "https://tv.weedy.dpdns.org/login", "tv.weedy.dpdns.org").kind).toBe("serve");
-    expect(legacyDecision("GET", "https://ultratv-config.ancien-compte.workers.dev/login", "tv.weedy.dpdns.org")).toEqual({ kind: "redirect", to: "https://tv.weedy.dpdns.org/login", status: 302 });
+    expect(legacyDecision("GET", `https://${LEGACY_HOST}/login`, "tv.weedy.dpdns.org")).toEqual({ kind: "redirect", to: "https://tv.weedy.dpdns.org/login", status: 302 });
   });
 });

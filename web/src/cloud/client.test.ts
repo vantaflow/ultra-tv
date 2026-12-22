@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import {
-  InvalidFieldError, NotFoundError, DEFAULT_WORKER, alternateHost, resetFallbackMemory, resolveWorker, withFallback, renameDevice, TokenRejectedError, fetchConfig, groupPairingCode, normalizeWorkerUrl,
+  InvalidFieldError, LEGACY_HOST, NotFoundError, DEFAULT_WORKER, alternateHost, resetFallbackMemory, resolveWorker, withFallback, renameDevice, TokenRejectedError, fetchConfig, groupPairingCode, normalizeWorkerUrl,
   pollPairing, putProvider, rotateToken, runPairing, setCloudHttp, startPairing, type PairingEvent,
 } from "./client";
 import { startFakeWorker, type FakeWorker } from "./fakeWorker";
@@ -18,7 +18,7 @@ beforeEach(() => { w.state.rejectToken = false; w.state.hasPushEndpoint = true; 
 
 describe("normalizeWorkerUrl", () => {
   it("exige HTTPS (HTTP seulement en boucle locale si autorisé)", () => {
-    expect(normalizeWorkerUrl("https://ultratv-config.ancien-compte.workers.dev/")).toBe("https://ultratv-config.ancien-compte.workers.dev");
+    expect(normalizeWorkerUrl(`https://${LEGACY_HOST}/`)).toBe(`https://${LEGACY_HOST}`);
     expect(normalizeWorkerUrl("http://example.com")).toBeNull();
     expect(normalizeWorkerUrl("http://127.0.0.1:8787")).toBeNull();
     expect(normalizeWorkerUrl("http://127.0.0.1:8787", true)).toBe("http://127.0.0.1:8787");
@@ -117,7 +117,7 @@ describe("envoi d'un fournisseur", () => {
 });
 
 describe("adresse du Worker : défaut et repli", () => {
-  const P = "https://tv.weedy.dpdns.org", L = "https://ultratv-config.ancien-compte.workers.dev";
+  const P = "https://tv.weedy.dpdns.org", L = `https://${LEGACY_HOST}`;
   const ok = { status: 200, text: "{}", retryAfter: "", etag: "" };
 
   it("resolveWorker : vide ou ancien défaut = nouveau défaut ; valeur perso conservée", () => {
@@ -129,8 +129,8 @@ describe("adresse du Worker : défaut et repli", () => {
   });
 
   it("alternateHost : seulement les deux hôtes du Worker", () => {
-    expect(alternateHost("tv.weedy.dpdns.org")).toBe("ultratv-config.ancien-compte.workers.dev");
-    expect(alternateHost("ultratv-config.ancien-compte.workers.dev")).toBe("tv.weedy.dpdns.org");
+    expect(alternateHost("tv.weedy.dpdns.org")).toBe(LEGACY_HOST);
+    expect(alternateHost(LEGACY_HOST)).toBe("tv.weedy.dpdns.org");
     expect(alternateHost("example.com")).toBeNull();
   });
 
@@ -140,7 +140,7 @@ describe("adresse du Worker : défaut et repli", () => {
     const h = withFallback(async (r) => { seen.push(new URL(r.url).host); if (r.url.includes("tv.weedy")) throw new TypeError("fetch failed"); return ok; });
     await h({ url: `${P}/api/config?x=1`, method: "POST", body: "b" });
     await h({ url: `${P}/api/config` });
-    expect(seen).toEqual(["tv.weedy.dpdns.org", "ultratv-config.ancien-compte.workers.dev", "ultratv-config.ancien-compte.workers.dev"]);
+    expect(seen).toEqual(["tv.weedy.dpdns.org", LEGACY_HOST, LEGACY_HOST]);
     resetFallbackMemory();
   });
 
@@ -161,7 +161,7 @@ import { siteHost } from "./client";
 describe("siteHost", () => {
   it("nos adresses d'API affichent le site, un Worker auto-hébergé garde la sienne", () => {
     expect(siteHost("https://tv.weedy.dpdns.org")).toBe("ultratv.dpdns.org");
-    expect(siteHost("https://ultratv-config.ancien-compte.workers.dev/")).toBe("ultratv.dpdns.org");
+    expect(siteHost(`https://${LEGACY_HOST}/`)).toBe("ultratv.dpdns.org");
     expect(siteHost("https://mon-worker.example")).toBe("mon-worker.example");
   });
 });

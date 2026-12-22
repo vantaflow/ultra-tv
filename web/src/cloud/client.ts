@@ -16,7 +16,8 @@ import { bridge } from "@/net/transport";
 import { BackupBreaker, backupAccepted, backupEligible, isOutageStatus, toBackupUrl } from "./backup";
 
 export const PRIMARY_HOST = "tv.weedy.dpdns.org";
-export const LEGACY_HOST = "ultratv-config.ancien-compte.workers.dev";
+/** Ancienne adresse, fournie au build (secret LEGACY_WORKER_HOST, voir vite.config.ts). */
+export const LEGACY_HOST = String(import.meta.env.VITE_LEGACY_WORKER_HOST);
 export const DEFAULT_WORKER = `https://${PRIMARY_HOST}`;
 const LEGACY_WORKER = `https://${LEGACY_HOST}`;
 
@@ -639,7 +640,7 @@ export async function sportsDataGet(base: string, token: string, path: string): 
  *  auto-hébergé garde la sienne. */
 export function siteHost(worker: string): string {
   const host = worker.replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase();
-  return host === "tv.weedy.dpdns.org" || host === "ultratv-config.ancien-compte.workers.dev" ? "ultratv.dpdns.org" : host;
+  return host === PRIMARY_HOST || host === LEGACY_HOST ? "ultratv.dpdns.org" : host;
 }
 
 // ---------------- Reprise de la lecture d'un appareil à l'autre ----------------
