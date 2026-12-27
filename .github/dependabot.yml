@@ -12,6 +12,12 @@ updates:
       android-mineures: { patterns: ["*"], update-types: ["minor", "patch"] }
       # Les versions majeures arrivent à part : elles demandent souvent d'adapter le code.
       android-majeures: { patterns: ["*"], update-types: ["major"] }
+    ignore:
+      # Kotlin reste en 2.4.x tant que Hilt ne lit pas les métadonnées de Kotlin 2.5 : la 2.61 (décembre 2026) s'arrête à
+      # 2.4.0 (« Provided Metadata instance has version 2.5.0 ») et fait échouer tout le groupe (#351).
+      # Retirer cette exclusion quand une version de Hilt annonce la prise en charge de Kotlin 2.5.
+      - dependency-name: "org.jetbrains.kotlin*"
+        versions: [">=2.5.0"]
   - package-ecosystem: npm
     directory: /web
     schedule: { interval: weekly, day: monday }
