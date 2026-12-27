@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 Chaque version Android peut finir par une sous-section `### In English` : quelques puces courtes en anglais, reprises en tête des notes de la release GitHub (« English summary ») par `.github/release-notes.sh` ; le reste de la section y figure en français. Uniquement des puces sous ce titre, sans autre sous-titre.
 
+## [Non publié] (bureau et web)
+
+### Corrigé
+- Les mentions RAW, HEVC, HDR, 50/60 FPS, LQ et BACKUP étaient retirées du nom des chaînes sans être affichées : les versions d'une même chaîne se confondaient. Elles sont affichées à côté de la qualité dans le Direct, les Favoris, la Recherche et le lecteur, comme sur Android (#343).
+
 ## [1.3.86] — 2026-12-05 (Android)
 
 ### Amélioré

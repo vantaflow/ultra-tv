@@ -5,7 +5,7 @@ import { viewOf } from "@/state/channelView";
 export const channelTarget = (s: Source, c: ChannelRow): PlayTarget => ({
   kind: "live", sourceId: s.id!, cid: s.cid, refId: c.streamId, title: c.display, image: c.logo, url: c.url, protectedStream: !!c.drm,
   // Numéro AFFICHÉ pour le profil courant (chaînes qu'il masque déduites de la numérotation de sa catégorie).
-  channel: { ord: c.ord, catExt: c.catExt, num: viewOf(s.id).num(c), epg: c.epg, archive: !!c.archive, q: c.q, logo: c.logo },
+  channel: { ord: c.ord, catExt: c.catExt, num: viewOf(s.id).num(c), epg: c.epg, archive: !!c.archive, q: c.q, flags: c.flags, logo: c.logo },
 });
 
 export const movieTarget = (s: Source, m: Pick<MovieRow, "streamId" | "title" | "poster" | "ext"> & { url?: string }, startAt?: number): PlayTarget => ({

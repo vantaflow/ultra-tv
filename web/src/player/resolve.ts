@@ -25,7 +25,7 @@ export interface PlayTarget {
   image?: string | null;
   ext?: string;
   /** Direct : position dans le catalogue et métadonnées. */
-  channel?: { ord: number; catExt: string | null; num: number; epg: string | null; archive: boolean; q: number; logo: string | null };
+  channel?: { ord: number; catExt: string | null; num: number; epg: string | null; archive: boolean; q: number; flags?: number; logo: string | null };
   /** M3U : URL de flux de la playlist. */
   url?: string;
   /** Flux protégé (DRM) : jamais lu sur ordinateur. */

@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { qualityLabel } from "@/lib/channelName";
+import { flagsLabel, qualityLabel } from "@/lib/channelName";
 import { useT } from "@/i18n";
 import { useUi } from "@/state/ui";
 import { timeLabel } from "@/state/prefs";
@@ -14,9 +14,15 @@ export function Toasts() {
   );
 }
 
-export function QBadge({ q }: { q: number }) {
-  if (q < 1) return null;
-  return <span className={`qbadge q${Math.min(q, 4)}`}>{qualityLabel(q)}</span>;
+/** Qualité + mentions techniques (« RAW », « HEVC »…) : ce qui différencie les versions d'une même chaîne, le nom affiché ne les portant plus. */
+export function QBadge({ q, flags }: { q: number; flags?: number }) {
+  const extra = flagsLabel(flags);
+  return (
+    <>
+      {extra && <span className="ftag">{extra}</span>}
+      {q >= 1 && <span className={`qbadge q${Math.min(q, 4)}`}>{qualityLabel(q)}</span>}
+    </>
+  );
 }
 
 export function Modal({ title, children, onClose, wide, foot }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean; foot?: ReactNode }) {
