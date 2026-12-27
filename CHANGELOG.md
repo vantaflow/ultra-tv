@@ -4,7 +4,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 Chaque version Android peut finir par une sous-section `### In English` : quelques puces courtes en anglais, reprises en tête des notes de la release GitHub (« English summary ») par `.github/release-notes.sh` ; le reste de la section y figure en français. Uniquement des puces sous ce titre, sans autre sous-titre.
 
-## [Non publié] (Android)
+## [1.3.87] — 2026-12-27 (Android)
 
 ### Ajouté
 - Réglages › Affichage › « Rubriques du menu latéral » (TV et tablette) : masquer les entrées dont on ne se sert pas. Accueil et Réglages restent toujours visibles (#347).
@@ -19,6 +19,12 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 - Guide : l'onglet « après-demain » était proposé alors que l'appli n'en gardait jamais les programmes. Le guide ne propose plus que les jours téléchargés (#341).
 - Le guide complémentaire ne remplissait que les prochaines 24 h. Il couvre maintenant les mêmes jours que le guide de la source (#341).
 - Un épisode vu en entier ne pouvait plus être revu : il reprenait à sa toute fin et passait aussitôt au suivant. Un film ou un épisode terminé repart maintenant du début (#342).
+
+### In English
+- Finished episodes and movies start over instead of jumping to the next one. Long-press a started episode to resume, start over or download.
+- TV guide: choose 24 h, 3 days or 7 days ahead (Settings › Sync).
+- New display options: hide side menu items, group a channel's qualities, Live categories in a column on tablets.
+- Switch channel quality inside the player. Server addresses are accepted without http://.
 
 ## [Non publié] (bureau et web)
 
