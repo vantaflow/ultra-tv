@@ -15,6 +15,7 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 - Réglages › Synchronisation › « Étendue du guide » : normale (24 h), 3 jours ou 7 jours à venir. « 7 jours » garde aussi jusqu'à 15 jours passés pour les chaînes avec replay (#341).
 
 ### Corrigé
+- Ajout d'une source Xtream, M3U ou Stalker : une adresse saisie sans « http:// » est complétée au lieu d'être refusée, comme sur le bureau (#353).
 - Guide : l'onglet « après-demain » était proposé alors que l'appli n'en gardait jamais les programmes. Le guide ne propose plus que les jours téléchargés (#341).
 - Le guide complémentaire ne remplissait que les prochaines 24 h. Il couvre maintenant les mêmes jours que le guide de la source (#341).
 - Un épisode vu en entier ne pouvait plus être revu : il reprenait à sa toute fin et passait aussitôt au suivant. Un film ou un épisode terminé repart maintenant du début (#342).
