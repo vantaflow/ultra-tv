@@ -249,7 +249,7 @@ fun SimpleSeriesDetailScreen(seriesId: Long, onPlayEpisode: (url: String, title:
         var season by remember(series.id) { mutableStateOf<Int?>(null) }
         val active = com.ultratv.tv.nativeapp.ui.detail.activeSeasonOf(seasons, season, target?.season)
         val seasonEps = remember(eps, active) { eps.filter { it.season == active } }
-        val play: (EpisodeEntity) -> Unit = { ep -> vm.playEpisode(series.name, series.remoteId, series.providerId, ep, onPlayEpisode) }
+        val play: (EpisodeEntity) -> Unit = { ep -> vm.playEpisode(series.name, series.remoteId, series.providerId, ep, onReady = onPlayEpisode) }
         val first = remember { FocusRequester() }
         var hasFocus by remember { mutableStateOf(false) }
         RequestInitialFocus(first, hasFocus = { hasFocus }, key = target?.id)
