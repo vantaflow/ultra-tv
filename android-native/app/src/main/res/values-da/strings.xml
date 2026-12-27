@@ -1924,4 +1924,8 @@
     <string name="live_cats_side_hint">Lodret liste til venstre i stedet for mærkerne øverst</string>
     <string name="group_variants">Gruppér kanalens kvaliteter</string>
     <string name="group_variants_hint">Én linje pr. kanal i hver kategori. Vælg en anden kvalitet i afspilleren eller med et langt tryk.</string>
+    <string name="guide_span">Guidens længde</string>
+    <string name="guide_span_hint">Flere dage tager længere tid at hente og fylder mere. “7 dage” gemmer også op til 15 tidligere dage for kanaler med arkiv.</string>
+    <string name="guide_span_normal">Normal (24 t)</string>
+    <string name="guide_span_days">%1$s dage</string>
 </resources>

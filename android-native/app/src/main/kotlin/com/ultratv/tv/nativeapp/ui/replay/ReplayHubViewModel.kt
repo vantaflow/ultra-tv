@@ -78,7 +78,10 @@ class ReplayHubViewModel @Inject constructor(
     private val replay: ReplayService,
     private val zapQueue: LivePlaybackQueue,
     private val playback: PlaybackContext,
+    prefs: com.ultratv.tv.nativeapp.data.prefs.UserPreferencesStore,
 ) : ViewModel() {
+    /** Jours passés gardés selon l'étendue du guide (#341). */
+    private val pastCap = prefs.flow.map { com.ultratv.tv.nativeapp.data.repo.GuideSpan.parse(it.guideSpan).pastDays }.distinctUntilChanged()
     private val pid = provider.observeProviders().map { ps -> (ps.firstOrNull { it.active } ?: ps.firstOrNull())?.id }.distinctUntilChanged()
     // Relu au début et à la fin de chaque synchro (jamais à chaque lot inséré).
     private val idle = syncBus.status.map { it == null }.distinctUntilChanged()
@@ -136,13 +139,14 @@ class ReplayHubViewModel @Inject constructor(
     fun clearChannel() { _channelId.value = null }
     fun selectDay(offset: Int) { _day.value = offset }
 
-    val channel: StateFlow<ReplayChannelState> = combine(_channelId, _day, base, unlockRev) { id, d, b, _ -> Triple(id, d, b) }
-        .mapLatest { (id, d, b) ->
+    val channel: StateFlow<ReplayChannelState> = combine(combine(_channelId, _day, base, unlockRev) { id, d, b, _ -> Triple(id, d, b) }, pastCap) { t, cap -> t to cap }
+        .mapLatest { (t, cap) ->
+            val (id, d, b) = t
             val c = id?.let { cid -> b?.visible?.firstOrNull { it.id == cid } } ?: return@mapLatest ReplayChannelState()
             // Chaîne verrouillée (code jamais saisi pendant cette visite) : rien n'est montré.
             if (needsPin(c)) return@mapLatest ReplayChannelState()
             val now = System.currentTimeMillis()
-            val days = ReplayRubric.days(c.catchupDays, now)
+            val days = ReplayRubric.days(c.catchupDays, now, pastCap = cap)
             val day = days.firstOrNull { it.offset == d } ?: days.firstOrNull() ?: return@mapLatest ReplayChannelState(c)
             val progs: List<EpgEntity> = runCatching { epgDao.forChannelInRange(c.id, day.startMs, day.endMs) }.getOrDefault(emptyList())
             ReplayChannelState(c, days, day.offset, ReplayRubric.rows(c, progs, day, now))

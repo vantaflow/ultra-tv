@@ -140,6 +140,9 @@ import com.ultratv.tv.nativeapp.i18n.shortcutsTitle
 import com.ultratv.tv.nativeapp.i18n.menuItemsTitle
 import com.ultratv.tv.nativeapp.i18n.groupVariants
 import com.ultratv.tv.nativeapp.i18n.groupVariantsHint
+import com.ultratv.tv.nativeapp.i18n.guideSpanHint
+import com.ultratv.tv.nativeapp.i18n.guideSpanName
+import com.ultratv.tv.nativeapp.i18n.guideSpanTitle
 import com.ultratv.tv.nativeapp.i18n.liveCatsSide
 import com.ultratv.tv.nativeapp.i18n.liveCatsSideHint
 import com.ultratv.tv.nativeapp.i18n.setDescDisplay
@@ -781,21 +784,25 @@ private fun SyncPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, onNav
     // Synchronisation technique (contenus synchronisés, guide supplémentaire, Wi-Fi seul) : masquée au niveau Simple,
     // sauf un réglage modifié.
     fun adv(r: AdvancedRow) = AdvancedSettings.visible(p, r)
+    val span = com.ultratv.tv.nativeapp.data.repo.GuideSpan.parse(p.guideSpan)
+    var spanOpen by remember { mutableStateOf(false) }
     val parts = listOf(AdvancedRow.SYNC_LIVE, AdvancedRow.SYNC_EPG, AdvancedRow.SYNC_VOD, AdvancedRow.SYNC_SERIES, AdvancedRow.EXTRA_GUIDE)
     if (parts.any { adv(it) }) GroupLabel(D.contentToSync)
     if (parts.any { adv(it) }) SettingsCard {
         val ttl = com.ultratv.tv.nativeapp.data.sync.SyncPolicy.ttl(p.syncIntervalHours)
         val live = "${D.channels(counts.live)} · ${D.everyHours((ttl.liveMs / 3_600_000L).toInt())}"
         if (adv(AdvancedRow.SYNC_LIVE)) ContentRow(Icons.Live, D.liveTv, live, p.syncLive) { if (!it) purgeFor = "live" else panes.setPart("live", true, false) }
-        if (adv(AdvancedRow.SYNC_EPG)) ContentRow(Icons.Guide, D.stepGuide, D.guideWindow(2, 24) + " · " + D.everyNight, p.syncEpg) { panes.setPart("epg", it, false) }
+        if (adv(AdvancedRow.SYNC_EPG)) ContentRow(Icons.Guide, D.stepGuide, (if (span == com.ultratv.tv.nativeapp.data.repo.GuideSpan.NORMAL) D.guideWindow(2, 24) else D.guideSpanName(span)) + " · " + D.everyNight, p.syncEpg) { panes.setPart("epg", it, false) }
         if (p.syncEpg && adv(AdvancedRow.EXTRA_GUIDE)) PrefRow(D.extraGuide, extraLabel, hint = D.extraGuideHint) { extraOpen = true }
         if (adv(AdvancedRow.SYNC_VOD)) ContentRow(Icons.Movies, D.stepMovies, D.moviesOf(counts.movies) + " · " + D.everyDay, p.syncVod) { if (!it) purgeFor = "vod" else panes.setPart("vod", true, false) }
         if (adv(AdvancedRow.SYNC_SERIES)) ContentRow(Icons.Series, D.stepSeries, D.seriesOf(counts.series) + " · " + D.everyDay, p.syncSeries) { if (!it) purgeFor = "series" else panes.setPart("series", true, false) }
     }
     SettingsCard {
+        if (p.syncEpg) PrefRow(D.guideSpanTitle, D.guideSpanName(span), hint = D.guideSpanHint) { spanOpen = true }
         if (adv(AdvancedRow.SYNC_UNMETERED)) SwitchPrefRow(D.wifiOnly, p.syncUnmeteredOnly) { panes.setUnmetered(it) }
         PrefRow(D.manageCategories, activeDisabledText(D, totals.enabled, totals.disabled)) { onNavigate("categories") }
     }
+    if (spanOpen) ChoiceDialog(D.guideSpanTitle, com.ultratv.tv.nativeapp.data.repo.GuideSpan.entries.map { it to D.guideSpanName(it) }, span, { panes.setGuideSpan(it); spanOpen = false }, { spanOpen = false })
     if (extraOpen) ChoiceDialog(
         D.extraGuide,
         listOf("" to D.extraGuideOff) + com.ultratv.tv.nativeapp.data.xmltv.ExtraEpg.OPTIONS + (CUSTOM_GUIDE_KEY to D.guideCustomOption),

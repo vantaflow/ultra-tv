@@ -2178,4 +2178,8 @@
     <string name="live_cats_side_hint">قائمة عمودية على الجانب بدلًا من الشارات في الأعلى</string>
     <string name="group_variants">تجميع جودات القناة</string>
     <string name="group_variants_hint">سطر واحد لكل قناة في كل فئة. اختر جودة أخرى من المشغّل أو بالضغط المطوّل.</string>
+    <string name="guide_span">مدة الدليل</string>
+    <string name="guide_span_hint">المزيد من الأيام يعني تنزيلًا أطول ومساحة أكبر. يحتفظ خيار 7 أيام أيضًا بما يصل إلى 15 يومًا سابقًا للقنوات التي تدعم الإعادة.</string>
+    <string name="guide_span_normal">عادي (24 ساعة)</string>
+    <string name="guide_span_days">%1$s أيام</string>
 </resources>

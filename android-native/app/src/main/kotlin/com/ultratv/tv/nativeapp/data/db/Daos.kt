@@ -1336,9 +1336,9 @@ interface EpgDao {
      */
     @Query("""
         DELETE FROM epg WHERE endMs < :cutoffMs AND endMs < :nowMs - ${com.ultratv.tv.nativeapp.data.repo.EpgRetention.DAY_MS} *
-        COALESCE((SELECT MAX(0, MIN(c.catchupDays, ${com.ultratv.tv.nativeapp.data.repo.EpgRetention.MAX_ARCHIVE_DAYS})) FROM channel c WHERE c.id = epg.channelId), 0)
+        COALESCE((SELECT MAX(0, MIN(c.catchupDays, :pastCap)) FROM channel c WHERE c.id = epg.channelId), 0)
     """)
-    suspend fun deletePast(cutoffMs: Long, nowMs: Long): Int
+    suspend fun deletePast(cutoffMs: Long, nowMs: Long, pastCap: Int = com.ultratv.tv.nativeapp.data.repo.EpgRetention.MAX_ARCHIVE_DAYS): Int
 
     @Query("SELECT * FROM epg WHERE channelId IN (:channelIds) AND endMs >= :nowMs AND startMs <= :windowEndMs ORDER BY startMs")
     suspend fun rangeForChannels(channelIds: List<Long>, nowMs: Long, windowEndMs: Long): List<EpgEntity>

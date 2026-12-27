@@ -1905,4 +1905,8 @@
     <string name="live_cats_side_hint">Danh sách dọc bên trái thay cho các nhãn phía trên</string>
     <string name="group_variants">Gộp các chất lượng của kênh</string>
     <string name="group_variants_hint">Mỗi kênh một dòng trong từng danh mục. Chọn chất lượng khác trong trình phát hoặc bằng cách nhấn giữ.</string>
+    <string name="guide_span">Số ngày của lịch phát</string>
+    <string name="guide_span_hint">Nhiều ngày hơn sẽ tải lâu hơn và tốn dung lượng hơn. “7 ngày” còn giữ tối đa 15 ngày trước cho các kênh có xem lại.</string>
+    <string name="guide_span_normal">Bình thường (24 giờ)</string>
+    <string name="guide_span_days">%1$s ngày</string>
 </resources>

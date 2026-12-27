@@ -61,9 +61,9 @@ object ReplayRubric {
         return inCat.ifEmpty { channels }
     }
 
-    /** Jours proposés : aujourd'hui, hier… tant que le jour recoupe la fenêtre d'archive (bornée à 7 jours). */
-    fun days(catchupDays: Int, nowMs: Long, zone: TimeZone = TimeZone.getDefault()): List<ReplayDay> {
-        val archive = EpgRetention.archiveDays(catchupDays)
+    /** Jours proposés : aujourd'hui, hier… tant que le jour recoupe la fenêtre d'archive (bornée à [pastCap] jours). */
+    fun days(catchupDays: Int, nowMs: Long, zone: TimeZone = TimeZone.getDefault(), pastCap: Int = EpgRetention.MAX_ARCHIVE_DAYS): List<ReplayDay> {
+        val archive = EpgRetention.archiveDays(catchupDays, pastCap)
         if (archive <= 0) return emptyList()
         val earliest = nowMs - archive * EpgRetention.DAY_MS
         val out = ArrayList<ReplayDay>(archive + 1)

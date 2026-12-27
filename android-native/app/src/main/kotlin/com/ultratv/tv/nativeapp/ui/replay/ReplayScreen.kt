@@ -180,7 +180,8 @@ internal fun replayDayLabel(D: DesignStrings, day: ReplayDay): String = when (da
 
 private fun channelKey(c: ChannelEntity) = "${c.providerId}:${c.remoteId}"
 
-private fun archiveDaysOf(c: ChannelEntity) = EpgRetention.archiveDays(c.catchupDays)
+@Composable
+private fun archiveDaysOf(c: ChannelEntity) = EpgRetention.archiveDays(c.catchupDays, com.ultratv.tv.nativeapp.ui.guide.LocalGuideSpan.current.pastDays)
 
 private fun categoryOptions(D: DesignStrings, st: ReplayHubState): List<Pair<String, String>> =
     listOf(ReplayRubric.ALL to D.replayAllChannels) + st.categories.map { it.id to ((if (it.locked) "🔒 " else "") + it.name + "  (" + it.count + ")") }

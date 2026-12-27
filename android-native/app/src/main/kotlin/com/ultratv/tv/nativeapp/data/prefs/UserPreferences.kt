@@ -90,6 +90,8 @@ data class UserPrefs(
     val liveCatsSide: Boolean = false,
     /** Direct : une seule ligne par chaîne dans une catégorie, les autres qualités dans son menu et dans le lecteur. Local à l'appareil. */
     val groupVariants: Boolean = false,
+    /** Étendue du guide (GuideSpan) : "normal", "3" ou "7". Local à l'appareil (place et débit de chacun). */
+    val guideSpan: String = "normal",
     /** Guide complémentaire (XMLTV) pour les chaînes que la source ne couvre pas : URL, "" = désactivé. */
     val extraEpg: String = com.ultratv.tv.nativeapp.data.xmltv.ExtraEpg.DEFAULT,
     /** Le guide complémentaire a été choisi par l'utilisateur (clé enregistrée) : faux = valeur par défaut jamais touchée. */
@@ -253,6 +255,7 @@ class UserPreferencesStore @Inject constructor(
         val hiddenMenu = stringPreferencesKey("hidden_menu")
         val liveCatsSide = booleanPreferencesKey("live_cats_side")
         val groupVariants = booleanPreferencesKey("group_variants")
+        val guideSpan = stringPreferencesKey("guide_span")
         val extraEpg = stringPreferencesKey("extra_epg")
         val configPassword = stringPreferencesKey("config_password")
         val telemetry = booleanPreferencesKey("telemetry_enabled")
@@ -337,6 +340,7 @@ class UserPreferencesStore @Inject constructor(
             hiddenMenu = p[Keys.hiddenMenu] ?: "",
             liveCatsSide = p[Keys.liveCatsSide] ?: false,
             groupVariants = p[Keys.groupVariants] ?: false,
+            guideSpan = p[Keys.guideSpan] ?: "normal",
             extraEpg = p[Keys.extraEpg] ?: com.ultratv.tv.nativeapp.data.xmltv.ExtraEpg.DEFAULT,
             extraEpgChosen = p[Keys.extraEpg] != null,
             configPassword = p[Keys.configPassword] ?: "",
@@ -407,6 +411,7 @@ class UserPreferencesStore @Inject constructor(
     suspend fun setHiddenMenu(routes: Set<String>) = update { it[Keys.hiddenMenu] = routes.joinToString(",") }
     suspend fun setLiveCatsSide(on: Boolean) = update { it[Keys.liveCatsSide] = on }
     suspend fun setGroupVariants(on: Boolean) = update { it[Keys.groupVariants] = on }
+    suspend fun setGuideSpan(key: String) = update { it[Keys.guideSpan] = key }
     suspend fun setTimeFormat(key: String) = update { it[Keys.timeFormat] = com.ultratv.tv.nativeapp.ui.common.TimeFormatPref.parse(key).key }
     suspend fun setExtraEpg(url: String) = update { it[Keys.extraEpg] = url }
     suspend fun setConfigPassword(pwd: String) = update { it[Keys.configPassword] = pwd }

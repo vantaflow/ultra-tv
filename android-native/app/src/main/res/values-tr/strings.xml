@@ -1894,4 +1894,8 @@
     <string name="live_cats_side_hint">Üstteki etiketler yerine solda dikey liste</string>
     <string name="group_variants">Kanal kalitelerini grupla</string>
     <string name="group_variants_hint">Her kategoride kanal başına tek satır. Başka kaliteyi oynatıcıda veya uzun basarak seçin.</string>
+    <string name="guide_span">Rehber süresi</string>
+    <string name="guide_span_hint">Daha fazla gün daha uzun indirme ve daha çok alan demektir. “7 gün”, arşivli kanallar için 15 güne kadar geçmişi de saklar.</string>
+    <string name="guide_span_normal">Normal (24 sa)</string>
+    <string name="guide_span_days">%1$s gün</string>
 </resources>

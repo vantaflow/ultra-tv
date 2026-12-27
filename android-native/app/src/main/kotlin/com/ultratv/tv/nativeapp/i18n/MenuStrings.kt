@@ -10,3 +10,8 @@ val DesignStrings.groupVariants get() = tx(R.string.group_variants)
 val DesignStrings.groupVariantsHint get() = tx(R.string.group_variants_hint)
 val DesignStrings.liveCatsSide get() = tx(R.string.live_cats_side)
 val DesignStrings.liveCatsSideHint get() = tx(R.string.live_cats_side_hint)
+
+// Étendue du guide, #341.
+val DesignStrings.guideSpanTitle get() = tx(R.string.guide_span)
+val DesignStrings.guideSpanHint get() = tx(R.string.guide_span_hint)
+fun DesignStrings.guideSpanName(s: com.ultratv.tv.nativeapp.data.repo.GuideSpan) = if (s == com.ultratv.tv.nativeapp.data.repo.GuideSpan.NORMAL) tx(R.string.guide_span_normal) else tx(R.string.guide_span_days, s.aheadDays)

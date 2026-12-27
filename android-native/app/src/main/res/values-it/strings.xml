@@ -33,4 +33,8 @@
     <string name="live_cats_side_hint">Elenco verticale a sinistra al posto delle etichette in alto</string>
     <string name="group_variants">Raggruppa le qualità di un canale</string>
     <string name="group_variants_hint">Una sola riga per canale in ogni categoria. Scegli un’altra qualità nel lettore o con una pressione prolungata.</string>
+    <string name="guide_span">Durata della guida</string>
+    <string name="guide_span_hint">Più giorni richiedono più tempo e spazio. “7 giorni” conserva anche fino a 15 giorni passati per i canali con replay.</string>
+    <string name="guide_span_normal">Normale (24 h)</string>
+    <string name="guide_span_days">%1$s giorni</string>
 </resources>
