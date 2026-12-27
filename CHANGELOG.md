@@ -18,6 +18,7 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 - Ajout d'une source Xtream, M3U ou Stalker : une adresse saisie sans « http:// » est complétée au lieu d'être refusée, comme sur le bureau (#353).
 - Guide : l'onglet « après-demain » était proposé alors que l'appli n'en gardait jamais les programmes. Le guide ne propose plus que les jours téléchargés (#341).
 - Le guide complémentaire ne remplissait que les prochaines 24 h. Il couvre maintenant les mêmes jours que le guide de la source (#341).
+- Fiche série : appui long sur un épisode commencé pour choisir « Reprendre », « Depuis le début » ou « Télécharger ». Sur un épisode pas commencé, l'appui long télécharge comme avant à la télécommande (#342).
 - Un épisode vu en entier ne pouvait plus être revu : il reprenait à sa toute fin et passait aussitôt au suivant. Un film ou un épisode terminé repart maintenant du début (#342).
 
 ## [Non publié] (bureau et web)
