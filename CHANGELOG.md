@@ -29,7 +29,7 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 - Home screen no longer stays empty for a long time on low-end boxes while the old TV guide is being cleaned up.
 - Switch channel quality inside the player. Server addresses are accepted without http://.
 
-## [Non publié] (bureau et web)
+## [Bureau 1.2.80] — 2026-12-27
 
 ### Corrigé
 - Les mentions RAW, HEVC, HDR, 50/60 FPS, LQ et BACKUP étaient retirées du nom des chaînes sans être affichées : les versions d'une même chaîne se confondaient. Elles sont affichées à côté de la qualité dans le Direct, les Favoris, la Recherche et le lecteur, comme sur Android (#343).
