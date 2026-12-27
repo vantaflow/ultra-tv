@@ -1898,4 +1898,8 @@
     <string name="ds_source_disabled_hint">To źródło jest wyłączone: nie jest synchronizowane, a jego zawartość jest ukryta. Włącz je ponownie, aby z niego korzystać.</string>
     <string name="ds_source_disable_last">Co najmniej jedno źródło musi pozostać włączone</string>
     <string name="ds_hide_alert">Ukryj</string>
+    <string name="menu_items_title">Pozycje menu bocznego</string>
+    <string name="menu_items_hint">Wybierz pozycje widoczne w menu bocznym. Strona główna i Ustawienia są zawsze widoczne.</string>
+    <string name="live_cats_side">Kategorie na żywo w kolumnie</string>
+    <string name="live_cats_side_hint">Pionowa lista po lewej zamiast etykiet u góry</string>
 </resources>

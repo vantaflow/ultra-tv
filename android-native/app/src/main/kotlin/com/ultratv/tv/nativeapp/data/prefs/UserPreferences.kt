@@ -84,6 +84,10 @@ data class UserPrefs(
     val timeFormat: String = "auto",
     /** Barre du bas (mobile) : rubriques entre Accueil et Plus, « live,guide,movies » ; vide = barre d'origine. */
     val bottomTabs: String = "",
+    /** Menu latéral (TV, tablette) : rubriques masquées, « guide,recordings » ; vide = menu complet. Local à l'appareil. */
+    val hiddenMenu: String = "",
+    /** Direct sur tablette : catégories en colonne à gauche au lieu des étiquettes en haut. Local à l'appareil. */
+    val liveCatsSide: Boolean = false,
     /** Guide complémentaire (XMLTV) pour les chaînes que la source ne couvre pas : URL, "" = désactivé. */
     val extraEpg: String = com.ultratv.tv.nativeapp.data.xmltv.ExtraEpg.DEFAULT,
     /** Le guide complémentaire a été choisi par l'utilisateur (clé enregistrée) : faux = valeur par défaut jamais touchée. */
@@ -244,6 +248,8 @@ class UserPreferencesStore @Inject constructor(
         val timeZone = stringPreferencesKey("time_zone")
         val timeFormat = stringPreferencesKey("time_format")
         val bottomTabs = stringPreferencesKey("bottom_tabs")
+        val hiddenMenu = stringPreferencesKey("hidden_menu")
+        val liveCatsSide = booleanPreferencesKey("live_cats_side")
         val extraEpg = stringPreferencesKey("extra_epg")
         val configPassword = stringPreferencesKey("config_password")
         val telemetry = booleanPreferencesKey("telemetry_enabled")
@@ -325,6 +331,8 @@ class UserPreferencesStore @Inject constructor(
             timeZone = p[Keys.timeZone] ?: "",
             timeFormat = com.ultratv.tv.nativeapp.ui.common.TimeFormatPref.parse(p[Keys.timeFormat]).key,
             bottomTabs = p[Keys.bottomTabs] ?: "",
+            hiddenMenu = p[Keys.hiddenMenu] ?: "",
+            liveCatsSide = p[Keys.liveCatsSide] ?: false,
             extraEpg = p[Keys.extraEpg] ?: com.ultratv.tv.nativeapp.data.xmltv.ExtraEpg.DEFAULT,
             extraEpgChosen = p[Keys.extraEpg] != null,
             configPassword = p[Keys.configPassword] ?: "",
@@ -392,6 +400,8 @@ class UserPreferencesStore @Inject constructor(
     }
     suspend fun setTimeZone(id: String) = update { it[Keys.timeZone] = id }
     suspend fun setBottomTabs(routes: List<String>) = update { it[Keys.bottomTabs] = routes.joinToString(",") }
+    suspend fun setHiddenMenu(routes: Set<String>) = update { it[Keys.hiddenMenu] = routes.joinToString(",") }
+    suspend fun setLiveCatsSide(on: Boolean) = update { it[Keys.liveCatsSide] = on }
     suspend fun setTimeFormat(key: String) = update { it[Keys.timeFormat] = com.ultratv.tv.nativeapp.ui.common.TimeFormatPref.parse(key).key }
     suspend fun setExtraEpg(url: String) = update { it[Keys.extraEpg] = url }
     suspend fun setConfigPassword(pwd: String) = update { it[Keys.configPassword] = pwd }

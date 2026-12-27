@@ -27,4 +27,8 @@
     <string name="ds_source_disabled_hint">Questa sorgente è disattivata: non viene sincronizzata e il suo contenuto è nascosto. Riattivala per usarla.</string>
     <string name="ds_source_disable_last">Almeno una sorgente deve restare attiva</string>
     <string name="ds_hide_alert">Nascondi</string>
+    <string name="menu_items_title">Voci del menu laterale</string>
+    <string name="menu_items_hint">Scegli le voci mostrate nel menu laterale. Home e Impostazioni restano sempre visibili.</string>
+    <string name="live_cats_side">Categorie TV in colonna</string>
+    <string name="live_cats_side_hint">Elenco verticale a sinistra al posto delle etichette in alto</string>
 </resources>

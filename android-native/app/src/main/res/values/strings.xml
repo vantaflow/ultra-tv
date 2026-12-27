@@ -2125,4 +2125,8 @@
     <string name="vpn_offer_title">Turn on the VPN now?</string>
     <string name="vpn_offer_yes">Turn on</string>
     <string name="vpn_offer_no">Later</string>
+    <string name="menu_items_title">Side menu items</string>
+    <string name="menu_items_hint">Choose which entries appear in the side menu. Home and Settings always stay.</string>
+    <string name="live_cats_side">Live categories in a column</string>
+    <string name="live_cats_side_hint">Vertical list on the left instead of the tags at the top</string>
 </resources>

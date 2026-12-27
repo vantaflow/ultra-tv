@@ -512,6 +512,7 @@ private fun Root(vm: AppViewModel = hiltViewModel()) {
         com.ultratv.tv.nativeapp.ui.mobile.LocalMobileStrings provides com.ultratv.tv.nativeapp.ui.mobile.mobileStringsFor(lang),
         com.ultratv.tv.nativeapp.ui.sport.LocalSportEnabled provides prefs.sportSection,
         com.ultratv.tv.nativeapp.ui.mobile.LocalBottomTabs provides prefs.bottomTabs,
+        com.ultratv.tv.nativeapp.ui.components.LocalHiddenMenu provides androidx.compose.runtime.remember(prefs.hiddenMenu) { com.ultratv.tv.nativeapp.ui.components.hiddenMenuRoutes(prefs.hiddenMenu) },
         com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay provides com.ultratv.tv.nativeapp.ui.common.ChannelDisplay(prefs.showChannelLogos, com.ultratv.tv.nativeapp.ui.common.GuideNameWidth.NORMAL, prefs.showChannelNumbers, numbering),   // réglage retiré : largeur normale pour tous
         androidx.compose.ui.platform.LocalLayoutDirection provides direction,
         com.ultratv.tv.nativeapp.ui.design.LocalAnimations provides com.ultratv.tv.nativeapp.ui.design.Animations.resolve(

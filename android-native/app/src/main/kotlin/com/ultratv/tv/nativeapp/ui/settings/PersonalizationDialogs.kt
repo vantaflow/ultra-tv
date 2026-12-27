@@ -45,6 +45,8 @@ import com.ultratv.tv.nativeapp.i18n.doneLabel
 import com.ultratv.tv.nativeapp.i18n.homeBlockName
 import com.ultratv.tv.nativeapp.i18n.homeRows
 import com.ultratv.tv.nativeapp.i18n.homeRowsHint
+import com.ultratv.tv.nativeapp.i18n.menuItemsHint
+import com.ultratv.tv.nativeapp.i18n.menuItemsTitle
 import com.ultratv.tv.nativeapp.i18n.moveDown
 import com.ultratv.tv.nativeapp.i18n.moveUp
 import com.ultratv.tv.nativeapp.i18n.resetDefault
@@ -232,5 +234,49 @@ internal fun ShortcutsDialog(tabs: List<String>, sportOn: Boolean, onSave: (List
         com.ultratv.tv.nativeapp.ui.design.ChoiceDialog("${D.shortcutsTitle} · ${slot + 1}", options, order.getOrNull(slot), {
             update(com.ultratv.tv.nativeapp.ui.mobile.withBottomTab(order, slot, it)); picking = -1; refocus = slot to 0
         }, { picking = -1 })
+    }
+}
+
+/** Rubriques du menu latéral (#347) : une ligne par rubrique, OK affiche ou masque. Enregistré tout de suite. */
+@Composable
+internal fun MenuItemsDialog(routes: List<String>, initial: Set<String>, onSave: (Set<String>) -> Unit, onDismiss: () -> Unit) {
+    val D = LocalDs.current
+    var hidden by remember { mutableStateOf(initial) }
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    fun update(h: Set<String>) { hidden = h; onSave(h) }
+
+    ModalFocusScope(onBack = onDismiss, modifier = Modifier.background(Ux.Scrim)) {
+        Column(
+            Modifier.widthIn(min = 640.design, max = 900.design).clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(40.design),
+            verticalArrangement = Arrangement.spacedBy(12.design),
+        ) {
+            Text(D.menuItemsTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(D.menuItemsHint, color = Ux.Text3, fontFamily = Manrope, fontSize = 22.spx, maxLines = 3, modifier = Modifier.padding(bottom = 6.design))
+            Column(Modifier.heightIn(max = 620.design).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.design)) {
+                routes.forEachIndexed { i, route ->
+                    val visible = route !in hidden
+                    FocusSurface(
+                        onClick = { update(com.ultratv.tv.nativeapp.ui.components.toggleMenuRoute(hidden, route)) },
+                        shape = RoundedCornerShape(16.design), bg = Ux.Surface, ringWidth = 5.design, focusedScale = 1f,
+                        modifier = Modifier.fillMaxWidth().height(68.designT).then(if (i == 0) Modifier.focusRequester(first) else Modifier),
+                    ) { f ->
+                        Row(Modifier.fillMaxSize().padding(horizontal = 22.design), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                com.ultratv.tv.nativeapp.ui.mobile.bottomTabLabel(route), color = if (f) Ux.TextOnLight else if (visible) Ux.Text else Ux.Text3, fontFamily = Manrope,
+                                fontWeight = FontWeight.SemiBold, fontSize = 24.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                            )
+                            Text(if (visible) D.rowShown else D.rowHidden, color = if (f) Ux.OnFocus2 else Ux.Text3, fontFamily = Manrope, fontSize = 20.spx, maxLines = 1)
+                            Spacer(Modifier.width(14.design))
+                            Switch(visible, inverted = f)
+                        }
+                    }
+                }
+            }
+            Row(Modifier.padding(top = 8.design), horizontalArrangement = Arrangement.spacedBy(16.design)) {
+                PillButton(D.doneLabel, onDismiss, heightPx = 64, hPadPx = 34, fontPx = 22, weight = FontWeight.Bold, bg = Ux.Cta)
+                PillButton(D.resetDefault, { update(emptySet()) }, heightPx = 64, hPadPx = 30, fontPx = 22)
+            }
+        }
     }
 }

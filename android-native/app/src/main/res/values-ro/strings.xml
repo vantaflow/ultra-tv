@@ -1937,4 +1937,8 @@
     <string name="ds_source_disabled_hint">Această sursă este dezactivată: nu este sincronizată, iar conținutul ei este ascuns. Reactivați-o pentru a o folosi.</string>
     <string name="ds_source_disable_last">Cel puțin o sursă trebuie să rămână activă</string>
     <string name="ds_hide_alert">Ascunde</string>
+    <string name="menu_items_title">Elementele meniului lateral</string>
+    <string name="menu_items_hint">Alege ce elemente apar în meniul lateral. Acasă și Setări rămân mereu vizibile.</string>
+    <string name="live_cats_side">Categorii live pe coloană</string>
+    <string name="live_cats_side_hint">Listă verticală în stânga în locul etichetelor de sus</string>
 </resources>

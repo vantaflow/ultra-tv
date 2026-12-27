@@ -1899,4 +1899,8 @@
     <string name="ds_source_disabled_hint">Nguồn này đã tắt: không được đồng bộ và nội dung bị ẩn. Bật lại để sử dụng.</string>
     <string name="ds_source_disable_last">Phải giữ ít nhất một nguồn đang bật</string>
     <string name="ds_hide_alert">Ẩn</string>
+    <string name="menu_items_title">Mục trong menu bên</string>
+    <string name="menu_items_hint">Chọn các mục hiển thị trong menu bên. Trang chủ và Cài đặt luôn hiển thị.</string>
+    <string name="live_cats_side">Danh mục trực tiếp theo cột</string>
+    <string name="live_cats_side_hint">Danh sách dọc bên trái thay cho các nhãn phía trên</string>
 </resources>

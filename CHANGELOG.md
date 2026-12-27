@@ -4,6 +4,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 Chaque version Android peut finir par une sous-section `### In English` : quelques puces courtes en anglais, reprises en tête des notes de la release GitHub (« English summary ») par `.github/release-notes.sh` ; le reste de la section y figure en français. Uniquement des puces sous ce titre, sans autre sous-titre.
 
+## [Non publié] (Android)
+
+### Ajouté
+- Réglages › Affichage › « Rubriques du menu latéral » (TV et tablette) : masquer les entrées dont on ne se sert pas. Accueil et Réglages restent toujours visibles (#347).
+- Tablette : « Catégories du Direct en colonne » affiche les catégories en liste verticale à gauche. Désactivé par défaut (#347).
+
 ## [1.3.86] — 2026-12-05 (Android)
 
 ### Amélioré

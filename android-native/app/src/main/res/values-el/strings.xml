@@ -1918,4 +1918,8 @@
     <string name="ds_source_disabled_hint">Αυτή η πηγή είναι απενεργοποιημένη: δεν συγχρονίζεται και το περιεχόμενό της είναι κρυφό. Ενεργοποιήστε τη ξανά για να τη χρησιμοποιήσετε.</string>
     <string name="ds_source_disable_last">Τουλάχιστον μία πηγή πρέπει να μείνει ενεργή</string>
     <string name="ds_hide_alert">Απόκρυψη</string>
+    <string name="menu_items_title">Στοιχεία πλευρικού μενού</string>
+    <string name="menu_items_hint">Επιλέξτε ποια στοιχεία εμφανίζονται στο πλευρικό μενού. Η Αρχική και οι Ρυθμίσεις μένουν πάντα.</string>
+    <string name="live_cats_side">Κατηγορίες Live σε στήλη</string>
+    <string name="live_cats_side_hint">Κάθετη λίστα αριστερά αντί για τις ετικέτες επάνω</string>
 </resources>

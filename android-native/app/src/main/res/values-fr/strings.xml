@@ -2111,4 +2111,8 @@
     <string name="vpn_offer_title">Activer le VPN maintenant ?</string>
     <string name="vpn_offer_yes">Activer</string>
     <string name="vpn_offer_no">Plus tard</string>
+    <string name="menu_items_title">Rubriques du menu latéral</string>
+    <string name="menu_items_hint">Choisissez les entrées affichées dans le menu latéral. Accueil et Réglages restent toujours visibles.</string>
+    <string name="live_cats_side">Catégories du Direct en colonne</string>
+    <string name="live_cats_side_hint">Liste verticale à gauche au lieu des étiquettes en haut</string>
 </resources>

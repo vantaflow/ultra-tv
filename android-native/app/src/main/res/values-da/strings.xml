@@ -1918,4 +1918,8 @@
     <string name="ds_source_disabled_hint">Denne kilde er deaktiveret: den synkroniseres ikke, og dens indhold er skjult. Aktiver den igen for at bruge den.</string>
     <string name="ds_source_disable_last">Mindst én kilde skal forblive aktiv</string>
     <string name="ds_hide_alert">Skjul</string>
+    <string name="menu_items_title">Punkter i sidemenuen</string>
+    <string name="menu_items_hint">Vælg, hvilke punkter der vises i sidemenuen. Hjem og Indstillinger vises altid.</string>
+    <string name="live_cats_side">Live-kategorier i en kolonne</string>
+    <string name="live_cats_side_hint">Lodret liste til venstre i stedet for mærkerne øverst</string>
 </resources>
