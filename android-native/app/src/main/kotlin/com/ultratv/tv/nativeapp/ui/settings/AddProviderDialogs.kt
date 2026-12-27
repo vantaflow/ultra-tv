@@ -468,14 +468,15 @@ fun XtreamDialog(onDismiss: () -> Unit, initial: com.ultratv.tv.nativeapp.data.r
     var pass by remember { mutableStateOf(initial?.password.orEmpty()) }
     val S = LocalStrings.current
     val D = LocalDs.current
-    val urlOk = url.isBlank() || isValidHttpUrl(url)
-    val canSubmit = isValidHttpUrl(url) && user.isNotBlank() && pass.isNotBlank() && !busy
+    val fullUrl = com.ultratv.tv.nativeapp.data.net.withHttpScheme(url)
+    val urlOk = url.isBlank() || isValidHttpUrl(fullUrl)
+    val canSubmit = isValidHttpUrl(fullUrl) && user.isNotBlank() && pass.isNotBlank() && !busy
     AddProviderDialog(
         title = "Xtream Codes",
         subtitle = if (initial != null) D.sourceEditTitle else D.formSubXtream,
         icon = Icons.Monitor,
         onDismiss = onDismiss,
-        onSubmit = { if (!busy) onSubmit(name, url.trim(), user, pass) },
+        onSubmit = { if (!busy) onSubmit(name, fullUrl, user, pass) },
         canSubmit = canSubmit,
         submitLabel = if (initial != null) D.sourceEditSave else null,
     ) {
@@ -495,15 +496,16 @@ fun M3uDialog(onDismiss: () -> Unit, initial: com.ultratv.tv.nativeapp.data.repo
     var url by remember { mutableStateOf(initial?.url.orEmpty()) }
     val S = LocalStrings.current
     val D = LocalDs.current
-    val urlOk = url.isBlank() || isValidHttpUrl(url)
-    val recognized = com.ultratv.tv.nativeapp.data.net.XtreamUrl.parse(url) != null
+    val fullUrl = com.ultratv.tv.nativeapp.data.net.withHttpScheme(url)
+    val urlOk = url.isBlank() || isValidHttpUrl(fullUrl)
+    val recognized = com.ultratv.tv.nativeapp.data.net.XtreamUrl.parse(fullUrl) != null
     AddProviderDialog(
         title = "M3U",
         subtitle = if (initial != null) D.sourceEditTitle else D.formSubM3u,
         icon = Icons.List,
         onDismiss = onDismiss,
-        onSubmit = { if (!busy) onSubmit(name, url.trim()) },
-        canSubmit = isValidHttpUrl(url) && !busy,
+        onSubmit = { if (!busy) onSubmit(name, fullUrl) },
+        canSubmit = isValidHttpUrl(fullUrl) && !busy,
         submitLabel = if (initial != null) D.sourceEditSave else null,
     ) {
         FormField(S.fieldNameOptional, name, { name = it }, placeholder = D.formNamePh, testTag = "field-name")
@@ -562,15 +564,16 @@ fun StalkerDialog(onDismiss: () -> Unit, busy: Boolean = false, onBack: (() -> U
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
     val S = LocalStrings.current
     val D = LocalDs.current
-    val urlOk = url.isBlank() || isValidHttpUrl(url)
+    val fullUrl = com.ultratv.tv.nativeapp.data.net.withHttpScheme(url)
+    val urlOk = url.isBlank() || isValidHttpUrl(fullUrl)
     val macOk = mac.length == 12
     AddProviderDialog(
         title = D.kindStalker,
         subtitle = if (initial != null) D.sourceEditTitle else D.formSubStalker,
         icon = Icons.Monitor,
         onDismiss = onDismiss,
-        onSubmit = { if (!busy) onSubmit(name, url.trim(), mac.chunked(2).joinToString(":"), login.trim(), pass, com.ultratv.tv.nativeapp.data.stalker.StalkerIdentity(sn, devId, devId2, signature).trimmed()) },
-        canSubmit = isValidHttpUrl(url) && macOk && !busy,
+        onSubmit = { if (!busy) onSubmit(name, fullUrl, mac.chunked(2).joinToString(":"), login.trim(), pass, com.ultratv.tv.nativeapp.data.stalker.StalkerIdentity(sn, devId, devId2, signature).trimmed()) },
+        canSubmit = isValidHttpUrl(fullUrl) && macOk && !busy,
         submitLabel = if (busy) D.stalkerChecking else if (initial != null) D.sourceEditSave else null,
         onBack = onBack,
     ) {

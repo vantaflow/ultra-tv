@@ -1937,4 +1937,14 @@
     <string name="ds_source_disabled_hint">Esta fonte está desativada: não é sincronizada e seu conteúdo fica oculto. Reative-a para usá-la.</string>
     <string name="ds_source_disable_last">Pelo menos uma fonte precisa continuar ativa</string>
     <string name="ds_hide_alert">Ocultar</string>
+    <string name="menu_items_title">Itens do menu lateral</string>
+    <string name="menu_items_hint">Escolha os itens exibidos no menu lateral. Início e Configurações sempre aparecem.</string>
+    <string name="live_cats_side">Categorias ao vivo em coluna</string>
+    <string name="live_cats_side_hint">Lista vertical à esquerda em vez das etiquetas no topo</string>
+    <string name="group_variants">Agrupar as qualidades de um canal</string>
+    <string name="group_variants_hint">Uma linha por canal em cada categoria. Escolha outra qualidade no player ou com um toque longo.</string>
+    <string name="guide_span">Dias do guia</string>
+    <string name="guide_span_hint">Mais dias demoram mais para baixar e ocupam mais espaço. “7 dias” também guarda até 15 dias passados para canais com replay.</string>
+    <string name="guide_span_normal">Normal (24 horas)</string>
+    <string name="guide_span_days">%1$s dias</string>
 </resources>

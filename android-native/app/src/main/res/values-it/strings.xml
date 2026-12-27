@@ -27,4 +27,14 @@
     <string name="ds_source_disabled_hint">Questa sorgente è disattivata: non viene sincronizzata e il suo contenuto è nascosto. Riattivala per usarla.</string>
     <string name="ds_source_disable_last">Almeno una sorgente deve restare attiva</string>
     <string name="ds_hide_alert">Nascondi</string>
+    <string name="menu_items_title">Voci del menu laterale</string>
+    <string name="menu_items_hint">Scegli le voci mostrate nel menu laterale. Home e Impostazioni restano sempre visibili.</string>
+    <string name="live_cats_side">Categorie TV in colonna</string>
+    <string name="live_cats_side_hint">Elenco verticale a sinistra al posto delle etichette in alto</string>
+    <string name="group_variants">Raggruppa le qualità di un canale</string>
+    <string name="group_variants_hint">Una sola riga per canale in ogni categoria. Scegli un’altra qualità nel lettore o con una pressione prolungata.</string>
+    <string name="guide_span">Durata della guida</string>
+    <string name="guide_span_hint">Più giorni richiedono più tempo e spazio. “7 giorni” conserva anche fino a 15 giorni passati per i canali con replay.</string>
+    <string name="guide_span_normal">Normale (24 h)</string>
+    <string name="guide_span_days">%1$s giorni</string>
 </resources>

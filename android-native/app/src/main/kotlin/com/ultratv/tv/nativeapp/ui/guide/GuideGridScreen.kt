@@ -312,9 +312,9 @@ class GuideGridViewModel @Inject constructor(
 
     private val pid = providerRepo.observeProviders().map { ps -> (ps.firstOrNull { it.active } ?: ps.firstOrNull())?.id }.distinctUntilChanged()
 
-    /** Premier jour proposé : jours passés jusqu'à la plus longue archive des chaînes de la source (plafond 7, #248). */
-    val firstDay: StateFlow<Int> = pid.map { id -> GuideDays.firstDay(id?.let { runCatching { channelDao.maxArchiveDays(it) }.getOrDefault(0) } ?: 0) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), -1)
+    /** Plus longue archive (jours) des chaînes de la source : fixe le premier jour proposé (#248, [GuideDays.firstDay]). */
+    val archiveDays: StateFlow<Int> = pid.map { id -> id?.let { runCatching { channelDao.maxArchiveDays(it) }.getOrDefault(0) } ?: 0 }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     private val _windowStart = MutableStateFlow(guideWindowStart(System.currentTimeMillis(), 0))
     val windowStart: StateFlow<Long> = _windowStart.asStateFlow()
@@ -454,10 +454,12 @@ fun GuideGridScreen(onPlayChannel: (ChannelEntity) -> Unit, onPlayUrl: (url: Str
     remember(vm) { vm.enterToday(System.currentTimeMillis()); true }
     val windowStart by vm.windowStart.collectAsState()
     var day by remember { mutableStateOf(0) }
-    val firstDay by vm.firstDay.collectAsState()
+    val archiveDays by vm.archiveDays.collectAsState()
+    val span = LocalGuideSpan.current
+    val firstDay = GuideDays.firstDay(archiveDays, span)
     // Archive plus courte (autre source) : un jour qui n'est plus proposé ramène à aujourd'hui.
-    LaunchedEffect(firstDay) {
-        val v = GuideDays.valid(day, firstDay)
+    LaunchedEffect(firstDay, span) {
+        val v = GuideDays.valid(day, firstDay, span.aheadDays)
         if (v != day) { day = v; vm.setWindowStart(guideWindowStart(System.currentTimeMillis(), v)) }
     }
     // Horloge UNIQUE (30 s) : lue seulement au dessin (barres, ligne de l'heure) ou dans de petits textes dédiés.
@@ -822,7 +824,7 @@ private fun dayName(D: com.ultratv.tv.nativeapp.i18n.DesignStrings, offset: Int)
     0 -> D.today
     1 -> D.tomorrow
     // Jours passés du rattrapage : jour abrégé + date (« Sam. 15 ») — il y a 7 jours, c'est le même jour de la semaine.
-    in Int.MIN_VALUE..-2 -> SimpleDateFormat("EEE d", D.locale).format(Date(System.currentTimeMillis() + offset * 86_400_000L)).replaceFirstChar { it.uppercase() }
+    in Int.MIN_VALUE..-2, in 7..Int.MAX_VALUE -> SimpleDateFormat("EEE d", D.locale).format(Date(System.currentTimeMillis() + offset * 86_400_000L)).replaceFirstChar { it.uppercase() }
     else -> SimpleDateFormat("EEEE", D.locale).format(Date(System.currentTimeMillis() + offset * 86_400_000L)).replaceFirstChar { it.uppercase() }
 }
 
@@ -1090,6 +1092,7 @@ internal fun GuideTvContent(
     /** Défilement vertical de la grille sans animation (réglage caché de mesure, voir [GuideDebug]). */
     instantScroll: Boolean = false,
 ) {
+    val lastDay = LocalGuideSpan.current.aheadDays
     ProbeScreen()
     // Fenêtre AFFICHÉE : la demandée dès que les programmes des lignes visibles la couvrent (décalage au bord : tout de suite,
     // déjà lus) ; sinon (⏪ ⏩, autre jour) la précédente reste à l'écran, avec la case focalisée, jusqu'à leur arrivée.
@@ -1142,7 +1145,7 @@ internal fun GuideTvContent(
                 if (!inKey[0]) { inKey[0] = true; view.post { inKey[0] = false } }
                 // ⏪ ⏩ : un jour en arrière / en avant (premier jour d'archive ou hier … après-demain), sans quitter la grille.
                 if (e.type == KeyEventType.KeyDown && (e.key == Key.MediaRewind || e.key == Key.MediaFastForward)) {
-                    val d = GuideDays.step(day, e.key == Key.MediaFastForward, firstDay)
+                    val d = GuideDays.step(day, e.key == Key.MediaFastForward, firstDay, lastDay)
                     if (d != day) {
                         // Même heure, l'autre jour (calendrier : changement d'heure compris). La grille garde la fenêtre affichée, et la
                         // case focalisée, jusqu'à l'arrivée des programmes de ce jour ; le focus va alors sur le programme de la même
@@ -1204,7 +1207,7 @@ internal fun GuideTvContent(
 
         // Jours, puis catégories de chaînes (Favoris, Toutes, catégories réelles de la source avec leur nombre de chaînes).
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.design)) {
-            if (firstDay >= -1) for (d in GuideDays.days(-1)) DayChip(dayName(D, d), selected = d == day) { onDay(d) }
+            if (firstDay >= -1 && lastDay <= 2) for (d in GuideDays.days(-1, lastDay)) DayChip(dayName(D, d), selected = d == day) { onDay(d) }
             else {
                 // Jours passés d'archive : rangée défilante, hier … après-demain visibles d'abord, les jours plus anciens à gauche.
                 val daysState = rememberLazyListState(initialFirstVisibleItemIndex = -1 - firstDay)
@@ -1213,7 +1216,7 @@ internal fun GuideTvContent(
                     if (daysState.layoutInfo.visibleItemsInfo.none { it.index == i }) daysState.animateScrollToItem(i)
                 }
                 androidx.compose.foundation.lazy.LazyRow(Modifier.widthIn(max = 660.design), state = daysState, horizontalArrangement = Arrangement.spacedBy(10.design)) {
-                    items(GuideDays.days(firstDay).toList(), key = { it }, contentType = { "day" }) { d -> DayChip(dayName(D, d), selected = d == day) { onDay(d) } }
+                    items(GuideDays.days(firstDay, lastDay).toList(), key = { it }, contentType = { "day" }) { d -> DayChip(dayName(D, d), selected = d == day) { onDay(d) } }
                 }
             }
             // « Maintenant » : retour à aujourd'hui, fenêtre calée sur la demi-heure courante.
@@ -1521,6 +1524,7 @@ private fun GuideTouch(
     onSelect: (ChannelEntity, EpgEntity) -> Unit, onRemind: (ChannelEntity, EpgEntity) -> Unit,
     groupLabel: String, onGroup: () -> Unit, firstDay: Int = -1,
 ) {
+    val lastDay = LocalGuideSpan.current.aheadDays
     val M = com.ultratv.tv.nativeapp.ui.mobile.LocalMobileStrings.current
     val hScroll = androidx.compose.foundation.rememberScrollState()
     val gridW = TOUCH_SLOT_W * 6
@@ -1541,7 +1545,7 @@ private fun GuideTouch(
         val dayRow = rememberLazyListState()
         LaunchedEffect(day, firstDay) {
             val i = 1 + day - firstDay
-            if (firstDay < -1 && dayRow.layoutInfo.visibleItemsInfo.none { it.index == i }) dayRow.scrollToItem((i - 1).coerceAtLeast(0))
+            if ((firstDay < -1 || lastDay > 2) && dayRow.layoutInfo.visibleItemsInfo.none { it.index == i }) dayRow.scrollToItem((i - 1).coerceAtLeast(0))
         }
         androidx.compose.foundation.lazy.LazyRow(state = dayRow, horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 20.dp)) {
             item {
@@ -1551,7 +1555,7 @@ private fun GuideTouch(
                     }
                 }
             }
-            items(GuideDays.days(firstDay).toList()) { d ->
+            items(GuideDays.days(firstDay, lastDay).toList()) { d ->
                 val sel = d == day
                 FocusSurface(onClick = { onDay(d) }, shape = RoundedCornerShape(20.dp), bg = if (sel) Ux.Cta else Ux.Surface, modifier = Modifier.height(40.dp)) { _ ->
                     Box(Modifier.height(40.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {

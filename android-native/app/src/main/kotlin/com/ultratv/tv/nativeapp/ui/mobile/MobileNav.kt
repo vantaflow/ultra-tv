@@ -275,7 +275,8 @@ fun TouchRail(navController: NavController, profile: ProfileChip?, onProfile: ()
         ) {
             val sportOn = com.ultratv.tv.nativeapp.ui.sport.LocalSportEnabled.current
             val replayOn = com.ultratv.tv.nativeapp.ui.replay.LocalReplayEnabled.current
-            val shownRail = railDefs.flatMap { if (it.route == Routes.GUIDE) listOfNotNull(it, sportRailDef.takeIf { sportOn }, replayRailDef.takeIf { replayOn }) else listOf(it) }
+            val hiddenMenu = com.ultratv.tv.nativeapp.ui.components.LocalHiddenMenu.current
+            val shownRail = railDefs.flatMap { if (it.route == Routes.GUIDE) listOfNotNull(it, sportRailDef.takeIf { sportOn }, replayRailDef.takeIf { replayOn }) else listOf(it) }.filter { it.route !in hiddenMenu }
             shownRail.forEach { r ->
                 val selected = r.route == active
                 val label = r.label(S, D)

@@ -20,8 +20,8 @@ import org.robolectric.annotation.Config
 
 /**
  * Direct › appui long › « Autres qualités » quand la qualité est inconnue (« — ») et que le fournisseur envoie deux
- * variantes de même nom : libellés « — · M6 » répétés (télémétrie 1.3.72, Freebox Player POP). Seul site de l'appli qui
- * construit ce libellé ; la boîte de choix doit l'afficher sans planter.
+ * variantes de même nom : libellés « — · M6 » répétés (télémétrie 1.3.72, Freebox Player POP). Depuis #347 les flux
+ * identiques sont numérotés (« — #2 ») ; la boîte de choix doit de toute façon afficher un libellé répété sans planter.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w960dp-h540dp-land-television-xhdpi")
@@ -29,8 +29,8 @@ class VariantPickerUnknownQualityTest {
     @get:Rule val rule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
     @Test fun `deux variantes de qualite inconnue et de meme nom - pas de plantage, deux options`() {
-        val labels = variantLabels(listOf(0 to "M6", 0 to "M6", 2 to "M6"))
-        assertEquals(listOf("— · M6", "— · M6", "HD · M6"), labels)
+        // Libellés identiques imposés : la boîte de choix ne s'en sert jamais comme clé brute.
+        val labels = listOf("— · M6", "— · M6", "HD · M6")
         rule.setContent {
             val overlays = remember { OverlayHost() }
             CompositionLocalProvider(LocalOverlayHost provides overlays) {
@@ -43,5 +43,10 @@ class VariantPickerUnknownQualityTest {
         rule.waitForIdle()
         assertEquals(2, rule.onAllNodesWithText("— · M6").fetchSemanticsNodes().size)
         assertEquals(1, rule.onAllNodesWithText("HD · M6").fetchSemanticsNodes().size)
+    }
+
+    @Test fun `flux identiques numerotes, mentions techniques affichees`() {
+        fun ch(id: Long, name: String) = com.ultratv.tv.nativeapp.data.db.ChannelEntity(id = id, providerId = 1, remoteId = "$id", name = name, logo = null, streamUrl = "u$id", num = id.toInt(), categoryId = "c", epgChannelId = null)
+        assertEquals(listOf("—", "— #2", "FHD · HEVC"), variantChoiceLabels(listOf(ch(1, "M6"), ch(2, "M6"), ch(3, "M6 FHD HEVC"))))
     }
 }

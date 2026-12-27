@@ -36,7 +36,7 @@ data class CategoryTotals(val enabled: Int = 0, val disabled: Int = 0)
 @HiltViewModel
 class SettingsPanesViewModel @Inject constructor(
     val prefs: UserPreferencesStore,
-    providers: ProviderRepository,
+    private val providers: ProviderRepository,
     private val providerDao: ProviderDao,
     private val categoryDao: CategoryDao,
     private val channelDao: ChannelDao,
@@ -87,6 +87,11 @@ class SettingsPanesViewModel @Inject constructor(
 
     /** Active / désactive un type de contenu. Désactivé + [purge] : les données déjà téléchargées sont supprimées. */
     fun setExtraEpg(url: String) = viewModelScope.launch { prefs.setExtraEpg(url) }
+    /** Nouvelle étendue : le guide est retéléchargé tout de suite, sinon les jours ajoutés resteraient vides jusqu'à la nuit. */
+    fun setGuideSpan(span: com.ultratv.tv.nativeapp.data.repo.GuideSpan) = viewModelScope.launch {
+        prefs.setGuideSpan(span.key)
+        if (state.value.syncEpg) provider.value?.let { providers.retryEpg(it.id) }
+    }
     suspend fun verifyGuide(url: String) = guideChecker.check(url)
 
     fun setPart(part: String, on: Boolean, purge: Boolean) {

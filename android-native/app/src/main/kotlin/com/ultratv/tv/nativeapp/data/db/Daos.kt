@@ -478,6 +478,10 @@ interface ChannelDao {
     """)
     suspend fun orderedKeysForFavorites(pid: Long, profileId: Long): List<String>
 
+    /** Lignes d'une catégorie dans l'ordre naturel, réduites à ce qu'il faut pour regrouper les qualités. */
+    @Query("SELECT id, remoteId, title, lang, quality, flags, isSeparator FROM channel WHERE providerId = :pid AND categoryId = :cat AND junk = 0 AND ${Hid.T} ORDER BY num, id")
+    fun observeVariantRows(pid: Long, cat: String): Flow<List<ChannelVariantRow>>
+
     /** Autres qualités d'une même chaîne (même titre nettoyé et même langue), de la meilleure à la moins bonne. */
     @Query("SELECT * FROM channel WHERE providerId = :pid AND title = :title AND lang = :lang AND junk = 0 AND isSeparator = 0 AND ${Hid.T} ORDER BY quality DESC, num LIMIT 12")
     suspend fun variantsOf(pid: Long, title: String, lang: String): List<ChannelEntity>
@@ -1332,9 +1336,9 @@ interface EpgDao {
      */
     @Query("""
         DELETE FROM epg WHERE endMs < :cutoffMs AND endMs < :nowMs - ${com.ultratv.tv.nativeapp.data.repo.EpgRetention.DAY_MS} *
-        COALESCE((SELECT MAX(0, MIN(c.catchupDays, ${com.ultratv.tv.nativeapp.data.repo.EpgRetention.MAX_ARCHIVE_DAYS})) FROM channel c WHERE c.id = epg.channelId), 0)
+        COALESCE((SELECT MAX(0, MIN(c.catchupDays, :pastCap)) FROM channel c WHERE c.id = epg.channelId), 0)
     """)
-    suspend fun deletePast(cutoffMs: Long, nowMs: Long): Int
+    suspend fun deletePast(cutoffMs: Long, nowMs: Long, pastCap: Int = com.ultratv.tv.nativeapp.data.repo.EpgRetention.MAX_ARCHIVE_DAYS): Int
 
     @Query("SELECT * FROM epg WHERE channelId IN (:channelIds) AND endMs >= :nowMs AND startMs <= :windowEndMs ORDER BY startMs")
     suspend fun rangeForChannels(channelIds: List<Long>, nowMs: Long, windowEndMs: Long): List<EpgEntity>
@@ -1357,6 +1361,9 @@ interface EpgDao {
 }
 
 data class LangCount(val lang: String, val n: Int)
+
+/** Projection légère d'une chaîne pour regrouper les qualités d'une catégorie (VariantGroups). */
+data class ChannelVariantRow(val id: Long, val remoteId: String, val title: String, val lang: String, val quality: Int, val flags: Int, val isSeparator: Boolean)
 
 /** Projection légère d'un film / d'une série (rapprochement Trakt). `title` = titre déjà nettoyé. */
 data class CatalogLite(val id: Long, val title: String, val poster: String?, val year: Int?, val rating: Double?)

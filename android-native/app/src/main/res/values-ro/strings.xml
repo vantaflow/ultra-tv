@@ -1937,4 +1937,14 @@
     <string name="ds_source_disabled_hint">Această sursă este dezactivată: nu este sincronizată, iar conținutul ei este ascuns. Reactivați-o pentru a o folosi.</string>
     <string name="ds_source_disable_last">Cel puțin o sursă trebuie să rămână activă</string>
     <string name="ds_hide_alert">Ascunde</string>
+    <string name="menu_items_title">Elementele meniului lateral</string>
+    <string name="menu_items_hint">Alege ce elemente apar în meniul lateral. Acasă și Setări rămân mereu vizibile.</string>
+    <string name="live_cats_side">Categorii live pe coloană</string>
+    <string name="live_cats_side_hint">Listă verticală în stânga în locul etichetelor de sus</string>
+    <string name="group_variants">Grupează calitățile unui canal</string>
+    <string name="group_variants_hint">Un singur rând pentru fiecare canal în fiecare categorie. Alege altă calitate în player sau prin apăsare lungă.</string>
+    <string name="guide_span">Durata ghidului</string>
+    <string name="guide_span_hint">Mai multe zile înseamnă descărcare mai lungă și mai mult spațiu. „7 zile” păstrează și până la 15 zile trecute pentru canalele cu arhivă.</string>
+    <string name="guide_span_normal">Normală (24 h)</string>
+    <string name="guide_span_days">%1$s zile</string>
 </resources>

@@ -131,6 +131,16 @@ fun gridColumns(widthDp: Float, minCellDp: Float = 120f, gutterDp: Float = 12f):
 /** Tablette en largeur : liste + détail côte à côte (Direct, fiches). */
 fun usesTwoPane(widthDp: Float): Boolean = widthDp >= EXPANDED_MIN_DP
 
+/** Direct avec la colonne des catégories : l'aperçu ne reste que s'il garde une largeur utile. */
+const val THREE_PANE_MIN_DP = 1100f
+
+/** Catégories du Direct en colonne à gauche (réglage, #347) : tablette seulement, un téléphone garde les étiquettes. */
+fun liveCategoriesOnSide(setting: Boolean, widthDp: Float): Boolean = setting && widthDp >= MEDIUM_MIN_DP
+
+/** Direct tactile : aperçu à droite de la liste. */
+fun livePreviewShown(widthDp: Float, sideCategories: Boolean): Boolean =
+    if (sideCategories) widthDp >= THREE_PANE_MIN_DP else usesTwoPane(widthDp)
+
 // ───────────────────────── Gestes du lecteur ─────────────────────────
 
 enum class TapZone { LEFT, CENTER, RIGHT }

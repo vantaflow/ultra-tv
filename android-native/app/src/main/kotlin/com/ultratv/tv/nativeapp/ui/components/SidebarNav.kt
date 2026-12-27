@@ -106,14 +106,14 @@ private val librariesRailItem = RailItem(com.ultratv.tv.nativeapp.nav.Routes.LIB
 private val replayRailItem = RailItem(com.ultratv.tv.nativeapp.nav.Routes.REPLAY, com.ultratv.tv.nativeapp.ui.replay.ReplayIcons.Replay, labelD = { it.replayNav }) { "" }
 
 /** Rail avec (ou sans) la rubrique Sport, la rubrique Replay et l'entrée « Mes bibliothèques ». */
-internal fun railItemsFor(sport: Boolean, libraries: Boolean = false, replay: Boolean = false): List<RailItem> =
+internal fun railItemsFor(sport: Boolean, libraries: Boolean = false, replay: Boolean = false, hidden: Set<String> = emptySet()): List<RailItem> =
     railItems.flatMap {
         when {
             it.route == "guide" && (sport || replay) -> listOfNotNull(it, sportRailItem.takeIf { sport }, replayRailItem.takeIf { replay })
             libraries && it.route == "favorites" -> listOf(it, librariesRailItem)
             else -> listOf(it)
         }
-    }
+    }.filter { it.route !in hidden }
 
 /** Largeur repliée / dépliée du rail, en px de maquette 1920×1080 (112 = 5,8 % de la largeur). */
 const val RAIL_COLLAPSED_PX = 112
@@ -146,7 +146,8 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
     val recCount by badgesVm.recording.collectAsState()
     val hasLibraries by badgesVm.hasLibraries.collectAsState()
     val replayOn = com.ultratv.tv.nativeapp.ui.replay.LocalReplayEnabled.current
-    val items = remember(sportOn, hasLibraries, replayOn) { railItemsFor(sportOn, hasLibraries, replayOn) }
+    val hiddenMenu = LocalHiddenMenu.current
+    val items = remember(sportOn, hasLibraries, replayOn, hiddenMenu) { railItemsFor(sportOn, hasLibraries, replayOn, hiddenMenu) }
     val lowRam = LocalLowRam.current
     // État hissé : Retour (racine) ouvre le menu par [RailMenuState.open].
     var expanded by menu::expanded
@@ -334,9 +335,9 @@ fun SidebarNav(navController: NavController, menu: RailMenuState = remember { Ra
                     verticalArrangement = Arrangement.spacedBy(gapPx.design),
                     horizontalAlignment = Alignment.Start,
                 ) {
-                    GroupSlot(D.railGroupWatch, showLabels, labelAlphaState)
+                    if (items.any { it.group == RailGroup.WATCH }) GroupSlot(D.railGroupWatch, showLabels, labelAlphaState)
                     items.filter { it.group == RailGroup.WATCH }.forEach { railEntry(it) }
-                    GroupSlot(D.railGroupMine, showLabels, labelAlphaState)
+                    if (items.any { it.group == RailGroup.MINE }) GroupSlot(D.railGroupMine, showLabels, labelAlphaState)
                     items.filter { it.group == RailGroup.MINE }.forEach { railEntry(it) }
                     Spacer(Modifier.weight(1f))
                     items.filter { it.group == RailGroup.FOOT }.forEach { railEntry(it) }

@@ -137,6 +137,14 @@ import com.ultratv.tv.nativeapp.ui.design.settingsRowShape
 import com.ultratv.tv.nativeapp.i18n.setAgo
 import com.ultratv.tv.nativeapp.i18n.setDescAbout
 import com.ultratv.tv.nativeapp.i18n.shortcutsTitle
+import com.ultratv.tv.nativeapp.i18n.menuItemsTitle
+import com.ultratv.tv.nativeapp.i18n.groupVariants
+import com.ultratv.tv.nativeapp.i18n.groupVariantsHint
+import com.ultratv.tv.nativeapp.i18n.guideSpanHint
+import com.ultratv.tv.nativeapp.i18n.guideSpanName
+import com.ultratv.tv.nativeapp.i18n.guideSpanTitle
+import com.ultratv.tv.nativeapp.i18n.liveCatsSide
+import com.ultratv.tv.nativeapp.i18n.liveCatsSideHint
 import com.ultratv.tv.nativeapp.i18n.setDescDisplay
 import com.ultratv.tv.nativeapp.i18n.setDescLanguages
 import com.ultratv.tv.nativeapp.i18n.setDescMessages
@@ -776,21 +784,25 @@ private fun SyncPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, onNav
     // Synchronisation technique (contenus synchronisés, guide supplémentaire, Wi-Fi seul) : masquée au niveau Simple,
     // sauf un réglage modifié.
     fun adv(r: AdvancedRow) = AdvancedSettings.visible(p, r)
+    val span = com.ultratv.tv.nativeapp.data.repo.GuideSpan.parse(p.guideSpan)
+    var spanOpen by remember { mutableStateOf(false) }
     val parts = listOf(AdvancedRow.SYNC_LIVE, AdvancedRow.SYNC_EPG, AdvancedRow.SYNC_VOD, AdvancedRow.SYNC_SERIES, AdvancedRow.EXTRA_GUIDE)
     if (parts.any { adv(it) }) GroupLabel(D.contentToSync)
     if (parts.any { adv(it) }) SettingsCard {
         val ttl = com.ultratv.tv.nativeapp.data.sync.SyncPolicy.ttl(p.syncIntervalHours)
         val live = "${D.channels(counts.live)} · ${D.everyHours((ttl.liveMs / 3_600_000L).toInt())}"
         if (adv(AdvancedRow.SYNC_LIVE)) ContentRow(Icons.Live, D.liveTv, live, p.syncLive) { if (!it) purgeFor = "live" else panes.setPart("live", true, false) }
-        if (adv(AdvancedRow.SYNC_EPG)) ContentRow(Icons.Guide, D.stepGuide, D.guideWindow(2, 24) + " · " + D.everyNight, p.syncEpg) { panes.setPart("epg", it, false) }
+        if (adv(AdvancedRow.SYNC_EPG)) ContentRow(Icons.Guide, D.stepGuide, (if (span == com.ultratv.tv.nativeapp.data.repo.GuideSpan.NORMAL) D.guideWindow(2, 24) else D.guideSpanName(span)) + " · " + D.everyNight, p.syncEpg) { panes.setPart("epg", it, false) }
         if (p.syncEpg && adv(AdvancedRow.EXTRA_GUIDE)) PrefRow(D.extraGuide, extraLabel, hint = D.extraGuideHint) { extraOpen = true }
         if (adv(AdvancedRow.SYNC_VOD)) ContentRow(Icons.Movies, D.stepMovies, D.moviesOf(counts.movies) + " · " + D.everyDay, p.syncVod) { if (!it) purgeFor = "vod" else panes.setPart("vod", true, false) }
         if (adv(AdvancedRow.SYNC_SERIES)) ContentRow(Icons.Series, D.stepSeries, D.seriesOf(counts.series) + " · " + D.everyDay, p.syncSeries) { if (!it) purgeFor = "series" else panes.setPart("series", true, false) }
     }
     SettingsCard {
+        if (p.syncEpg) PrefRow(D.guideSpanTitle, D.guideSpanName(span), hint = D.guideSpanHint) { spanOpen = true }
         if (adv(AdvancedRow.SYNC_UNMETERED)) SwitchPrefRow(D.wifiOnly, p.syncUnmeteredOnly) { panes.setUnmetered(it) }
         PrefRow(D.manageCategories, activeDisabledText(D, totals.enabled, totals.disabled)) { onNavigate("categories") }
     }
+    if (spanOpen) ChoiceDialog(D.guideSpanTitle, com.ultratv.tv.nativeapp.data.repo.GuideSpan.entries.map { it to D.guideSpanName(it) }, span, { panes.setGuideSpan(it); spanOpen = false }, { spanOpen = false })
     if (extraOpen) ChoiceDialog(
         D.extraGuide,
         listOf("" to D.extraGuideOff) + com.ultratv.tv.nativeapp.data.xmltv.ExtraEpg.OPTIONS + (CUSTOM_GUIDE_KEY to D.guideCustomOption),
@@ -870,6 +882,9 @@ private fun DisplayPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, ap
         if (tree != null) { runCatching { ctx.contentResolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) }; vm.setLocalLogosFolderUri(tree.toString()) }
     }
     val logosUri by vm.localLogosFolderUri.collectAsState()
+    val hiddenMenu = remember(p.hiddenMenu) { com.ultratv.tv.nativeapp.ui.components.hiddenMenuRoutes(p.hiddenMenu) }
+    val replayOn = com.ultratv.tv.nativeapp.ui.replay.LocalReplayEnabled.current
+    val menuRoutes = remember(replayOn) { com.ultratv.tv.nativeapp.ui.components.HIDEABLE_MENU_ROUTES.filter { replayOn || it != com.ultratv.tv.nativeapp.nav.Routes.REPLAY } }
     PaneTitle(D.rubDisplay, D.setDescDisplay)
     SettingsCard {
         // Mode simple : grandes tuiles à la place de l'accueil (profil courant) ; la sortie demande le code parental s'il existe.
@@ -884,9 +899,15 @@ private fun DisplayPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, ap
             val tabs = com.ultratv.tv.nativeapp.ui.mobile.bottomTabRoutes(p.bottomTabs, p.sportSection)
             PrefRow(D.shortcutsTitle, tabs.map { com.ultratv.tv.nativeapp.ui.mobile.bottomTabLabel(it) }.joinToString(" · ")) { choice = "shortcuts" }
         }
+        // TV et tablette : rubriques du menu latéral (un téléphone a la barre du bas). Tablette : catégories du Direct en colonne.
+        val touchUi = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
+        val wide = com.ultratv.tv.nativeapp.ui.common.LocalUiWidthDp.current >= com.ultratv.tv.nativeapp.ui.mobile.MEDIUM_MIN_DP
+        if (!touchUi || wide) PrefRow(D.menuItemsTitle, D.homeRowsSummary(menuRoutes.count { it !in hiddenMenu }, menuRoutes.size)) { choice = "menu" }
+        if (touchUi && wide) SwitchPrefRow(D.liveCatsSide, p.liveCatsSide, hint = D.liveCatsSideHint) { app.setLiveCatsSide(it) }
         SwitchPrefRow(D.channelNumbers, p.showChannelNumbers) { app.setShowChannelNumbers(it) }
         PrefRow(D.channelNumberingLabel, D.channelNumberingName(com.ultratv.tv.nativeapp.data.repo.ChannelNumberMode.parse(p.channelNumbering))) { choice = "chnum" }
         PrefRow(D.channelSortLabel, D.channelSortName(com.ultratv.tv.nativeapp.data.repo.ChannelSort.parse(p.channelSort))) { choice = "chsort" }
+        SwitchPrefRow(D.groupVariants, p.groupVariants, hint = D.groupVariantsHint) { app.setGroupVariants(it) }
         SwitchPrefRow(D.channelLogos, p.showChannelLogos) { app.setShowChannelLogos(it) }
         SwitchPrefRow(D.sportSectionLabel, p.sportSection, hint = D.sportSectionHint) { app.setSportSection(it) }
         // TV seulement : chaînes publiées sur l'écran d'accueil Android TV / Google TV.
@@ -940,6 +961,7 @@ private fun DisplayPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, ap
             }
         }
         "home" -> HomeRowsDialog(com.ultratv.tv.nativeapp.ui.home.HomeLayout.parse(p.homeOrder, p.homeHidden), onSave = { app.setHomeLayout(it) }, onDismiss = { choice = "" })
+        "menu" -> MenuItemsDialog(menuRoutes, hiddenMenu, onSave = { app.setHiddenMenu(it) }, onDismiss = { choice = "" })
         "shortcuts" -> ShortcutsDialog(
             com.ultratv.tv.nativeapp.ui.mobile.bottomTabRoutes(p.bottomTabs, p.sportSection), p.sportSection,
             onSave = { app.setBottomTabs(it) }, onDismiss = { choice = "" },

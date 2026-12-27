@@ -1888,4 +1888,14 @@
     <string name="ds_source_disabled_hint">Tämä lähde on pois käytöstä: sitä ei synkronoida ja sen sisältö on piilotettu. Ota se uudelleen käyttöön käyttääksesi sitä.</string>
     <string name="ds_source_disable_last">Vähintään yhden lähteen on oltava käytössä</string>
     <string name="ds_hide_alert">Piilota</string>
+    <string name="menu_items_title">Sivuvalikon kohteet</string>
+    <string name="menu_items_hint">Valitse sivuvalikossa näkyvät kohteet. Koti ja Asetukset näkyvät aina.</string>
+    <string name="live_cats_side">Suoran TV:n luokat sarakkeessa</string>
+    <string name="live_cats_side_hint">Pystyluettelo vasemmalla yläreunan tunnisteiden sijaan</string>
+    <string name="group_variants">Ryhmittele kanavan laadut</string>
+    <string name="group_variants_hint">Yksi rivi kanavaa kohden kussakin luokassa. Valitse muu laatu soittimessa tai pitkällä painalluksella.</string>
+    <string name="guide_span">Oppaan laajuus</string>
+    <string name="guide_span_hint">Useampi päivä latautuu hitaammin ja vie enemmän tilaa. ”7 päivää” säilyttää myös enintään 15 mennyttä päivää arkistokanaville.</string>
+    <string name="guide_span_normal">Normaali (24 t)</string>
+    <string name="guide_span_days">%1$s päivää</string>
 </resources>

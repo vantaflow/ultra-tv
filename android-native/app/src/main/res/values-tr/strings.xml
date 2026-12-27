@@ -1888,4 +1888,14 @@
     <string name="ds_source_disabled_hint">Bu kaynak devre dışı: eşitlenmiyor ve içeriği gizli. Kullanmak için yeniden etkinleştirin.</string>
     <string name="ds_source_disable_last">En az bir kaynak etkin kalmalıdır</string>
     <string name="ds_hide_alert">Gizle</string>
+    <string name="menu_items_title">Yan menü öğeleri</string>
+    <string name="menu_items_hint">Yan menüde görünecek öğeleri seçin. Ana sayfa ve Ayarlar her zaman görünür.</string>
+    <string name="live_cats_side">Canlı kategoriler sütunda</string>
+    <string name="live_cats_side_hint">Üstteki etiketler yerine solda dikey liste</string>
+    <string name="group_variants">Kanal kalitelerini grupla</string>
+    <string name="group_variants_hint">Her kategoride kanal başına tek satır. Başka kaliteyi oynatıcıda veya uzun basarak seçin.</string>
+    <string name="guide_span">Rehber süresi</string>
+    <string name="guide_span_hint">Daha fazla gün daha uzun indirme ve daha çok alan demektir. “7 gün”, arşivli kanallar için 15 güne kadar geçmişi de saklar.</string>
+    <string name="guide_span_normal">Normal (24 sa)</string>
+    <string name="guide_span_days">%1$s gün</string>
 </resources>

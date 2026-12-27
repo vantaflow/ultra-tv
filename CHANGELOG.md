@@ -7,9 +7,17 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 ## [Non publié] (Android)
 
 ### Ajouté
+- Réglages › Affichage › « Rubriques du menu latéral » (TV et tablette) : masquer les entrées dont on ne se sert pas. Accueil et Réglages restent toujours visibles (#347).
+- Tablette : « Catégories du Direct en colonne » affiche les catégories en liste verticale à gauche. Désactivé par défaut (#347).
+- Réglages › Affichage › « Regrouper les qualités d'une chaîne » : une seule ligne par chaîne dans chaque catégorie du Direct, avec la meilleure qualité. « Tout », les Favoris et le Guide ne sont pas regroupés. Désactivé par défaut (#347).
+- Lecteur, en direct : choisir une autre qualité de la chaîne sans quitter la lecture (panneau « Lecteur »), que le regroupement soit activé ou non (#347).
 - Fiche série : appui long sur un épisode commencé pour choisir « Reprendre », « Depuis le début » ou « Télécharger ». Sur un épisode pas commencé, l'appui long télécharge comme avant à la télécommande (#342).
+- Réglages › Synchronisation › « Étendue du guide » : normale (24 h), 3 jours ou 7 jours à venir. « 7 jours » garde aussi jusqu'à 15 jours passés pour les chaînes avec replay (#341).
 
 ### Corrigé
+- Ajout d'une source Xtream, M3U ou Stalker : une adresse saisie sans « http:// » est complétée au lieu d'être refusée, comme sur le bureau (#353).
+- Guide : l'onglet « après-demain » était proposé alors que l'appli n'en gardait jamais les programmes. Le guide ne propose plus que les jours téléchargés (#341).
+- Le guide complémentaire ne remplissait que les prochaines 24 h. Il couvre maintenant les mêmes jours que le guide de la source (#341).
 - Un épisode vu en entier ne pouvait plus être revu : il reprenait à sa toute fin et passait aussitôt au suivant. Un film ou un épisode terminé repart maintenant du début (#342).
 
 ## [Non publié] (bureau et web)

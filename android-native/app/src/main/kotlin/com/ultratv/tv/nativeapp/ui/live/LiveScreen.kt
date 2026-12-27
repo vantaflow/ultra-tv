@@ -108,6 +108,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, vm: LiveViewModel =
     // Horloge UNIQUE (toutes les 30 s) : lue seulement au dessin des barres de progression.
     val clock = com.ultratv.tv.nativeapp.ui.common.rememberEpgClock()
     val favs by vm.favoriteIds.collectAsState()
+    val groups by vm.groups.collectAsState()
     val channels = vm.channels.collectAsLazyPagingItems()
     val langView by vm.langView.collectAsState()
     val langCounts by vm.langCounts.collectAsState()
@@ -218,10 +219,12 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, vm: LiveViewModel =
     if (noLocalData && com.ultratv.tv.nativeapp.ui.common.NoDataStateCard(Modifier.padding(start = 72.design))) return
 
     val touch = com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current
-    val twoPane = touch && com.ultratv.tv.nativeapp.ui.mobile.usesTwoPane(com.ultratv.tv.nativeapp.ui.common.LocalUiWidthDp.current)
+    val uiWidth = com.ultratv.tv.nativeapp.ui.common.LocalUiWidthDp.current
+    val sideCats = touch && com.ultratv.tv.nativeapp.ui.mobile.liveCategoriesOnSide(userPrefs?.liveCatsSide == true, uiWidth)
+    val twoPane = touch && com.ultratv.tv.nativeapp.ui.mobile.livePreviewShown(uiWidth, sideCats)
     if (touch) MobileLiveLayout(
         cats = cats, selected = selected, onSelect = { vm.selectCategory(it) }, channels = channels, locked = locked, favs = favs, nowNext = nowNext, vm = vm, clock = clock,
-        langView = langView, onLang = { langPanel = true }, twoPane = twoPane, D = D,
+        langView = langView, onLang = { langPanel = true }, twoPane = twoPane, sideCats = sideCats, D = D,
         selectedChannel = previewChannel ?: focusedChannel.value,
         onTapChannel = { c ->
             // Téléphone : un appui lit. Tablette : un appui choisit (aperçu), « Regarder » lit.
@@ -285,7 +288,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, vm: LiveViewModel =
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 Text(
-                    "  ·  " + D.liveHeaderCount(current?.count ?: 0, current?.sections ?: 0),
+                    "  ·  " + D.liveHeaderCount(((current?.count ?: 0) - groups.repOf.size).coerceAtLeast(0), current?.sections ?: 0),
                     color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1, softWrap = false,
                 )
             }
@@ -294,7 +297,10 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, vm: LiveViewModel =
                 onPlay = { c -> if ("${c.providerId}:${c.remoteId}" in locked) pinPrompt = c else play(c) },
                 onActions = { actionsFor = it },
                 emptyText = if (selected == CATEGORY_FAVORITES) D.noFavorites else D.noChannels, categoryName = name, first = firstChannel,
-                returnToKey = refocusKey ?: if (holdAfterReturn) playingKey else null)
+                returnToKey = refocusKey ?: if (holdAfterReturn) playingKey?.let { k ->
+                    // Qualité regroupée choisie dans le lecteur : le focus revient sur la ligne de sa chaîne.
+                    groups.repKeyOf[k.substringAfter(':')]?.let { "${k.substringBefore(':')}:$it" } ?: k
+                } else null)
         }
 
         // ── Aperçu ──
@@ -358,7 +364,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, vm: LiveViewModel =
         var variants by remember(ch.id) { mutableStateOf<List<ChannelEntity>>(emptyList()) }
         var variantPicker by remember(ch.id) { mutableStateOf(false) }
         LaunchedEffect(ch.id) { variants = vm.variantsOf(ch) }
-        if (variantPicker) com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(D.otherQualities, variants.map { it.id }.zip(variantLabels(variants.map { it.quality to it.title })), ch.id, { id -> variants.firstOrNull { it.id == id }?.let { play(it, exact = true) }; variantPicker = false; actionsFor = null }, { variantPicker = false })
+        if (variantPicker) com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(D.otherQualities, variants.map { it.id }.zip(variantChoiceLabels(variants)), ch.id, { id -> variants.firstOrNull { it.id == id }?.let { if (channelKey(it) in locked) pinPrompt = it else play(it, exact = true) }; variantPicker = false; actionsFor = null }, { variantPicker = false })
         else ModalFocusScope(onBack = { actionsFor = null }, modifier = Modifier.background(Ux.Scrim)) {
             Column(Modifier.clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(48.design), verticalArrangement = Arrangement.spacedBy(16.design)) {
                 Text(ch.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(560.design))
@@ -366,8 +372,9 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, vm: LiveViewModel =
                 PillButton(if (isLocked) D.unlockChannel else D.lockChannel, onClick = { vm.toggleLock(ch); actionsFor = null }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
                 if (variants.size > 1) PillButton(D.otherQualities, onClick = { variantPicker = true }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
                 // Ordre personnel du profil : pas dans « Tout » (liste mélangée de toutes les catégories) ni sous un filtre de langue
+                // ou avec des qualités regroupées
                 // (le rang d'un déplacement serait faussé par les chaînes masquées).
-                if (selected != CATEGORY_ALL && langView.useLang == 0) {
+                if (selected != CATEGORY_ALL && langView.useLang == 0 && groups.repOf.isEmpty()) {
                     PillButton(orderStrings.move, onClick = { vm.startMove(ch); actionsFor = null }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
                     if (selected in customScopes) PillButton(orderStrings.reset, onClick = { vm.resetOrder(); actionsFor = null }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
                 }
@@ -803,8 +810,16 @@ internal fun durationText(D: DesignStrings, ms: Long): String {
 
 private fun qualityName(q: Int) = com.ultratv.tv.nativeapp.data.quality.MeasuredQuality.label(q) ?: "—"
 
-/** Libellés de « Autres qualités » (« HD · M6 », « — · M6 » si la qualité est inconnue) : peuvent se répéter, jamais une clé de liste brute. */
-internal fun variantLabels(v: List<Pair<Int, String>>): List<String> = v.map { (q, title) -> qualityName(q) + " · " + title }
+/** Choix de la qualité d'une chaîne : « FHD », « FHD · HEVC » ; deux flux identiques sont numérotés (« FHD #2 »). */
+internal fun variantChoiceLabels(v: List<ChannelEntity>): List<String> {
+    val seen = HashMap<String, Int>()
+    return v.map { c ->
+        val label = listOfNotNull(qualityName(c.quality), flagsLabel(c.flags)).joinToString(" · ")
+        val n = (seen[label] ?: 0) + 1
+        seen[label] = n
+        if (n > 1) "$label #$n" else label
+    }
+}
 
 
 // ───────────────────────── Tactile (téléphone / tablette) ─────────────────────────
@@ -844,22 +859,27 @@ private fun TouchChannelRow(c: ChannelEntity, position: Int, locked: Boolean, fa
 private fun MobileLiveLayout(
     cats: List<DirectCategory>, selected: String, onSelect: (String) -> Unit, channels: LazyPagingItems<ChannelEntity>,
     locked: Set<String>, favs: Set<String>, nowNext: Map<Long, Pair<EpgEntity?, EpgEntity?>>, vm: LiveViewModel, clock: androidx.compose.runtime.State<Long>,
-    langView: com.ultratv.tv.nativeapp.data.repo.LangView, onLang: () -> Unit, twoPane: Boolean, D: DesignStrings,
+    langView: com.ultratv.tv.nativeapp.data.repo.LangView, onLang: () -> Unit, twoPane: Boolean, sideCats: Boolean, D: DesignStrings,
     selectedChannel: ChannelEntity?, onTapChannel: (ChannelEntity) -> Unit, onWatch: (ChannelEntity) -> Unit, onActions: (ChannelEntity) -> Unit,
 ) {
     val current = cats.firstOrNull { it.id == selected }
     val name = when (selected) { CATEGORY_FAVORITES -> D.catFavorites; CATEGORY_ALL -> D.catAll; else -> prettyCategoryName(current?.name.orEmpty()) }
     val shown = selectedChannel ?: channels.itemSnapshotList.firstOrNull { it?.isSeparator == false }
+    val chipLabel = { c: DirectCategory -> (if (c.fav) "★ " else "") + (if (c.locked) "🔒 " else "") + when (c.id) { CATEGORY_FAVORITES -> D.catFavorites; CATEGORY_ALL -> D.catAll; else -> prettyCategoryName(c.name.orEmpty()) } }
     Row(Modifier.fillMaxSize()) {
-        Column(Modifier.then(if (twoPane) Modifier.width(420.dp) else Modifier.weight(1f)).fillMaxHeight().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (sideCats) {
+            SideCategories(cats, selected, chipLabel, onSelect)
+            Box(Modifier.width(0.5f.dp1()).fillMaxHeight().background(Ux.Surface))
+        }
+        Column(Modifier.then(if (twoPane) Modifier.width(if (sideCats) 380.dp else 420.dp) else Modifier.weight(1f)).fillMaxHeight().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(D.directTitle, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 28.sp, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     com.ultratv.tv.nativeapp.ui.mobile.SearchAction()
                 }
             }
-            val chipLabel = { c: DirectCategory -> (if (c.fav) "★ " else "") + (if (c.locked) "🔒 " else "") + when (c.id) { CATEGORY_FAVORITES -> D.catFavorites; CATEGORY_ALL -> D.catAll; else -> prettyCategoryName(c.name.orEmpty()) } }
-            if (twoPane) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.heightIn(max = 120.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+            if (sideCats) Unit
+            else if (twoPane) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.heightIn(max = 120.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
                 cats.forEach { c -> CatChip(chipLabel(c), c.id == selected) { onSelect(c.id) } }
             } else androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Même règle commune que sur TV : une catégorie répétée par le fournisseur ne fait jamais planter.
@@ -874,6 +894,32 @@ private fun MobileLiveLayout(
         if (twoPane) {
             Box(Modifier.width(0.5f.dp1()).fillMaxHeight().background(Ux.Surface))
             MobilePreview(shown, shown?.let { nowNext[it.id]?.first }, shown?.let { it.remoteId in favs }, D, onWatch, { shown?.let(vm::toggleFavorite) }, { shown?.let(onActions) }, Modifier.weight(1f).fillMaxHeight())
+        }
+    }
+}
+
+/** Catégories du Direct en colonne (tablette) : même ligne que sur TV, la catégorie en cours est amenée à l'écran à l'ouverture. */
+@Composable
+private fun SideCategories(cats: List<DirectCategory>, selected: String, label: (DirectCategory) -> String, onSelect: (String) -> Unit) {
+    val state = rememberLiveCategoryListState(cats.indexOfFirst { it.id == selected })
+    val keys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(cats) { it.id }
+    LazyColumn(
+        Modifier.width(220.dp).fillMaxHeight(), state = state,
+        verticalArrangement = Arrangement.spacedBy(4.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp),
+    ) {
+        items(cats.size, key = { keys[it] }, contentType = { "cat" }) { i ->
+            val c = cats[i]
+            val sel = c.id == selected
+            FocusSurface(
+                onClick = { onSelect(c.id) }, shape = RoundedCornerShape(12.dp), bg = if (sel) Ux.Cta else Color.Transparent,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { this.selected = sel; role = androidx.compose.ui.semantics.Role.Tab },
+            ) { _ ->
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(label(c), color = if (sel) Ux.TextOnLight else Ux.Text2, fontFamily = Manrope, fontWeight = if (sel) FontWeight.Bold else FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
+                    Text(com.ultratv.tv.nativeapp.ui.home.formatCount(c.count, LocalDs.current.locale), color = if (sel) Ux.OnFocus2 else Ux.Muted, fontFamily = Manrope, fontSize = 12.sp, maxLines = 1)
+                }
+            }
         }
     }
 }

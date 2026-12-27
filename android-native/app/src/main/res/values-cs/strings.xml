@@ -1926,4 +1926,14 @@
     <string name="ds_source_disabled_hint">Tento zdroj je vypnutý: nesynchronizuje se a jeho obsah je skrytý. Pro použití jej znovu zapněte.</string>
     <string name="ds_source_disable_last">Alespoň jeden zdroj musí zůstat zapnutý</string>
     <string name="ds_hide_alert">Skrýt</string>
+    <string name="menu_items_title">Položky postranní nabídky</string>
+    <string name="menu_items_hint">Vyberte položky zobrazené v postranní nabídce. Domů a Nastavení zůstávají vždy.</string>
+    <string name="live_cats_side">Kategorie živé TV ve sloupci</string>
+    <string name="live_cats_side_hint">Svislý seznam vlevo místo štítků nahoře</string>
+    <string name="group_variants">Seskupit kvality kanálu</string>
+    <string name="group_variants_hint">Jeden řádek na kanál v každé kategorii. Jinou kvalitu zvolíte v přehrávači nebo dlouhým stiskem.</string>
+    <string name="guide_span">Rozsah programu</string>
+    <string name="guide_span_hint">Více dní znamená delší stahování a více místa. „7 dní“ uchová i až 15 minulých dní u kanálů s archivem.</string>
+    <string name="guide_span_normal">Normální (24 h)</string>
+    <string name="guide_span_days">%1$s dní</string>
 </resources>

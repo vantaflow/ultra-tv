@@ -1918,4 +1918,14 @@
     <string name="ds_source_disabled_hint">Denne kilden er deaktivert: den synkroniseres ikke, og innholdet er skjult. Aktiver den igjen for å bruke den.</string>
     <string name="ds_source_disable_last">Minst én kilde må forbli aktiv</string>
     <string name="ds_hide_alert">Skjul</string>
+    <string name="menu_items_title">Elementer i sidemenyen</string>
+    <string name="menu_items_hint">Velg hvilke elementer som vises i sidemenyen. Hjem og Innstillinger vises alltid.</string>
+    <string name="live_cats_side">Direkte-kategorier i en kolonne</string>
+    <string name="live_cats_side_hint">Loddrett liste til venstre i stedet for merkene øverst</string>
+    <string name="group_variants">Grupper kanalens kvaliteter</string>
+    <string name="group_variants_hint">Én linje per kanal i hver kategori. Velg en annen kvalitet i avspilleren eller med et langt trykk.</string>
+    <string name="guide_span">Guidens lengde</string>
+    <string name="guide_span_hint">Flere dager tar lengre tid å laste ned og bruker mer plass. «7 dager» beholder også opptil 15 tidligere dager for kanaler med arkiv.</string>
+    <string name="guide_span_normal">Normal (24 t)</string>
+    <string name="guide_span_days">%1$s dager</string>
 </resources>

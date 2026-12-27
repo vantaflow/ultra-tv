@@ -485,11 +485,14 @@ class ProviderRepository @Inject constructor(
         if (targets.isEmpty()) return 0
         val resolver = com.ultratv.tv.nativeapp.data.xmltv.ExtraEpg.Resolver(targets)
         var total = 0
-        xmltv.withExternal(url, resolver::resolve) { seq ->
+        // Même fenêtre que le guide de la source (avant : toujours −2 h / +24 h, il ne remplissait jamais les autres jours, #341).
+        val plan = archivePlan(p.id)
+        xmltv.withExternal(url, resolver::resolve, window = plan.window) { seq ->
             var run = 0
             val group = epgGroup { rows -> db.withTransaction { epgDao.upsertAll(rows) } }
             group.around {
-                seq.forEachBatchAhead(INSERT_BATCH) { batch ->
+                seq.forEachBatchAhead(INSERT_BATCH) { raw ->
+                    val batch = plan.apply(raw)
                     group.add(batch)
                     run += batch.size
                     total = maxOf(total, run)
@@ -517,7 +520,7 @@ class ProviderRepository @Inject constructor(
         var total = 0
         val cleared = HashSet<Long>()
         val plan = archivePlan(p.id)
-        xmltv.withProgrammes(p, map, window = plan.window, onBytes = { b, t -> report(b, t, null) }) { seq ->
+        xmltv.withProgrammes(p, map, window = plan.window, onBytes = { b, t -> report(b, t, null) }, span = guideSpan()) { seq ->
             // Reprise après une erreur : le flux repart du début ; les lignes déjà écrites sont remplacées (index unique).
             var run = 0
             val group = epgGroup { writeEpgBatch(it, cleared) }
@@ -936,7 +939,7 @@ class ProviderRepository @Inject constructor(
             }
             if (SyncPart.VOD in due && wantsFullList(SyncPart.VOD, "MOVIE")) xtream.prefetch(syncScope, p, "get_vod_streams")
             if (SyncPart.SERIES in due && wantsFullList(SyncPart.SERIES, "SERIES")) xtream.prefetch(syncScope, p, "get_series")
-            if (SyncPart.EPG in due) xmltv.prefetch(syncScope, p)
+            if (SyncPart.EPG in due) xmltv.prefetch(syncScope, p, GuideSpan.parse(u.guideSpan))
         }
         if (SyncPart.LIVE !in due) startPrefetch()
 
@@ -1782,15 +1785,19 @@ class ProviderRepository @Inject constructor(
      */
     private suspend fun purgePastEpg() {
         val now = System.currentTimeMillis()
-        runCatching { epgDao.deletePast(now - EpgRetention.PAST_KEEP_MS, now) }
+        runCatching { epgDao.deletePast(now - EpgRetention.PAST_KEEP_MS, now, guideSpan().pastDays) }
     }
 
     /** Plan d'import du guide : fenêtre normale, élargie au passé pour les seules chaînes avec archive (#248). */
     private suspend fun archivePlan(pid: Long): EpgRetention.Plan {
         val now = System.currentTimeMillis()
         val days = runCatching { channelDao.archiveDays(pid) }.getOrDefault(emptyList()).associate { it.id to it.catchupDays }
-        return EpgRetention.Plan(now, XmltvParser.defaultWindow(now), days)
+        val span = guideSpan()
+        return EpgRetention.Plan(now, XmltvParser.defaultWindow(now, span), days, span.pastDays)
     }
+
+    /** Étendue du guide choisie (Réglages › Synchronisation, #341). */
+    private suspend fun guideSpan(): GuideSpan = GuideSpan.parse(prefs.flow.first().guideSpan)
 
     /** Langues détectées dans les catégories du serveur (3 requêtes légères, aucun contenu téléchargé). */
     suspend fun previewLanguages(providerId: Long): List<Pair<String, Int>> {
