@@ -4,6 +4,11 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 Chaque version Android peut finir par une sous-section `### In English` : quelques puces courtes en anglais, reprises en tête des notes de la release GitHub (« English summary ») par `.github/release-notes.sh` ; le reste de la section y figure en français. Uniquement des puces sous ce titre, sans autre sous-titre.
 
+## [1.3.88] — 2026-12-27 (Android)
+
+### Technique
+- Mise à jour des dépendances (Dependabot) : Bump com.google.zxing:core from 3.5.4 to 3.6.0 in /android-native in the android-mineures group (#366).
+
 ## [1.3.87] — 2026-12-27 (Android)
 
 ### Ajouté
