@@ -4,21 +4,30 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 Chaque version Android peut finir par une sous-section `### In English` : quelques puces courtes en anglais, reprises en tête des notes de la release GitHub (« English summary ») par `.github/release-notes.sh` ; le reste de la section y figure en français. Uniquement des puces sous ce titre, sans autre sous-titre.
 
-## [Non publié] (Android)
+## [1.3.87] — 2026-12-27 (Android)
 
 ### Ajouté
-- Réglages › Affichage › « Rubriques du menu latéral » (TV et tablette) : masquer les entrées dont on ne se sert pas. Accueil et Réglages restent toujours visibles (#347).
-- Tablette : « Catégories du Direct en colonne » affiche les catégories en liste verticale à gauche. Désactivé par défaut (#347).
-- Réglages › Affichage › « Regrouper les qualités d'une chaîne » : une seule ligne par chaîne dans chaque catégorie du Direct, avec la meilleure qualité. « Tout », les Favoris et le Guide ne sont pas regroupés. Désactivé par défaut (#347).
-- Lecteur, en direct : choisir une autre qualité de la chaîne sans quitter la lecture (panneau « Lecteur »), que le regroupement soit activé ou non (#347).
-- Fiche série : appui long sur un épisode commencé pour choisir « Reprendre », « Depuis le début » ou « Télécharger ». Sur un épisode pas commencé, l'appui long télécharge comme avant à la télécommande (#342).
-- Réglages › Synchronisation › « Étendue du guide » : normale (24 h), 3 jours ou 7 jours à venir. « 7 jours » garde aussi jusqu'à 15 jours passés pour les chaînes avec replay (#341).
+- Menu latéral personnalisable (TV et tablette) : Réglages › Affichage › « Rubriques du menu latéral » masque les entrées dont on ne se sert pas. Accueil et Réglages restent toujours visibles (#347).
+- Une seule ligne par chaîne dans le Direct, en option : Réglages › Affichage › « Regrouper les qualités d'une chaîne ». La ligne garde sa place et son numéro et montre la meilleure qualité. « Tout », les Favoris et le Guide ne sont pas regroupés (#347).
+- Changer de qualité sans quitter le direct : panneau « Lecteur » du lecteur, regroupement activé ou non (#347).
+- Guide TV jusqu'à 7 jours, en option : Réglages › Synchronisation › « Étendue du guide », 24 h (par défaut), 3 jours ou 7 jours à venir selon ce que le fournisseur envoie. « 7 jours » garde aussi jusqu'à 15 jours passés pour les chaînes avec replay (#341).
+- Reprendre un épisode ou le revoir depuis le début : appui long sur un épisode commencé. Sur un épisode pas commencé, l'appui long télécharge comme avant à la télécommande (#342).
+- Catégories du Direct en colonne sur tablette, en option : liste verticale à gauche au lieu des étiquettes en haut (#347).
 
 ### Corrigé
-- Ajout d'une source Xtream, M3U ou Stalker : une adresse saisie sans « http:// » est complétée au lieu d'être refusée, comme sur le bureau (#353).
-- Guide : l'onglet « après-demain » était proposé alors que l'appli n'en gardait jamais les programmes. Le guide ne propose plus que les jours téléchargés (#341).
-- Le guide complémentaire ne remplissait que les prochaines 24 h. Il couvre maintenant les mêmes jours que le guide de la source (#341).
+- Accueil vide au démarrage pendant plusieurs dizaines de secondes sur une box modeste, surtout en rouvrant l'appli après plusieurs jours : l'ancien guide était effacé en une seule fois et bloquait la base. Il l'est maintenant par petits lots.
 - Un épisode vu en entier ne pouvait plus être revu : il reprenait à sa toute fin et passait aussitôt au suivant. Un film ou un épisode terminé repart maintenant du début (#342).
+- Guide : seuls les jours qui ont des programmes sont proposés. « Après-demain » était toujours affiché et toujours vide (#341).
+- Guide complémentaire limité aux prochaines 24 h : il suit maintenant l'étendue choisie. Avec 3 ou 7 jours, il prolonge aussi les chaînes dont le fournisseur n'envoie qu'une journée, sans remplacer ses programmes (#341).
+- Adresse de source saisie sans « http:// » : elle est complétée au lieu d'être refusée, comme sur le bureau (Xtream, M3U, Stalker) (#353).
+- Réglages à la télécommande : après avoir fermé une fenêtre de choix, la sélection revient sur la ligne ouverte au lieu de repartir dans la colonne de gauche.
+
+### In English
+- Finished episodes and movies start over instead of jumping to the next one. Long-press a started episode to resume, start over or download.
+- TV guide: choose 24 h, 3 days or 7 days ahead (Settings › Sync).
+- New display options: hide side menu items, group a channel's qualities, Live categories in a column on tablets.
+- Home screen no longer stays empty for a long time on low-end boxes while the old TV guide is being cleaned up.
+- Switch channel quality inside the player. Server addresses are accepted without http://.
 
 ## [Non publié] (bureau et web)
 

@@ -1314,6 +1314,10 @@ interface EpgDao {
     @Query("SELECT DISTINCT e.channelId FROM epg e WHERE e.endMs >= :nowMs AND e.channelId IN (SELECT id FROM channel WHERE providerId = :pid)")
     suspend fun channelsWithProgrammes(pid: Long, nowMs: Long): List<Long>
 
+    /** Jusqu'où va le guide de chaque chaîne de la source qui a encore des programmes en cours ou à venir (prolongement, ExtraFill). */
+    @Query("SELECT e.channelId AS channelId, MAX(e.endMs) AS endMs FROM epg e WHERE e.endMs >= :nowMs AND e.channelId IN (SELECT id FROM channel WHERE providerId = :pid) GROUP BY e.channelId")
+    suspend fun guideEnds(pid: Long, nowMs: Long): List<ChannelGuideEnd>
+
     @Query("DELETE FROM epg WHERE channelId = :cid")
     suspend fun deleteForChannel(cid: Long)
 
@@ -1330,15 +1334,21 @@ interface EpgDao {
     @Query("SELECT e.endMs FROM epg e WHERE e.channelId IN (SELECT id FROM channel WHERE providerId = :pid) ORDER BY e.endMs DESC LIMIT 1")
     suspend fun lastEndForProvider(pid: Long): Long?
 
+    /** Fin du premier programme gardé de la source (null si guide vide) : premier jour que le guide peut proposer. */
+    @Query("SELECT e.endMs FROM epg e WHERE e.channelId IN (SELECT id FROM channel WHERE providerId = :pid) ORDER BY e.endMs LIMIT 1")
+    suspend fun firstEndForProvider(pid: Long): Long?
+
     /**
      * Programmes terminés avant [cutoffMs] : le guide ne grossit plus sans fin. Sauf ceux d'une chaîne avec archive encore
-     * dans son archive (plafond 7 jours), lisibles en rattrapage depuis les jours passés du guide (#248).
+     * dans son archive ([pastCap] jours au plus), lisibles en rattrapage depuis les jours passés du guide (#248).
+     * Une TRANCHE de temps et [limit] lignes à la fois : passer par EpgPurge, jamais directement.
      */
     @Query("""
-        DELETE FROM epg WHERE endMs < :cutoffMs AND endMs < :nowMs - ${com.ultratv.tv.nativeapp.data.repo.EpgRetention.DAY_MS} *
-        COALESCE((SELECT MAX(0, MIN(c.catchupDays, :pastCap)) FROM channel c WHERE c.id = epg.channelId), 0)
+        DELETE FROM epg WHERE id IN (
+            SELECT e.id FROM epg e WHERE e.endMs >= :fromMs AND e.endMs < :cutoffMs AND e.endMs < :nowMs - ${com.ultratv.tv.nativeapp.data.repo.EpgRetention.DAY_MS} *
+            COALESCE((SELECT MAX(0, MIN(c.catchupDays, :pastCap)) FROM channel c WHERE c.id = e.channelId), 0) LIMIT :limit)
     """)
-    suspend fun deletePast(cutoffMs: Long, nowMs: Long, pastCap: Int = com.ultratv.tv.nativeapp.data.repo.EpgRetention.MAX_ARCHIVE_DAYS): Int
+    suspend fun deletePastSlice(fromMs: Long, cutoffMs: Long, nowMs: Long, pastCap: Int, limit: Int): Int
 
     @Query("SELECT * FROM epg WHERE channelId IN (:channelIds) AND endMs >= :nowMs AND startMs <= :windowEndMs ORDER BY startMs")
     suspend fun rangeForChannels(channelIds: List<Long>, nowMs: Long, windowEndMs: Long): List<EpgEntity>
@@ -1361,6 +1371,9 @@ interface EpgDao {
 }
 
 data class LangCount(val lang: String, val n: Int)
+
+/** Fin du dernier programme connu d'une chaîne. */
+data class ChannelGuideEnd(val channelId: Long, val endMs: Long)
 
 /** Projection légère d'une chaîne pour regrouper les qualités d'une catégorie (VariantGroups). */
 data class ChannelVariantRow(val id: Long, val remoteId: String, val title: String, val lang: String, val quality: Int, val flags: Int, val isSeparator: Boolean)

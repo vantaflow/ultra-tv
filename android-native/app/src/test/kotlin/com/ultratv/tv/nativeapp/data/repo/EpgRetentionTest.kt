@@ -78,13 +78,31 @@ class EpgArchivePurgeTest {
         ))
         fun p(c: Long, endAgo: Long) = EpgEntity(channelId = c, title = "t$c-$endAgo", description = null, startMs = now - endAgo - H, endMs = now - endAgo)
         db.epgDao().upsertAll(listOf(p(1, 2 * DAY), p(1, 4 * DAY), p(2, 5 * H), p(2, H), p(3, 6 * DAY), p(3, 8 * DAY)))
-        db.epgDao().deletePast(now - 3 * H, now)
+        assertEquals(3, EpgPurge.run(db.epgDao(), now))
         val left = db.epgDao().rangeForChannels(listOf(1, 2, 3), 0, Long.MAX_VALUE).map { it.title }.sorted()
         assertEquals(listOf("t1-${2 * DAY}", "t2-$H", "t3-${6 * DAY}"), left)
 
         assertEquals(30, ch.maxArchiveDays(7))
         assertEquals(mapOf(1L to 3, 3L to 30), ch.archiveDays(7).associate { it.id to it.catchupDays })
         assertEquals(0, ch.maxArchiveDays(8))
+        db.close()
+    }
+
+    /** Bien plus d'un lot, sur plusieurs tranches : tout le passé part, rien d'à venir ni d'archivé. */
+    @Test fun purge_parLots_videToutLePasse() = runBlocking {
+        val now = 1_000 * DAY
+        db.channelDao().upsertAll(listOf(
+            ChannelEntity(id = 1, providerId = 7, remoteId = "a", name = "A", logo = null, categoryId = null, streamUrl = "u/a"),
+            ChannelEntity(id = 2, providerId = 7, remoteId = "b", name = "B", logo = null, categoryId = null, streamUrl = "u/b", catchupDays = 7),
+        ))
+        val step = 5 * 60_000L
+        fun rows(c: Long, n: Int) = (1..n).map { EpgEntity(channelId = c, title = "p$it", description = null, startMs = now - it * step - step, endMs = now - it * step) }
+        // 1 : 3 000 programmes sur ~10 jours ; 2 : 7 jours d'archive gardés (2 016 programmes, plus celui de la borne).
+        (rows(1, 3_000) + rows(2, 3_000)).chunked(200).forEach { db.epgDao().upsertAll(it) }
+        EpgPurge.run(db.epgDao(), now)
+        val left = db.epgDao().rangeForChannels(listOf(1, 2), 0, Long.MAX_VALUE)
+        assertEquals((3 * H / step).toInt(), left.count { it.channelId == 1L })
+        assertEquals((7 * DAY / step).toInt(), left.count { it.channelId == 2L })
         db.close()
     }
 }

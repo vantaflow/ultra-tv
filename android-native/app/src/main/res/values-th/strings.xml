@@ -1904,9 +1904,9 @@
     <string name="live_cats_side">หมวดหมู่ทีวีสดแบบคอลัมน์</string>
     <string name="live_cats_side_hint">รายการแนวตั้งด้านซ้ายแทนป้ายด้านบน</string>
     <string name="group_variants">รวมคุณภาพของช่องเดียวกัน</string>
-    <string name="group_variants_hint">หนึ่งบรรทัดต่อช่องในแต่ละหมวดหมู่ เลือกคุณภาพอื่นได้ในตัวเล่นหรือกดค้าง</string>
+    <string name="group_variants_hint">เลือกคุณภาพอื่นในตัวเล่นหรือกดค้าง</string>
     <string name="guide_span">จำนวนวันของผังรายการ</string>
-    <string name="guide_span_hint">จำนวนวันมากขึ้นใช้เวลาดาวน์โหลดและพื้นที่มากขึ้น “7 วัน” ยังเก็บย้อนหลังสูงสุด 15 วันสำหรับช่องที่ดูย้อนหลังได้</string>
+    <string name="guide_span_hint">วันมากขึ้น = ดาวน์โหลดนานขึ้นและใช้พื้นที่มากขึ้น</string>
     <string name="guide_span_normal">ปกติ (24 ชม.)</string>
     <string name="guide_span_days">%1$s วัน</string>
 </resources>

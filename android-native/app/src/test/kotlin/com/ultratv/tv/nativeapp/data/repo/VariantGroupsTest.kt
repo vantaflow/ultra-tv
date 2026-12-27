@@ -28,4 +28,21 @@ class VariantGroupsTest {
     @Test fun chaineVerrouillee_jamaisRegroupee() {
         assertEquals(mapOf(3L to 2L), build(ch(1, "Une", 4), ch(2, "Une", 3), ch(3, "Une", 2), locked = setOf("r1")).repOf)
     }
+
+    /** Vu sur box : TF1 quittait la première place parce que sa meilleure qualité est rangée plus loin. */
+    @Test fun laChaineGardeSaPlaceEtSonNumero() = kotlinx.coroutines.runBlocking {
+        val g = build(ch(1, "TF1", 0), ch(2, "M6", 0), ch(3, "TF1", 4), ch(4, "TF1", 3))
+        assertEquals(mapOf(1L to 3L), g.leadOf)
+        assertEquals(listOf(1L, 2L), listOf(1L, 2L, 3L, 4L).filter(g::keeps))
+        fun full(id: Long, num: Int) = com.ultratv.tv.nativeapp.data.db.ChannelEntity(id = id, providerId = 1, remoteId = "r$id", name = "TF1", logo = null, categoryId = "c", streamUrl = "u$id", num = num, seq = num)
+        val shown = g.shown(full(1, 1)) { full(it, 30) }
+        assertEquals(Triple(3L, 1, 1), Triple(shown.id, shown.num, shown.seq))
+        assertEquals(2L, g.shown(full(2, 2)) { full(it, 30) }.id)
+    }
+
+    @Test fun meilleureQualiteDejaEnTete_rienADeplacer() {
+        val g = build(ch(1, "Une", 4), ch(2, "Une", 3))
+        assertEquals(emptyMap<Long, Long>(), g.leadOf)
+        assertEquals(listOf(1L), listOf(1L, 2L).filter(g::keeps))
+    }
 }

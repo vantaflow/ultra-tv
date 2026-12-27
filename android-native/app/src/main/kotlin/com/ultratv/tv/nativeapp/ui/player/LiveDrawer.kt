@@ -141,9 +141,11 @@ internal fun LiveDrawer(
         }
     }
     BackHandler { onDismiss() }
-    val rows = remember(entries) {
+    // Numéro de la chaîne, comme dans le Direct et la barre du lecteur (et non sa position dans la liste).
+    val numbering = com.ultratv.tv.nativeapp.ui.common.LocalChannelDisplay.current.numbering
+    val rows = remember(entries, numbering) {
         val t = System.currentTimeMillis()
-        entries.mapIndexed { k, e -> e.toRow(k + 1, t) }
+        entries.mapIndexed { k, e -> e.toRow(numbering.numberOf(e.channel).takeIf { it > 0 } ?: (k + 1), t) }
     }
     ModalDark {
         DrawerSheet(

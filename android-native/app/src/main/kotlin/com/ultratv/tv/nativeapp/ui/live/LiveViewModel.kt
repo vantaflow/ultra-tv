@@ -10,6 +10,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.filter
+import androidx.paging.map
 import com.ultratv.tv.nativeapp.data.db.CategoryEntity
 import com.ultratv.tv.nativeapp.data.prefs.FavoriteCategoriesStore
 import com.ultratv.tv.nativeapp.data.db.ChannelDao
@@ -239,7 +240,7 @@ class LiveViewModel @Inject constructor(
                         else if (ss.active) channelDao.pagedForCategorySorted(id, cat, lv.useLang, lv.langs, profileId, ss.sort.sql, ss.srcNum)
                         else channelDao.pagedForCategory(id, cat, lv.useLang, lv.langs)
                 }
-            }.flow.map { page -> if (g.repOf.isEmpty()) page else page.filter { it.id !in g.repOf } } }
+            }.flow.map { page -> if (g.repOf.isEmpty()) page else page.filter { g.keeps(it.id) }.map { g.shown(it, channelDao::byId) } } }
         }
         .cachedIn(viewModelScope)
 
@@ -396,8 +397,9 @@ class LiveViewModel @Inject constructor(
                         channelOrder.categoryWindow(channel.providerId, cat, channel, 401)
                     }
                 }
-                val hiddenRows = groups.value.repOf   // qualités regroupées : une seule étape de zapping par chaîne
-                zapQueue.set(_langView.value.filter(window.filter { it.id == channel0.id || it.id !in hiddenRows }) { it.lang }.map { if (it.id == channel0.id) channel else it }.ifEmpty { listOf(channel) }, channel)
+                val g = groups.value   // qualités regroupées : une seule étape de zapping par chaîne, dans l'ordre de la liste
+                val steps = if (g.repOf.isEmpty()) window else window.filter { g.keeps(it.id) }.map { g.shown(it, channelDao::byId) }
+                zapQueue.set(_langView.value.filter(steps) { it.lang }.map { if (it.id == channel0.id) channel else it }.ifEmpty { listOf(channel) }, channel)
                 val url = channel.streamUrl
                 playback.set(PlaybackContext.Item(channel.providerId, "LIVE", channel.remoteId, channel.title, channel.logo, url))
                 onReady(url, channel.title)

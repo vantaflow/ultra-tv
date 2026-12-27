@@ -278,7 +278,15 @@ fun ModalFocusScope(
  */
 private fun returnFocus(underneath: FocusRequester?, opener: FocusRequester?, screen: FocusRequester?) {
     fun tryFocus(r: FocusRequester?) = r != null && runCatching { r.requestFocus() }.getOrDefault(false)
-    if (!tryFocus(underneath) && !tryFocus(opener) && screen != null) runCatching { screen.requestFocus() }
+    if (tryFocus(underneath)) return
+    if (tryFocus(opener)) {
+        // Seconde demande : la première fait ENTRER le focus dans l'écran, dont la cible d'entrée peut le détourner (Réglages :
+        // la colonne des rubriques, [screenEntryTarget]). Le focus une fois dans l'écran, la seconde atteint l'ouvreur ;
+        // sans effet s'il l'a déjà.
+        tryFocus(opener)
+        return
+    }
+    if (screen != null) runCatching { screen.requestFocus() }
 }
 
 @OptIn(ExperimentalComposeUiApi::class)
