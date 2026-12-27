@@ -275,7 +275,7 @@ dependencies {
     implementation(libs.media3.datasource.okhttp)
     implementation("androidx.documentfile:documentfile:1.1.0")
     // QR code du tableau de bord cloud, généré localement (aucun réseau).
-    implementation("com.google.zxing:core:3.5.4")
+    implementation("com.google.zxing:core:3.6.0")
     implementation(libs.mediarouter)
     implementation(libs.play.cast.framework)
 
