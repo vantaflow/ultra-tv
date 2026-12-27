@@ -34,7 +34,7 @@ function Chan({ source, c, extra, extraCls = "", onMenu, moving, badge, onPlay }
       <span className="num mono">{num}</span>
       <span className="logo"><Img src={c.logo} contain /></span>
       <span className="grow" style={{ display: "flex", flexDirection: "column", gap: 2 }}><span className="nm ellipsis">{c.display}</span><span className="sub ellipsis">{[badge, nn.now?.title].filter(Boolean).join(" · ")}</span></span>
-      <QBadge q={c.q} />
+      <QBadge q={c.q} flags={c.flags} />
     </button>
   );
 }

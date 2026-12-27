@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   F_BACKUP, F_HEVC, F_RAW, Q_4K, Q_FHD, Q_HD, Q_NONE, Q_SD,
-  parseCategoryName, parseChannelName as p,
+  flagsLabel, parseCategoryName, parseChannelName as p,
 } from "./channelName";
 
 // Motifs mesurés sur un vrai catalogue (~54 000 chaînes), réécrits en exemples synthétiques.
@@ -124,5 +124,20 @@ describe("catégories", () => {
     const c = parseCategoryName("AFRI SPORT");
     expect(c.badge).toBe("AFR");
     expect(c.label).toBe("SPORT");
+  });
+});
+
+describe("mentions techniques affichées (#343)", () => {
+  it("RAW et HEVC, retirés du nom, restent lisibles", () => {
+    const raw = p("DE: CHAN FHD RAW");
+    const hevc = p("DE: CHAN FHD HEVC");
+    expect(raw.displayName).toBe(hevc.displayName);
+    expect(flagsLabel(raw.flags)).toBe("RAW");
+    expect(flagsLabel(hevc.flags)).toBe("HEVC");
+  });
+  it("plusieurs mentions, aucune, ligne ancienne sans drapeaux", () => {
+    expect(flagsLabel(p("CHAN HEVC RAW 60FPS").flags)).toBe("RAW · HEVC · 60 FPS");
+    expect(flagsLabel(p("CHAN HD").flags)).toBe("");
+    expect(flagsLabel(undefined)).toBe("");
   });
 });
