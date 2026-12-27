@@ -1330,6 +1330,10 @@ interface EpgDao {
     @Query("SELECT e.endMs FROM epg e WHERE e.channelId IN (SELECT id FROM channel WHERE providerId = :pid) ORDER BY e.endMs DESC LIMIT 1")
     suspend fun lastEndForProvider(pid: Long): Long?
 
+    /** Fin du premier programme gardé de la source (null si guide vide) : premier jour que le guide peut proposer. */
+    @Query("SELECT e.endMs FROM epg e WHERE e.channelId IN (SELECT id FROM channel WHERE providerId = :pid) ORDER BY e.endMs LIMIT 1")
+    suspend fun firstEndForProvider(pid: Long): Long?
+
     /**
      * Programmes terminés avant [cutoffMs] : le guide ne grossit plus sans fin. Sauf ceux d'une chaîne avec archive encore
      * dans son archive ([pastCap] jours au plus), lisibles en rattrapage depuis les jours passés du guide (#248).

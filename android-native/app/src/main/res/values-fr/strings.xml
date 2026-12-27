@@ -2116,9 +2116,9 @@
     <string name="live_cats_side">Catégories du Direct en colonne</string>
     <string name="live_cats_side_hint">Liste verticale à gauche au lieu des étiquettes en haut</string>
     <string name="group_variants">Regrouper les qualités d’une chaîne</string>
-    <string name="group_variants_hint">Une seule ligne par chaîne dans chaque catégorie. Les autres qualités se choisissent dans le lecteur (Lecteur) ou par un appui long.</string>
+    <string name="group_variants_hint">Autres qualités dans le lecteur ou par appui long</string>
     <string name="guide_span">Étendue du guide</string>
-    <string name="guide_span_hint">Plus de jours : téléchargement plus long et plus de place occupée. « 7 jours » garde aussi jusqu’à 15 jours passés pour les chaînes avec replay.</string>
+    <string name="guide_span_hint">Plus de jours : guide plus long à charger, plus de place</string>
     <string name="guide_span_normal">Normale (24 h)</string>
     <string name="guide_span_days">%1$s jours</string>
 </resources>

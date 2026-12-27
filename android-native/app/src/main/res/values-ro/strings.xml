@@ -1942,9 +1942,9 @@
     <string name="live_cats_side">Categorii live pe coloană</string>
     <string name="live_cats_side_hint">Listă verticală în stânga în locul etichetelor de sus</string>
     <string name="group_variants">Grupează calitățile unui canal</string>
-    <string name="group_variants_hint">Un singur rând pentru fiecare canal în fiecare categorie. Alege altă calitate în player sau prin apăsare lungă.</string>
+    <string name="group_variants_hint">Alte calități în player sau prin apăsare lungă</string>
     <string name="guide_span">Durata ghidului</string>
-    <string name="guide_span_hint">Mai multe zile înseamnă descărcare mai lungă și mai mult spațiu. „7 zile” păstrează și până la 15 zile trecute pentru canalele cu arhivă.</string>
+    <string name="guide_span_hint">Mai multe zile = descărcare mai lungă și mai mult spațiu</string>
     <string name="guide_span_normal">Normală (24 h)</string>
     <string name="guide_span_days">%1$s zile</string>
 </resources>

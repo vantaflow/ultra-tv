@@ -91,7 +91,6 @@ class XmltvParser internal constructor(
         channelXmltvIdToLocalId: Map<String, Long>,
         window: LongRange = defaultWindow(),
         onBytes: (Long, Long) -> Unit = { _, _ -> },
-        span: com.ultratv.tv.nativeapp.data.repo.GuideSpan = com.ultratv.tv.nativeapp.data.repo.GuideSpan.NORMAL,
         block: suspend (Sequence<EpgEntity>) -> R,
     ): R = withContext(Dispatchers.IO) {
         // Flux pré-téléchargé pendant l'écriture du catalogue (voir [prefetch]) : lu depuis le fichier, sans attendre le réseau.
@@ -111,11 +110,11 @@ class XmltvParser internal constructor(
             } catch (e: org.xmlpull.v1.XmlPullParserException) {
             } finally { pre.delete() }
         }
-        fetch(Request.Builder().url(feedUrl(p, span)).build(), onBytes) { stream -> block(programmes(stream, channelXmltvIdToLocalId, window)) }
+        fetch(Request.Builder().url(feedUrl(p)).build(), onBytes) { stream -> block(programmes(stream, channelXmltvIdToLocalId, window)) }
     }
 
-    private fun feedUrl(p: ProviderEntity, span: com.ultratv.tv.nativeapp.data.repo.GuideSpan) = "${p.baseUrl}/xmltv.php?username=${java.net.URLEncoder.encode(p.username, "UTF-8")}" +
-        "&password=${java.net.URLEncoder.encode(p.password, "UTF-8")}" + span.xtreamQuery()
+    private fun feedUrl(p: ProviderEntity) = "${p.baseUrl}/xmltv.php?username=${java.net.URLEncoder.encode(p.username, "UTF-8")}" +
+        "&password=${java.net.URLEncoder.encode(p.password, "UTF-8")}"
 
     private val prefetched = java.util.concurrent.ConcurrentHashMap<Long, kotlinx.coroutines.Deferred<java.io.File>>()
 
@@ -125,13 +124,13 @@ class XmltvParser internal constructor(
      * et les séries s'écrivent. Même surveillance et mêmes reprises que [withProgrammes] (jamais d'attente infinie).
      * Un échec n'est jamais fatal : [withProgrammes] retélécharge alors lui-même.
      */
-    fun prefetch(scope: kotlinx.coroutines.CoroutineScope, p: ProviderEntity, span: com.ultratv.tv.nativeapp.data.repo.GuideSpan = com.ultratv.tv.nativeapp.data.repo.GuideSpan.NORMAL) {
+    fun prefetch(scope: kotlinx.coroutines.CoroutineScope, p: ProviderEntity) {
         prefetched.computeIfAbsent(p.id) {
             scope.async(Dispatchers.IO) {
                 val f = java.io.File.createTempFile("xmltv-", ".xml")
                 try {
                     com.ultratv.tv.nativeapp.data.sync.SyncThread.background {
-                        fetchRaw(Request.Builder().url(feedUrl(p, span)).build()) { body -> f.outputStream().use { out -> body.copyTo(out, 64 * 1024) } }
+                        fetchRaw(Request.Builder().url(feedUrl(p)).build()) { body -> f.outputStream().use { out -> body.copyTo(out, 64 * 1024) } }
                     }
                     f
                 } catch (t: Throwable) { f.delete(); throw t }

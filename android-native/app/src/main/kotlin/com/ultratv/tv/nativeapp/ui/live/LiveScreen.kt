@@ -808,13 +808,12 @@ internal fun durationText(D: DesignStrings, ms: Long): String {
     return if (m >= 60) D.hourShort.format(D.locale, m / 60) + if (m % 60 != 0) " " + D.minShort.format(D.locale, m % 60) else "" else D.minShort.format(D.locale, m)
 }
 
-private fun qualityName(q: Int) = com.ultratv.tv.nativeapp.data.quality.MeasuredQuality.label(q) ?: "—"
-
 /** Choix de la qualité d'une chaîne : « FHD », « FHD · HEVC » ; deux flux identiques sont numérotés (« FHD #2 »). */
 internal fun variantChoiceLabels(v: List<ChannelEntity>): List<String> {
     val seen = HashMap<String, Int>()
     return v.map { c ->
-        val label = listOfNotNull(qualityName(c.quality), flagsLabel(c.flags)).joinToString(" · ")
+        // Qualité inconnue : les mentions seules (« RAW », pas « — · RAW »).
+        val label = listOfNotNull(com.ultratv.tv.nativeapp.data.quality.MeasuredQuality.label(c.quality), flagsLabel(c.flags)).joinToString(" · ").ifEmpty { "—" }
         val n = (seen[label] ?: 0) + 1
         seen[label] = n
         if (n > 1) "$label #$n" else label

@@ -394,6 +394,8 @@ class ProviderRepository @Inject constructor(
             val total = (own.getOrNull() ?: 0) + extra
             emit(force = true)
             if (own.isFailure && extra == 0) throw own.exceptionOrNull()!!
+            // Guide de la source en échec, masqué par le guide complémentaire : la synchro passe, mais l'échec se voit au journal.
+            own.exceptionOrNull()?.let { com.ultratv.tv.nativeapp.RemoteLog.warn("EPG", "guide de la source en échec, complément seul : " + EpgErrors.logLine(it, (it as? XmltvParser.FetchException)?.attempts ?: 1)) }
             // Guide complémentaire seul : un échec (réseau, délai) remonte pour être réessayé ; un guide lu mais sans aucune
             // chaîne rapprochée n'est pas une panne (chaînes « sans programme », pas de relecture en boucle).
             if (plan.extraOnly && extra == 0) extraError?.let { throw it }
@@ -520,7 +522,7 @@ class ProviderRepository @Inject constructor(
         var total = 0
         val cleared = HashSet<Long>()
         val plan = archivePlan(p.id)
-        xmltv.withProgrammes(p, map, window = plan.window, onBytes = { b, t -> report(b, t, null) }, span = guideSpan()) { seq ->
+        xmltv.withProgrammes(p, map, window = plan.window, onBytes = { b, t -> report(b, t, null) }) { seq ->
             // Reprise après une erreur : le flux repart du début ; les lignes déjà écrites sont remplacées (index unique).
             var run = 0
             val group = epgGroup { writeEpgBatch(it, cleared) }
@@ -939,7 +941,7 @@ class ProviderRepository @Inject constructor(
             }
             if (SyncPart.VOD in due && wantsFullList(SyncPart.VOD, "MOVIE")) xtream.prefetch(syncScope, p, "get_vod_streams")
             if (SyncPart.SERIES in due && wantsFullList(SyncPart.SERIES, "SERIES")) xtream.prefetch(syncScope, p, "get_series")
-            if (SyncPart.EPG in due) xmltv.prefetch(syncScope, p, GuideSpan.parse(u.guideSpan))
+            if (SyncPart.EPG in due) xmltv.prefetch(syncScope, p)
         }
         if (SyncPart.LIVE !in due) startPrefetch()
 

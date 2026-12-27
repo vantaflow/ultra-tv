@@ -2108,9 +2108,9 @@
     <string name="live_cats_side">Categorías en vivo en columna</string>
     <string name="live_cats_side_hint">Lista vertical a la izquierda en lugar de las etiquetas de arriba</string>
     <string name="group_variants">Agrupar las calidades de un canal</string>
-    <string name="group_variants_hint">Una sola línea por canal en cada categoría. Elige otra calidad en el reproductor o con una pulsación larga.</string>
+    <string name="group_variants_hint">Otras calidades en el reproductor o con pulsación larga</string>
     <string name="guide_span">Días de la guía</string>
-    <string name="guide_span_hint">Más días tardan más en descargarse y ocupan más espacio. «7 días» también guarda hasta 15 días pasados en los canales con repetición.</string>
+    <string name="guide_span_hint">Más días = descarga más larga y más espacio</string>
     <string name="guide_span_normal">Normal (24 horas)</string>
     <string name="guide_span_days">%1$s días</string>
 </resources>

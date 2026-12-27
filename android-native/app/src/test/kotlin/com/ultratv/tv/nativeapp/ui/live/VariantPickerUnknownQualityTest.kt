@@ -47,6 +47,6 @@ class VariantPickerUnknownQualityTest {
 
     @Test fun `flux identiques numerotes, mentions techniques affichees`() {
         fun ch(id: Long, name: String) = com.ultratv.tv.nativeapp.data.db.ChannelEntity(id = id, providerId = 1, remoteId = "$id", name = name, logo = null, streamUrl = "u$id", num = id.toInt(), categoryId = "c", epgChannelId = null)
-        assertEquals(listOf("—", "— #2", "FHD · HEVC"), variantChoiceLabels(listOf(ch(1, "M6"), ch(2, "M6"), ch(3, "M6 FHD HEVC"))))
+        assertEquals(listOf("—", "— #2", "RAW", "FHD · HEVC"), variantChoiceLabels(listOf(ch(1, "M6"), ch(2, "M6"), ch(3, "M6 RAW"), ch(4, "M6 FHD HEVC"))))
     }
 }

@@ -2130,9 +2130,9 @@
     <string name="live_cats_side">Live categories in a column</string>
     <string name="live_cats_side_hint">Vertical list on the left instead of the tags at the top</string>
     <string name="group_variants">Group channel qualities</string>
-    <string name="group_variants_hint">One line per channel in each category. Pick another quality in the player (Player) or with a long press.</string>
+    <string name="group_variants_hint">Pick another quality in the player or with a long press</string>
     <string name="guide_span">Guide days</string>
-    <string name="guide_span_hint">More days take longer to download and use more storage. “7 days” also keeps up to 15 past days for channels with catch-up.</string>
+    <string name="guide_span_hint">More days = longer download and more storage</string>
     <string name="guide_span_normal">Normal (24 h)</string>
     <string name="guide_span_days">%1$s days</string>
 </resources>

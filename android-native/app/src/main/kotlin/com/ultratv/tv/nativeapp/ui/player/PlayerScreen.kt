@@ -565,10 +565,12 @@ class PlayerViewModel @Inject constructor(
     }
 
     /** Change de qualité sans quitter le lecteur : la file de zapping reste la même, la nouvelle qualité y prend la place de l'ancienne. */
-    suspend fun switchVariant(channel: com.ultratv.tv.nativeapp.data.db.ChannelEntity): String? {
+    suspend fun switchVariant(picked: com.ultratv.tv.nativeapp.data.db.ChannelEntity): String? {
         val cur = currentLiveChannel() ?: return null
+        // Même chaîne pour l'utilisateur : elle garde son numéro et sa catégorie (une version d'une autre catégorie passait de 8 à 104).
+        val channel = picked.copy(num = cur.num, seq = cur.seq, categoryId = cur.categoryId)
         val queue = zapQueue.state.value?.channels.orEmpty()
-        val list = if (queue.any { it.id == channel.id }) queue else queue.map { if (it.id == cur.id) channel else it }
+        val list = if (queue.any { it.id == channel.id }) queue.map { if (it.id == channel.id) channel else it } else queue.map { if (it.id == cur.id) channel else it }
         return guard.request(channel) { zapQueue.set(list, channel); setLive(channel, channel.streamUrl); channel.streamUrl }
     }
 

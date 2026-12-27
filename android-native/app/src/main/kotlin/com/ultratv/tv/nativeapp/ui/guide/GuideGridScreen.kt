@@ -312,9 +312,10 @@ class GuideGridViewModel @Inject constructor(
 
     private val pid = providerRepo.observeProviders().map { ps -> (ps.firstOrNull { it.active } ?: ps.firstOrNull())?.id }.distinctUntilChanged()
 
-    /** Plus longue archive (jours) des chaînes de la source : fixe le premier jour proposé (#248, [GuideDays.firstDay]). */
-    val archiveDays: StateFlow<Int> = pid.map { id -> id?.let { runCatching { channelDao.maxArchiveDays(it) }.getOrDefault(0) } ?: 0 }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+    /** Étendue du guide enregistré (jours proposés, [GuideDays.bounds]) : relue à la fin de chaque téléchargement du guide. */
+    val extent: StateFlow<GuideExtent> = combine(pid, syncBus.epg.map { it is com.ultratv.tv.nativeapp.data.xmltv.EpgState.Loading }.distinctUntilChanged()) { id, _ -> id }
+        .map { id -> if (id == null) GuideExtent() else runCatching { GuideExtent(channelDao.maxArchiveDays(id), epgDao.firstEndForProvider(id), epgDao.lastEndForProvider(id)) }.getOrDefault(GuideExtent()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GuideExtent())
 
     private val _windowStart = MutableStateFlow(guideWindowStart(System.currentTimeMillis(), 0))
     val windowStart: StateFlow<Long> = _windowStart.asStateFlow()
@@ -454,12 +455,14 @@ fun GuideGridScreen(onPlayChannel: (ChannelEntity) -> Unit, onPlayUrl: (url: Str
     remember(vm) { vm.enterToday(System.currentTimeMillis()); true }
     val windowStart by vm.windowStart.collectAsState()
     var day by remember { mutableStateOf(0) }
-    val archiveDays by vm.archiveDays.collectAsState()
+    val extent by vm.extent.collectAsState()
     val span = LocalGuideSpan.current
-    val firstDay = GuideDays.firstDay(archiveDays, span)
+    val dayBounds = remember(extent, span) { GuideDays.bounds(extent, span, System.currentTimeMillis()) }
+    val firstDay = dayBounds.first
+    val lastDay = dayBounds.last
     // Archive plus courte (autre source) : un jour qui n'est plus proposé ramène à aujourd'hui.
-    LaunchedEffect(firstDay, span) {
-        val v = GuideDays.valid(day, firstDay, span.aheadDays)
+    LaunchedEffect(firstDay, lastDay) {
+        val v = GuideDays.valid(day, firstDay, lastDay)
         if (v != day) { day = v; vm.setWindowStart(guideWindowStart(System.currentTimeMillis(), v)) }
     }
     // Horloge UNIQUE (30 s) : lue seulement au dessin (barres, ligne de l'heure) ou dans de petits textes dédiés.
@@ -506,7 +509,7 @@ fun GuideGridScreen(onPlayChannel: (ChannelEntity) -> Unit, onPlayUrl: (url: Str
     }
 
     if (com.ultratv.tv.nativeapp.ui.mobile.LocalTouch.current) GuideTouch(
-        channels = channels, programmes = programmesState.value, windowStart = windowStart, day = day, D = D, vm = vm, guideLoad = guideLoad, firstDay = firstDay,
+        channels = channels, programmes = programmesState.value, windowStart = windowStart, day = day, D = D, vm = vm, guideLoad = guideLoad, firstDay = firstDay, lastDay = lastDay,
         onDay = { d -> day = d; vm.setWindowStart(guideWindowStart(System.currentTimeMillis(), d)) },
         onShift = { dir -> vm.setWindowStart(windowStart + dir * 3 * SLOT_MS) },
         onSelect = { c, p -> actionTarget = c to p },
@@ -516,7 +519,7 @@ fun GuideGridScreen(onPlayChannel: (ChannelEntity) -> Unit, onPlayUrl: (url: Str
         channelCount = channels.itemCount, channelAt = { channels.getOrNull(it) }, peekAt = { channels.peekOrNull(it) },
         itemKey = com.ultratv.tv.nativeapp.ui.common.rememberSafeItemKey(channels) { it.id },
         progsFor = { id -> programmesState.value[id].orEmpty() },
-        loadedFor = { id -> readyWindow.value == vm.windowStart.value && programmesState.value.containsKey(id) }, windowStart = windowStart, day = day, firstDay = firstDay, D = D, clock = clock,
+        loadedFor = { id -> readyWindow.value == vm.windowStart.value && programmesState.value.containsKey(id) }, windowStart = windowStart, day = day, firstDay = firstDay, lastDay = lastDay, D = D, clock = clock,
         groups = groups, group = group, guideLoad = guideLoad, nameColPx = nameColPx, groupName = groupName,
         onDay = { d -> day = d; vm.setWindowStart(guideWindowStart(System.currentTimeMillis(), d)) },
         onDayShift = { d, w -> day = d; vm.setWindowStart(w) },
@@ -1073,6 +1076,8 @@ internal fun GuideTvContent(
     D: com.ultratv.tv.nativeapp.i18n.DesignStrings, clock: androidx.compose.runtime.State<Long>,
     /** Premier jour proposé (−1 = hier : aucune archive ; jusqu'à −7 selon l'archive des chaînes, #248). */
     firstDay: Int = -1,
+    /** Dernier jour proposé (1 = demain), selon le guide reçu et l'étendue choisie (#341). */
+    lastDay: Int = 1,
     groups: List<com.ultratv.tv.nativeapp.ui.live.DirectCategory>, group: String, guideLoad: GuideLoad, nameColPx: Int,
     groupName: (com.ultratv.tv.nativeapp.ui.live.DirectCategory) -> String,
     onDay: (Int) -> Unit, onWindowStart: (Long) -> Unit, onGroup: (String) -> Unit, onVisible: (List<Long>) -> Unit, onRetry: () -> Unit,
@@ -1092,7 +1097,6 @@ internal fun GuideTvContent(
     /** Défilement vertical de la grille sans animation (réglage caché de mesure, voir [GuideDebug]). */
     instantScroll: Boolean = false,
 ) {
-    val lastDay = LocalGuideSpan.current.aheadDays
     ProbeScreen()
     // Fenêtre AFFICHÉE : la demandée dès que les programmes des lignes visibles la couvrent (décalage au bord : tout de suite,
     // déjà lus) ; sinon (⏪ ⏩, autre jour) la précédente reste à l'écran, avec la case focalisée, jusqu'à leur arrivée.
@@ -1522,9 +1526,8 @@ private fun GuideTouch(
     channels: androidx.paging.compose.LazyPagingItems<ChannelEntity>, programmes: Map<Long, List<EpgEntity>>, windowStart: Long, day: Int,
     D: com.ultratv.tv.nativeapp.i18n.DesignStrings, vm: GuideGridViewModel, guideLoad: GuideLoad, onDay: (Int) -> Unit, onShift: (Int) -> Unit,
     onSelect: (ChannelEntity, EpgEntity) -> Unit, onRemind: (ChannelEntity, EpgEntity) -> Unit,
-    groupLabel: String, onGroup: () -> Unit, firstDay: Int = -1,
+    groupLabel: String, onGroup: () -> Unit, firstDay: Int = -1, lastDay: Int = 1,
 ) {
-    val lastDay = LocalGuideSpan.current.aheadDays
     val M = com.ultratv.tv.nativeapp.ui.mobile.LocalMobileStrings.current
     val hScroll = androidx.compose.foundation.rememberScrollState()
     val gridW = TOUCH_SLOT_W * 6
