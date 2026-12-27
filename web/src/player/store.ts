@@ -84,7 +84,7 @@ export const usePlayer = create<PlayerStore>((set, get) => ({
         target: {
           ...target, sourceId: m.sourceId, cid: m.cid, refId: m.c.streamId, title: m.c.display, subtitle: undefined, image: m.c.logo, url: m.c.url, replay: undefined,
           protectedStream: !!m.c.drm,
-          channel: { ord: m.c.ord, catExt: m.c.catExt, num: viewOf(m.sourceId).num(m.c), epg: m.c.epg, archive: !!m.c.archive, q: m.c.q, logo: m.c.logo },
+          channel: { ord: m.c.ord, catExt: m.c.catExt, num: viewOf(m.sourceId).num(m.c), epg: m.c.epg, archive: !!m.c.archive, q: m.c.q, flags: m.c.flags, logo: m.c.logo },
         },
       }));
       return;
@@ -113,7 +113,7 @@ export const usePlayer = create<PlayerStore>((set, get) => ({
       mode,
       target: {
         ...target, refId: next.streamId, title: next.display, subtitle: undefined, image: next.logo, url: next.url, replay: undefined,
-        channel: { ord: next.ord, catExt: next.catExt, num: view.num(next), epg: next.epg, archive: !!next.archive, q: next.q, logo: next.logo },
+        channel: { ord: next.ord, catExt: next.catExt, num: view.num(next), epg: next.epg, archive: !!next.archive, q: next.q, flags: next.flags, logo: next.logo },
       },
       zapCat: s.zapCat,
     }));

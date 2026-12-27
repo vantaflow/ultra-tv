@@ -49,6 +49,7 @@
 .chan-row:hover .num, .chan-row:hover .sub, .chan-row:focus-visible .num, .chan-row:focus-visible .sub { color: var(--sel-sub); }
 .chan-row:hover .logo, .chan-row:focus-visible .logo { background: var(--sel-logo); }
 .chan-row:hover .qbadge, .chan-row:focus-visible .qbadge { color: var(--sel-ink); }
+.chan-row:hover .ftag, .chan-row:focus-visible .ftag { color: var(--sel-sub); }
 .chan-row.playing:not(.sel) { background: var(--now-tint); }
 .chan-row.playing:not(.sel):hover, .chan-row.playing:not(.sel):focus-visible { background: var(--sel-bg); }
 .chan-row .logo { border-radius: 0.5rem; }

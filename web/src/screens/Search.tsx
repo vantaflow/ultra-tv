@@ -259,7 +259,7 @@ function Inner({ source, sources }: { source: Source; sources: Source[] }) {
               <button key={c.id} className="chan-row" style={{ height: 72, background: "var(--surface)", borderRadius: "1.125rem", padding: "0 1.25rem" }} onClick={() => playChannel(c)}>
                 <span className="logo" style={{ width: "3.5rem", height: "2.5rem" }}><Img src={c.logo} contain /></span>
                 <span className="grow"><span className="nm ellipsis" style={{ display: "block" }}>{c.display}</span><span className="sub">{numOf(c)}{badge(c.sourceId) ? ` · ${badge(c.sourceId)}` : ""}</span></span>
-                <QBadge q={c.q} />
+                <QBadge q={c.q} flags={c.flags} />
               </button>
             ))}
           </div>

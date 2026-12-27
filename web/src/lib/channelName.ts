@@ -142,3 +142,17 @@ export function parseCategoryName(raw: string): CategoryLabel {
 
 const QUALITY_LABELS = ["", "SD", "HD", "FHD", "4K", "8K"];
 export const qualityLabel = (q: number) => QUALITY_LABELS[q] ?? "";
+
+/** Mentions techniques qui distinguent deux flux de même nom et même qualité (« RAW », « HEVC »…), comme sur Android ; vide s'il n'y en a pas. */
+export function flagsLabel(flags: number | undefined): string {
+  const f = flags ?? 0;
+  const parts: string[] = [];
+  if (f & F_RAW) parts.push("RAW");
+  if (f & F_HEVC) parts.push("HEVC");
+  if (f & F_HDR) parts.push("HDR");
+  if (f & F_60FPS) parts.push("60 FPS");
+  else if (f & F_50FPS) parts.push("50 FPS");
+  if (f & F_LQ) parts.push("LQ");
+  if (f & F_BACKUP) parts.push("BACKUP");
+  return parts.join(" · ");
+}
