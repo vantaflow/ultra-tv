@@ -1314,6 +1314,10 @@ interface EpgDao {
     @Query("SELECT DISTINCT e.channelId FROM epg e WHERE e.endMs >= :nowMs AND e.channelId IN (SELECT id FROM channel WHERE providerId = :pid)")
     suspend fun channelsWithProgrammes(pid: Long, nowMs: Long): List<Long>
 
+    /** Jusqu'où va le guide de chaque chaîne de la source qui a encore des programmes en cours ou à venir (prolongement, ExtraFill). */
+    @Query("SELECT e.channelId AS channelId, MAX(e.endMs) AS endMs FROM epg e WHERE e.endMs >= :nowMs AND e.channelId IN (SELECT id FROM channel WHERE providerId = :pid) GROUP BY e.channelId")
+    suspend fun guideEnds(pid: Long, nowMs: Long): List<ChannelGuideEnd>
+
     @Query("DELETE FROM epg WHERE channelId = :cid")
     suspend fun deleteForChannel(cid: Long)
 
@@ -1367,6 +1371,9 @@ interface EpgDao {
 }
 
 data class LangCount(val lang: String, val n: Int)
+
+/** Fin du dernier programme connu d'une chaîne. */
+data class ChannelGuideEnd(val channelId: Long, val endMs: Long)
 
 /** Projection légère d'une chaîne pour regrouper les qualités d'une catégorie (VariantGroups). */
 data class ChannelVariantRow(val id: Long, val remoteId: String, val title: String, val lang: String, val quality: Int, val flags: Int, val isSeparator: Boolean)

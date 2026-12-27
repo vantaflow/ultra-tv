@@ -18,7 +18,7 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 - Accueil vide au démarrage pendant plusieurs dizaines de secondes sur une box modeste, surtout en rouvrant l'appli après plusieurs jours : l'ancien guide était effacé en une seule fois et bloquait la base. Il l'est maintenant par petits lots.
 - Un épisode vu en entier ne pouvait plus être revu : il reprenait à sa toute fin et passait aussitôt au suivant. Un film ou un épisode terminé repart maintenant du début (#342).
 - Guide : seuls les jours qui ont des programmes sont proposés. « Après-demain » était toujours affiché et toujours vide (#341).
-- Guide complémentaire limité aux prochaines 24 h : il couvre maintenant les mêmes jours que le guide de la source (#341).
+- Guide complémentaire limité aux prochaines 24 h : il suit maintenant l'étendue choisie. Avec 3 ou 7 jours, il prolonge aussi les chaînes dont le fournisseur n'envoie qu'une journée, sans remplacer ses programmes (#341).
 - Adresse de source saisie sans « http:// » : elle est complétée au lieu d'être refusée, comme sur le bureau (Xtream, M3U, Stalker) (#353).
 - Réglages à la télécommande : après avoir fermé une fenêtre de choix, la sélection revient sur la ligne ouverte au lieu de repartir dans la colonne de gauche.
 

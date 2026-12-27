@@ -482,8 +482,10 @@ class ProviderRepository @Inject constructor(
 
     /** [allChannels] : source sans guide propre, toutes ses chaînes sont visées (et rafraîchies à chaque synchro). */
     private suspend fun syncExtraEpgFrom(p: ProviderEntity, url: String, allChannels: Boolean, onCount: (Int) -> Unit): Int {
-        val have = if (allChannels) emptySet() else epgDao.channelsWithProgrammes(p.id, System.currentTimeMillis()).toHashSet()
-        val targets = channelDao.epgTitles(p.id).filter { it.id !in have }
+        val now = System.currentTimeMillis()
+        val ends = if (allChannels) emptyMap() else epgDao.guideEnds(p.id, now).associate { it.channelId to it.endMs }
+        val fill = com.ultratv.tv.nativeapp.data.xmltv.ExtraFill(ends, guideSpan(), now)
+        val targets = channelDao.epgTitles(p.id).filter { fill.wants(it.id) }
         if (targets.isEmpty()) return 0
         val resolver = com.ultratv.tv.nativeapp.data.xmltv.ExtraEpg.Resolver(targets)
         var total = 0
@@ -494,7 +496,7 @@ class ProviderRepository @Inject constructor(
             val group = epgGroup { rows -> db.withTransaction { epgDao.upsertAll(rows) } }
             group.around {
                 seq.forEachBatchAhead(INSERT_BATCH) { raw ->
-                    val batch = plan.apply(raw)
+                    val batch = plan.apply(raw).filter(fill::keep)
                     group.add(batch)
                     run += batch.size
                     total = maxOf(total, run)

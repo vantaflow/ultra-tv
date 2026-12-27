@@ -4,8 +4,8 @@ package com.ultratv.tv.nativeapp.data.repo
  * Étendue du guide (#341) : jours à venir téléchargés, et jours passés gardés pour les chaînes avec replay. Plus de jours =
  * guide plus long à télécharger et base plus grosse, d'où le choix laissé à l'utilisateur ; [NORMAL] = comportement d'origine.
  *
- * L'adresse xmltv.php reste celle d'avant : avec `prev_days` / `next_days`, un vrai panneau ne rendait plus aucun programme
- * (essai du 27/12/2026). L'étendue ne règle que ce qui est GARDÉ du guide reçu.
+ * L'adresse xmltv.php reste celle d'avant : l'étendue règle seulement ce qui est GARDÉ du guide reçu, et ce que le guide
+ * complémentaire prolonge ([com.ultratv.tv.nativeapp.data.xmltv.ExtraFill]).
  */
 enum class GuideSpan(val key: String, val aheadDays: Int, val pastDays: Int) {
     NORMAL("normal", 1, EpgRetention.MAX_ARCHIVE_DAYS),
