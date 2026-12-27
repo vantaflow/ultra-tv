@@ -15,7 +15,7 @@ export function Toasts() {
 }
 
 /** Qualité + mentions techniques (« RAW », « HEVC »…) : ce qui différencie les versions d'une même chaîne, le nom affiché ne les portant plus. */
-export function QBadge({ q, flags }: { q: number; flags?: number }) {
+export function QBadge({ q, flags }: Readonly<{ q: number; flags?: number }>) {
   const extra = flagsLabel(flags);
   return (
     <>
