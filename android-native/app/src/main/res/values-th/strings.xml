@@ -1903,4 +1903,6 @@
     <string name="menu_items_hint">เลือกรายการที่จะแสดงในเมนูด้านข้าง หน้าแรกและการตั้งค่าจะแสดงเสมอ</string>
     <string name="live_cats_side">หมวดหมู่ทีวีสดแบบคอลัมน์</string>
     <string name="live_cats_side_hint">รายการแนวตั้งด้านซ้ายแทนป้ายด้านบน</string>
+    <string name="group_variants">รวมคุณภาพของช่องเดียวกัน</string>
+    <string name="group_variants_hint">หนึ่งบรรทัดต่อช่องในแต่ละหมวดหมู่ เลือกคุณภาพอื่นได้ในตัวเล่นหรือกดค้าง</string>
 </resources>

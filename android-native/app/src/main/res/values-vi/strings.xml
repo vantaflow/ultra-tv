@@ -1903,4 +1903,6 @@
     <string name="menu_items_hint">Chọn các mục hiển thị trong menu bên. Trang chủ và Cài đặt luôn hiển thị.</string>
     <string name="live_cats_side">Danh mục trực tiếp theo cột</string>
     <string name="live_cats_side_hint">Danh sách dọc bên trái thay cho các nhãn phía trên</string>
+    <string name="group_variants">Gộp các chất lượng của kênh</string>
+    <string name="group_variants_hint">Mỗi kênh một dòng trong từng danh mục. Chọn chất lượng khác trong trình phát hoặc bằng cách nhấn giữ.</string>
 </resources>

@@ -2176,4 +2176,6 @@
     <string name="menu_items_hint">اختر العناصر التي تظهر في القائمة الجانبية. تبقى الرئيسية والإعدادات ظاهرتين دائمًا.</string>
     <string name="live_cats_side">فئات البث المباشر في عمود</string>
     <string name="live_cats_side_hint">قائمة عمودية على الجانب بدلًا من الشارات في الأعلى</string>
+    <string name="group_variants">تجميع جودات القناة</string>
+    <string name="group_variants_hint">سطر واحد لكل قناة في كل فئة. اختر جودة أخرى من المشغّل أو بالضغط المطوّل.</string>
 </resources>

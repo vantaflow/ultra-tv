@@ -9,6 +9,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import androidx.paging.filter
 import com.ultratv.tv.nativeapp.data.db.CategoryEntity
 import com.ultratv.tv.nativeapp.data.prefs.FavoriteCategoriesStore
 import com.ultratv.tv.nativeapp.data.db.ChannelDao
@@ -199,13 +200,31 @@ class LiveViewModel @Inject constructor(
     /** Source « Tout » en cours (pagination par clé) : invalidée À LA MAIN, voir [allInvalidations]. */
     @Volatile private var allSource: com.ultratv.tv.nativeapp.data.repo.LiveAllPagingSource? = null
 
+    /**
+     * Lignes regroupées de la catégorie [cat] (réglage « Regrouper les qualités »). Favoris : jamais (l'utilisateur les a
+     * choisis un à un). « Tout » : jamais (jusqu'à 55 000 chaînes à comparer sur une box modeste).
+     */
+    private fun variantGroups(id: Long, cat: String): Flow<com.ultratv.tv.nativeapp.data.repo.VariantGroups> =
+        if (cat == CATEGORY_FAVORITES || cat == CATEGORY_ALL) flowOf(com.ultratv.tv.nativeapp.data.repo.VariantGroups.NONE)
+        else prefs.flow.map { it.groupVariants }.distinctUntilChanged().flatMapLatest { on ->
+            if (!on) flowOf(com.ultratv.tv.nativeapp.data.repo.VariantGroups.NONE)
+            else combine(channelDao.observeVariantRows(id, cat).atMostEvery(1_000).snapshotWhile(busy), lockedChannels) { rows, locked ->
+                com.ultratv.tv.nativeapp.data.repo.VariantGroups.build(rows) { "$id:$it" in locked }
+            }.flowOn(kotlinx.coroutines.Dispatchers.Default)
+        }.distinctUntilChanged()
+
+    /** Regroupement de la catégorie affichée (compteur, zapping, retour du plein écran). */
+    val groups: StateFlow<com.ultratv.tv.nativeapp.data.repo.VariantGroups> = combine(pid, selectedCategory) { id, cat -> id to cat }
+        .flatMapLatest { (id, cat) -> if (id == null) flowOf(com.ultratv.tv.nativeapp.data.repo.VariantGroups.NONE) else variantGroups(id, cat) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), com.ultratv.tv.nativeapp.data.repo.VariantGroups.NONE)
+
     /** Chaînes de la catégorie choisie, paginées (Paging 3 sur Room : seules les lignes visibles sont chargées). */
     val channels: Flow<PagingData<ChannelEntity>> = combine(pid, selectedCategory.debounce(120), hiddenStore.hidden, _langView, profiles.currentId, ranked, customScopes, channelOrder.sortSettings) { a -> a.toList() }   // liste : égalité par contenu (un Array se compare par référence)
         .distinctUntilChanged()
         .flatMapLatest { arr ->
             @Suppress("UNCHECKED_CAST") val id = arr[0] as Long?; val cat = arr[1] as String; val hidden = arr[2] as Set<String>; val lv = arr[3] as com.ultratv.tv.nativeapp.data.repo.LangView; val custom = arr[6] as Set<String>; val ss = arr[7] as com.ultratv.tv.nativeapp.data.repo.ChannelOrderRepository.SortSettings; val profileId = profiles.currentIdNow
             if (id == null) flowOf(PagingData.empty())
-            else Pager(com.ultratv.tv.nativeapp.data.repo.PagingMemory.config(40, 24, 60)) {
+            else variantGroups(id, cat).flatMapLatest { g -> Pager(com.ultratv.tv.nativeapp.data.repo.PagingMemory.config(40, 24, 60)) {
                 when {
                     cat == CATEGORY_FAVORITES -> if (com.ultratv.tv.nativeapp.data.repo.ChannelOrder.FAVORITES_SCOPE in custom) channelDao.pagedFavoritesOrdered(id, lv.useLang, lv.langs, profiles.currentIdNow)
                         else if (ss.active) channelDao.pagedFavoritesSorted(id, lv.useLang, lv.langs, profileId, ss.sort.sql, ss.srcNum)
@@ -220,7 +239,7 @@ class LiveViewModel @Inject constructor(
                         else if (ss.active) channelDao.pagedForCategorySorted(id, cat, lv.useLang, lv.langs, profileId, ss.sort.sql, ss.srcNum)
                         else channelDao.pagedForCategory(id, cat, lv.useLang, lv.langs)
                 }
-            }.flow
+            }.flow.map { page -> if (g.repOf.isEmpty()) page else page.filter { it.id !in g.repOf } } }
         }
         .cachedIn(viewModelScope)
 
@@ -377,7 +396,8 @@ class LiveViewModel @Inject constructor(
                         channelOrder.categoryWindow(channel.providerId, cat, channel, 401)
                     }
                 }
-                zapQueue.set(_langView.value.filter(window) { it.lang }.map { if (it.id == channel0.id) channel else it }.ifEmpty { listOf(channel) }, channel)
+                val hiddenRows = groups.value.repOf   // qualités regroupées : une seule étape de zapping par chaîne
+                zapQueue.set(_langView.value.filter(window.filter { it.id == channel0.id || it.id !in hiddenRows }) { it.lang }.map { if (it.id == channel0.id) channel else it }.ifEmpty { listOf(channel) }, channel)
                 val url = channel.streamUrl
                 playback.set(PlaybackContext.Item(channel.providerId, "LIVE", channel.remoteId, channel.title, channel.logo, url))
                 onReady(url, channel.title)

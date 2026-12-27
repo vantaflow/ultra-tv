@@ -1892,4 +1892,6 @@
     <string name="menu_items_hint">Valitse sivuvalikossa näkyvät kohteet. Koti ja Asetukset näkyvät aina.</string>
     <string name="live_cats_side">Suoran TV:n luokat sarakkeessa</string>
     <string name="live_cats_side_hint">Pystyluettelo vasemmalla yläreunan tunnisteiden sijaan</string>
+    <string name="group_variants">Ryhmittele kanavan laadut</string>
+    <string name="group_variants_hint">Yksi rivi kanavaa kohden kussakin luokassa. Valitse muu laatu soittimessa tai pitkällä painalluksella.</string>
 </resources>

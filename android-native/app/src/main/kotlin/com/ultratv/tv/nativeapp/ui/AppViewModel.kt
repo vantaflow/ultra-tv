@@ -57,6 +57,7 @@ class AppViewModel @Inject constructor(
     fun setBottomTabs(routes: List<String>) = viewModelScope.launch { store.setBottomTabs(routes) }
     fun setHiddenMenu(routes: Set<String>) = viewModelScope.launch { store.setHiddenMenu(routes) }
     fun setLiveCatsSide(on: Boolean) = viewModelScope.launch { store.setLiveCatsSide(on) }
+    fun setGroupVariants(on: Boolean) = viewModelScope.launch { store.setGroupVariants(on) }
     fun setTelemetry(on: Boolean) = viewModelScope.launch { store.setTelemetry(on) }
     fun setBufferSeconds(v: Int) = viewModelScope.launch { store.setBufferSeconds(v) }
     fun setAutoFrameRate(v: Boolean) = viewModelScope.launch { store.setAutoFrameRate(v) }

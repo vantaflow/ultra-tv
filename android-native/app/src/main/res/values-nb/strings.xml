@@ -1922,4 +1922,6 @@
     <string name="menu_items_hint">Velg hvilke elementer som vises i sidemenyen. Hjem og Innstillinger vises alltid.</string>
     <string name="live_cats_side">Direkte-kategorier i en kolonne</string>
     <string name="live_cats_side_hint">Loddrett liste til venstre i stedet for merkene øverst</string>
+    <string name="group_variants">Grupper kanalens kvaliteter</string>
+    <string name="group_variants_hint">Én linje per kanal i hver kategori. Velg en annen kvalitet i avspilleren eller med et langt trykk.</string>
 </resources>

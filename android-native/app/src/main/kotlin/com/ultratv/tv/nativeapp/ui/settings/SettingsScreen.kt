@@ -138,6 +138,8 @@ import com.ultratv.tv.nativeapp.i18n.setAgo
 import com.ultratv.tv.nativeapp.i18n.setDescAbout
 import com.ultratv.tv.nativeapp.i18n.shortcutsTitle
 import com.ultratv.tv.nativeapp.i18n.menuItemsTitle
+import com.ultratv.tv.nativeapp.i18n.groupVariants
+import com.ultratv.tv.nativeapp.i18n.groupVariantsHint
 import com.ultratv.tv.nativeapp.i18n.liveCatsSide
 import com.ultratv.tv.nativeapp.i18n.liveCatsSideHint
 import com.ultratv.tv.nativeapp.i18n.setDescDisplay
@@ -898,6 +900,7 @@ private fun DisplayPane(vm: SettingsViewModel, panes: SettingsPanesViewModel, ap
         SwitchPrefRow(D.channelNumbers, p.showChannelNumbers) { app.setShowChannelNumbers(it) }
         PrefRow(D.channelNumberingLabel, D.channelNumberingName(com.ultratv.tv.nativeapp.data.repo.ChannelNumberMode.parse(p.channelNumbering))) { choice = "chnum" }
         PrefRow(D.channelSortLabel, D.channelSortName(com.ultratv.tv.nativeapp.data.repo.ChannelSort.parse(p.channelSort))) { choice = "chsort" }
+        SwitchPrefRow(D.groupVariants, p.groupVariants, hint = D.groupVariantsHint) { app.setGroupVariants(it) }
         SwitchPrefRow(D.channelLogos, p.showChannelLogos) { app.setShowChannelLogos(it) }
         SwitchPrefRow(D.sportSectionLabel, p.sportSection, hint = D.sportSectionHint) { app.setSportSection(it) }
         // TV seulement : chaînes publiées sur l'écran d'accueil Android TV / Google TV.

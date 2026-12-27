@@ -1902,4 +1902,6 @@
     <string name="menu_items_hint">Wybierz pozycje widoczne w menu bocznym. Strona główna i Ustawienia są zawsze widoczne.</string>
     <string name="live_cats_side">Kategorie na żywo w kolumnie</string>
     <string name="live_cats_side_hint">Pionowa lista po lewej zamiast etykiet u góry</string>
+    <string name="group_variants">Grupuj jakości kanału</string>
+    <string name="group_variants_hint">Jeden wiersz na kanał w każdej kategorii. Inną jakość wybierzesz w odtwarzaczu lub długim naciśnięciem.</string>
 </resources>

@@ -9,6 +9,8 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 ### Ajouté
 - Réglages › Affichage › « Rubriques du menu latéral » (TV et tablette) : masquer les entrées dont on ne se sert pas. Accueil et Réglages restent toujours visibles (#347).
 - Tablette : « Catégories du Direct en colonne » affiche les catégories en liste verticale à gauche. Désactivé par défaut (#347).
+- Réglages › Affichage › « Regrouper les qualités d'une chaîne » : une seule ligne par chaîne dans chaque catégorie du Direct, avec la meilleure qualité. « Tout », les Favoris et le Guide ne sont pas regroupés. Désactivé par défaut (#347).
+- Lecteur, en direct : choisir une autre qualité de la chaîne sans quitter la lecture (panneau « Lecteur »), que le regroupement soit activé ou non (#347).
 
 ## [1.3.86] — 2026-12-05 (Android)
 

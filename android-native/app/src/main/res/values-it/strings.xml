@@ -31,4 +31,6 @@
     <string name="menu_items_hint">Scegli le voci mostrate nel menu laterale. Home e Impostazioni restano sempre visibili.</string>
     <string name="live_cats_side">Categorie TV in colonna</string>
     <string name="live_cats_side_hint">Elenco verticale a sinistra al posto delle etichette in alto</string>
+    <string name="group_variants">Raggruppa le qualità di un canale</string>
+    <string name="group_variants_hint">Una sola riga per canale in ogni categoria. Scegli un’altra qualità nel lettore o con una pressione prolungata.</string>
 </resources>

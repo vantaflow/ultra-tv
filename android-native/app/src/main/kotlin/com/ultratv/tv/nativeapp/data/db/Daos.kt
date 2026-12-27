@@ -478,6 +478,10 @@ interface ChannelDao {
     """)
     suspend fun orderedKeysForFavorites(pid: Long, profileId: Long): List<String>
 
+    /** Lignes d'une catégorie dans l'ordre naturel, réduites à ce qu'il faut pour regrouper les qualités. */
+    @Query("SELECT id, remoteId, title, lang, quality, flags, isSeparator FROM channel WHERE providerId = :pid AND categoryId = :cat AND junk = 0 AND ${Hid.T} ORDER BY num, id")
+    fun observeVariantRows(pid: Long, cat: String): Flow<List<ChannelVariantRow>>
+
     /** Autres qualités d'une même chaîne (même titre nettoyé et même langue), de la meilleure à la moins bonne. */
     @Query("SELECT * FROM channel WHERE providerId = :pid AND title = :title AND lang = :lang AND junk = 0 AND isSeparator = 0 AND ${Hid.T} ORDER BY quality DESC, num LIMIT 12")
     suspend fun variantsOf(pid: Long, title: String, lang: String): List<ChannelEntity>
@@ -1360,6 +1364,9 @@ interface EpgDao {
 }
 
 data class LangCount(val lang: String, val n: Int)
+
+/** Projection légère d'une chaîne pour regrouper les qualités d'une catégorie (VariantGroups). */
+data class ChannelVariantRow(val id: Long, val remoteId: String, val title: String, val lang: String, val quality: Int, val flags: Int, val isSeparator: Boolean)
 
 /** Projection légère d'un film / d'une série (rapprochement Trakt). `title` = titre déjà nettoyé. */
 data class CatalogLite(val id: Long, val title: String, val poster: String?, val year: Int?, val rating: Double?)

@@ -1930,4 +1930,6 @@
     <string name="menu_items_hint">Vyberte položky zobrazené v postranní nabídce. Domů a Nastavení zůstávají vždy.</string>
     <string name="live_cats_side">Kategorie živé TV ve sloupci</string>
     <string name="live_cats_side_hint">Svislý seznam vlevo místo štítků nahoře</string>
+    <string name="group_variants">Seskupit kvality kanálu</string>
+    <string name="group_variants_hint">Jeden řádek na kanál v každé kategorii. Jinou kvalitu zvolíte v přehrávači nebo dlouhým stiskem.</string>
 </resources>

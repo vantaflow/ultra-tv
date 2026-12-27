@@ -108,6 +108,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, vm: LiveViewModel =
     // Horloge UNIQUE (toutes les 30 s) : lue seulement au dessin des barres de progression.
     val clock = com.ultratv.tv.nativeapp.ui.common.rememberEpgClock()
     val favs by vm.favoriteIds.collectAsState()
+    val groups by vm.groups.collectAsState()
     val channels = vm.channels.collectAsLazyPagingItems()
     val langView by vm.langView.collectAsState()
     val langCounts by vm.langCounts.collectAsState()
@@ -287,7 +288,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, vm: LiveViewModel =
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 Text(
-                    "  ·  " + D.liveHeaderCount(current?.count ?: 0, current?.sections ?: 0),
+                    "  ·  " + D.liveHeaderCount(((current?.count ?: 0) - groups.repOf.size).coerceAtLeast(0), current?.sections ?: 0),
                     color = Ux.Text3, fontFamily = Manrope, fontWeight = FontWeight.SemiBold, fontSize = 22.spx, maxLines = 1, softWrap = false,
                 )
             }
@@ -296,7 +297,10 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, vm: LiveViewModel =
                 onPlay = { c -> if ("${c.providerId}:${c.remoteId}" in locked) pinPrompt = c else play(c) },
                 onActions = { actionsFor = it },
                 emptyText = if (selected == CATEGORY_FAVORITES) D.noFavorites else D.noChannels, categoryName = name, first = firstChannel,
-                returnToKey = refocusKey ?: if (holdAfterReturn) playingKey else null)
+                returnToKey = refocusKey ?: if (holdAfterReturn) playingKey?.let { k ->
+                    // Qualité regroupée choisie dans le lecteur : le focus revient sur la ligne de sa chaîne.
+                    groups.repKeyOf[k.substringAfter(':')]?.let { "${k.substringBefore(':')}:$it" } ?: k
+                } else null)
         }
 
         // ── Aperçu ──
@@ -360,7 +364,7 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, vm: LiveViewModel =
         var variants by remember(ch.id) { mutableStateOf<List<ChannelEntity>>(emptyList()) }
         var variantPicker by remember(ch.id) { mutableStateOf(false) }
         LaunchedEffect(ch.id) { variants = vm.variantsOf(ch) }
-        if (variantPicker) com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(D.otherQualities, variants.map { it.id }.zip(variantLabels(variants.map { it.quality to it.title })), ch.id, { id -> variants.firstOrNull { it.id == id }?.let { play(it, exact = true) }; variantPicker = false; actionsFor = null }, { variantPicker = false })
+        if (variantPicker) com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(D.otherQualities, variants.map { it.id }.zip(variantChoiceLabels(variants)), ch.id, { id -> variants.firstOrNull { it.id == id }?.let { if (channelKey(it) in locked) pinPrompt = it else play(it, exact = true) }; variantPicker = false; actionsFor = null }, { variantPicker = false })
         else ModalFocusScope(onBack = { actionsFor = null }, modifier = Modifier.background(Ux.Scrim)) {
             Column(Modifier.clip(RoundedCornerShape(28.design)).background(Ux.SurfaceDeep).padding(48.design), verticalArrangement = Arrangement.spacedBy(16.design)) {
                 Text(ch.title, color = Ux.Text, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.spx, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(560.design))
@@ -368,8 +372,9 @@ fun LiveScreen(onPlay: (url: String, title: String) -> Unit, vm: LiveViewModel =
                 PillButton(if (isLocked) D.unlockChannel else D.lockChannel, onClick = { vm.toggleLock(ch); actionsFor = null }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
                 if (variants.size > 1) PillButton(D.otherQualities, onClick = { variantPicker = true }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
                 // Ordre personnel du profil : pas dans « Tout » (liste mélangée de toutes les catégories) ni sous un filtre de langue
+                // ou avec des qualités regroupées
                 // (le rang d'un déplacement serait faussé par les chaînes masquées).
-                if (selected != CATEGORY_ALL && langView.useLang == 0) {
+                if (selected != CATEGORY_ALL && langView.useLang == 0 && groups.repOf.isEmpty()) {
                     PillButton(orderStrings.move, onClick = { vm.startMove(ch); actionsFor = null }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
                     if (selected in customScopes) PillButton(orderStrings.reset, onClick = { vm.resetOrder(); actionsFor = null }, bg = Ux.Surface2, modifier = Modifier.width(560.design))
                 }
@@ -805,8 +810,16 @@ internal fun durationText(D: DesignStrings, ms: Long): String {
 
 private fun qualityName(q: Int) = com.ultratv.tv.nativeapp.data.quality.MeasuredQuality.label(q) ?: "—"
 
-/** Libellés de « Autres qualités » (« HD · M6 », « — · M6 » si la qualité est inconnue) : peuvent se répéter, jamais une clé de liste brute. */
-internal fun variantLabels(v: List<Pair<Int, String>>): List<String> = v.map { (q, title) -> qualityName(q) + " · " + title }
+/** Choix de la qualité d'une chaîne : « FHD », « FHD · HEVC » ; deux flux identiques sont numérotés (« FHD #2 »). */
+internal fun variantChoiceLabels(v: List<ChannelEntity>): List<String> {
+    val seen = HashMap<String, Int>()
+    return v.map { c ->
+        val label = listOfNotNull(qualityName(c.quality), flagsLabel(c.flags)).joinToString(" · ")
+        val n = (seen[label] ?: 0) + 1
+        seen[label] = n
+        if (n > 1) "$label #$n" else label
+    }
+}
 
 
 // ───────────────────────── Tactile (téléphone / tablette) ─────────────────────────

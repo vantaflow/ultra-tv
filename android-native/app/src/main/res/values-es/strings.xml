@@ -2107,4 +2107,6 @@
     <string name="menu_items_hint">Elige qué entradas aparecen en el menú lateral. Inicio y Ajustes siempre se muestran.</string>
     <string name="live_cats_side">Categorías en vivo en columna</string>
     <string name="live_cats_side_hint">Lista vertical a la izquierda en lugar de las etiquetas de arriba</string>
+    <string name="group_variants">Agrupar las calidades de un canal</string>
+    <string name="group_variants_hint">Una sola línea por canal en cada categoría. Elige otra calidad en el reproductor o con una pulsación larga.</string>
 </resources>

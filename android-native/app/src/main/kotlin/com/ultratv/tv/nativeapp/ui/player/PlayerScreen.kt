@@ -553,6 +553,25 @@ class PlayerViewModel @Inject constructor(
         return guard.request(channel) { zapQueue.set(list, channel); setLive(channel, channel.streamUrl); channel.streamUrl }
     }
 
+    /** Toutes les qualités de la chaîne en cours (elle comprise) ; vide s'il n'y en a qu'une ou hors direct. */
+    suspend fun liveVariants(): List<com.ultratv.tv.nativeapp.data.db.ChannelEntity> {
+        val cur = currentLiveChannel() ?: return emptyList()
+        return channelDao.variantsOf(cur.providerId, cur.title, cur.lang).takeIf { it.size > 1 }.orEmpty()
+    }
+
+    private fun currentLiveChannel(): com.ultratv.tv.nativeapp.data.db.ChannelEntity? {
+        val c = playback.current.value?.takeIf { it.kind == "LIVE" } ?: return null
+        return zapQueue.state.value?.channels?.firstOrNull { it.remoteId == c.remoteId && it.providerId == c.providerId }
+    }
+
+    /** Change de qualité sans quitter le lecteur : la file de zapping reste la même, la nouvelle qualité y prend la place de l'ancienne. */
+    suspend fun switchVariant(channel: com.ultratv.tv.nativeapp.data.db.ChannelEntity): String? {
+        val cur = currentLiveChannel() ?: return null
+        val queue = zapQueue.state.value?.channels.orEmpty()
+        val list = if (queue.any { it.id == channel.id }) queue else queue.map { if (it.id == cur.id) channel else it }
+        return guard.request(channel) { zapQueue.set(list, channel); setLive(channel, channel.streamUrl); channel.streamUrl }
+    }
+
     /** Épisode suivant (saison suivante comprise) devenu l'élément courant ; null en fin de série ou hors épisode. */
     suspend fun nextEpisode(): PlaybackContext.Item? = stepEpisode(1)
 
@@ -1794,7 +1813,8 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit, onHome: (() -> 
             onSleep = { min -> sleepDeadline = if (min > 0) System.currentTimeMillis() + min * 60_000L else 0L },
             onSwitch = { c -> session.switchTo(c) }, onBuffer = { b -> session.setBufferPreset(b) },
             onExternal = { runCatching { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW).apply { setDataAndType(Uri.parse(currentUrl), "video/*"); flags = Intent.FLAG_ACTIVITY_NEW_TASK }, S.recordingsOpenWith)) } },
-            onClose = { panel = Panel.None }, onSubsChoice = { subVm.setAutoOn(it) })
+            onClose = { panel = Panel.None }, onSubsChoice = { subVm.setAutoOn(it) },
+            onVariant = { ch -> scope.launch { vm.switchVariant(ch)?.let { currentUrl = it }; panel = Panel.None } })
     }
 }
 
@@ -1946,6 +1966,7 @@ private fun PlayerSidePanel(
     aspect: AspectMode, speed: Float, isLive: Boolean, statsOpen: Boolean, sleepActive: Boolean, D: DesignStrings,
     onAspect: (AspectMode) -> Unit, onSpeed: (Float) -> Unit, onStats: () -> Unit, onSleep: (Int) -> Unit, onSwitch: (Combo) -> Unit, onBuffer: (BufferPreset) -> Unit,
     onExternal: () -> Unit, onClose: () -> Unit, onSubsChoice: (Boolean) -> Unit = {},
+    onVariant: (com.ultratv.tv.nativeapp.data.db.ChannelEntity) -> Unit = {},
 ) {
     var tab by remember { mutableStateOf(initial) }
     val e = session.engine
@@ -1999,6 +2020,13 @@ private fun PlayerSidePanel(
                         // La minuterie n'a rien à faire ici : elle a sa propre pilule « Veille » dans la barre du lecteur.
                     }
                     SideTab.PLAYER -> {
+                        // Direct : les autres qualités de la chaîne en cours (#347).
+                        val playing by vm.current.collectAsState()
+                        val variants by androidx.compose.runtime.produceState(emptyList<com.ultratv.tv.nativeapp.data.db.ChannelEntity>(), playing?.remoteId) { value = if (isLive) vm.liveVariants() else emptyList() }
+                        if (variants.size > 1) OptionGroup(D.otherQualities) {
+                            val names = remember(variants) { com.ultratv.tv.nativeapp.ui.live.variantChoiceLabels(variants) }
+                            variants.forEachIndexed { i, v -> val on = v.remoteId == playing?.remoteId; OptionRow(names[i], null, on) { if (!on) onVariant(v) } }
+                        }
                         val engineName = if (state.combo.engine == EngineKind.EXO) D.engineExo else D.engineVlc
                         OptionGroup(D.engine) {
                             OptionRow(D.auto, if (p.playerEngine == "auto") engineName else null, p.playerEngine == "auto") { vm.setEngine("auto") }

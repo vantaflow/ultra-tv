@@ -2129,4 +2129,6 @@
     <string name="menu_items_hint">Choose which entries appear in the side menu. Home and Settings always stay.</string>
     <string name="live_cats_side">Live categories in a column</string>
     <string name="live_cats_side_hint">Vertical list on the left instead of the tags at the top</string>
+    <string name="group_variants">Group channel qualities</string>
+    <string name="group_variants_hint">One line per channel in each category. Pick another quality in the player (Player) or with a long press.</string>
 </resources>
