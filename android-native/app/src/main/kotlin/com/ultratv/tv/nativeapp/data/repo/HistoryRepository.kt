@@ -7,6 +7,16 @@ import kotlinx.coroutines.flow.flatMapLatest
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Dernière minute : titre considéré comme terminé (même seuil que « Continuer à regarder » et la marque « vu »). */
+const val FINISHED_TAIL_MS = 60_000L
+
+/**
+ * Position où relancer un titre : terminé, il repart du début. Avant (#342), un épisode vu en entier reprenait à sa toute
+ * fin : la lecture se terminait aussitôt et passait à l'épisode suivant. Durée inconnue (0) : position gardée.
+ */
+fun resumeStartMs(positionMs: Long, durationMs: Long): Long =
+    if (durationMs > 0 && positionMs >= durationMs - FINISHED_TAIL_MS) 0L else positionMs.coerceAtLeast(0L)
+
 @Singleton
 class HistoryRepository @Inject constructor(
     private val dao: WatchHistoryDao,
@@ -57,8 +67,7 @@ class HistoryRepository @Inject constructor(
     suspend fun remove(providerId: Long, kind: String, remoteId: String) =
         dao.remove(profiles.currentIdNow, providerId, kind, remoteId)
 
-    /** Resume position in ms for VOD/episode. 0 (or near-end) → start from the
-     *  beginning. Caller decides the threshold for "near-end". */
+    /** Position de reprise d'un film ou d'un épisode (ms) ; 0 = depuis le début, y compris s'il est terminé ([resumeStartMs]). */
     suspend fun resumePositionMs(providerId: Long, kind: String, remoteId: String): Long =
-        dao.positionFor(profiles.currentIdNow, providerId, kind, remoteId) ?: 0L
+        dao.get(profiles.currentIdNow, providerId, kind, remoteId)?.let { resumeStartMs(it.positionMs, it.durationMs) } ?: 0L
 }

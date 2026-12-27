@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Ver
 
 Chaque version Android peut finir par une sous-section `### In English` : quelques puces courtes en anglais, reprises en tête des notes de la release GitHub (« English summary ») par `.github/release-notes.sh` ; le reste de la section y figure en français. Uniquement des puces sous ce titre, sans autre sous-titre.
 
+## [Non publié] (Android)
+
+### Ajouté
+- Fiche série : appui long sur un épisode commencé pour choisir « Reprendre », « Depuis le début » ou « Télécharger ». Sur un épisode pas commencé, l'appui long télécharge comme avant à la télécommande (#342).
+
+### Corrigé
+- Un épisode vu en entier ne pouvait plus être revu : il reprenait à sa toute fin et passait aussitôt au suivant. Un film ou un épisode terminé repart maintenant du début (#342).
+
 ## [1.3.86] — 2026-12-05 (Android)
 
 ### Amélioré
