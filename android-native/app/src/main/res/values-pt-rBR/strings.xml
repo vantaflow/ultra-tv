@@ -1945,6 +1945,6 @@
     <string name="group_variants_hint">Uma linha por canal em cada categoria. Escolha outra qualidade no player ou com um toque longo.</string>
     <string name="guide_span">Dias do guia</string>
     <string name="guide_span_hint">Mais dias demoram mais para baixar e ocupam mais espaço. “7 dias” também guarda até 15 dias passados para canais com replay.</string>
-    <string name="guide_span_normal">Normal (24 h)</string>
+    <string name="guide_span_normal">Normal (24 horas)</string>
     <string name="guide_span_days">%1$s dias</string>
 </resources>

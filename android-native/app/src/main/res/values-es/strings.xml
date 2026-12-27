@@ -2111,6 +2111,6 @@
     <string name="group_variants_hint">Una sola línea por canal en cada categoría. Elige otra calidad en el reproductor o con una pulsación larga.</string>
     <string name="guide_span">Días de la guía</string>
     <string name="guide_span_hint">Más días tardan más en descargarse y ocupan más espacio. «7 días» también guarda hasta 15 días pasados en los canales con repetición.</string>
-    <string name="guide_span_normal">Normal (24 h)</string>
+    <string name="guide_span_normal">Normal (24 horas)</string>
     <string name="guide_span_days">%1$s días</string>
 </resources>
