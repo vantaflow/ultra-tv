@@ -137,6 +137,7 @@ class SeriesDetailViewModel @Inject constructor(
     /** Même logique que MovieDetailViewModel.play. */
     fun playEpisode(
         seriesName: String, seriesRemoteId: String, providerId: Long, episode: EpisodeEntity,
+        fromStart: Boolean = false,
         onReady: (url: String, title: String) -> Unit,
     ) {
         val tag = com.ultratv.tv.nativeapp.i18n.LatinDigits.episodeTag(episode.season, episode.episode)
@@ -151,6 +152,8 @@ class SeriesDetailViewModel @Inject constructor(
             title = title, poster = episode.image ?: _series.value?.let { it.poster ?: it.backdrop }, streamUrl = episode.streamUrl,
             parentRemoteId = seriesRemoteId,
         ))
+        // « Depuis le début » : position imposée au lecteur, l'historique n'est pas effacé tant que la lecture n'a pas démarré.
+        playback.pendingStartMs = if (fromStart) 0L else null
         onReady(episode.streamUrl, title)
     }
 

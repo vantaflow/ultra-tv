@@ -1196,9 +1196,6 @@ interface WatchHistoryDao {
     @Query("SELECT * FROM watch_history WHERE profileId = :profileId AND providerId = :pid ORDER BY watchedAt DESC LIMIT :limit")
     fun observeRecent(profileId: Long, pid: Long, limit: Int = 30): Flow<List<WatchHistoryEntity>>
 
-    @Query("SELECT positionMs FROM watch_history WHERE profileId = :profileId AND providerId = :pid AND kind = :kind AND remoteId = :rid LIMIT 1")
-    suspend fun positionFor(profileId: Long, pid: Long, kind: String, rid: String): Long?
-
     @Query("SELECT * FROM watch_history WHERE profileId = :profileId AND providerId = :pid AND kind = :kind ORDER BY watchedAt DESC LIMIT :limit")
     fun observeRecentByKind(profileId: Long, pid: Long, kind: String, limit: Int = 30): Flow<List<WatchHistoryEntity>>
 

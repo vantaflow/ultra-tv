@@ -133,12 +133,13 @@ fun SeriesDetailTv(
     onBack: () -> Unit = {},
     onRetryEpisodes: () -> Unit = {},
     onSelectVersion: (String) -> Unit = {},
+    onLongPressEpisode: (EpisodeEntity) -> Unit,
 ) {
     val series = data.series
     SeriesDetailTvContent(
         data = data, onSeason = onSeason, onPlayTarget = onPlayTarget, onPlayEpisode = onPlayEpisode, onOpenPerson = onOpenPerson, onBack = onBack,
         onRetryEpisodes = onRetryEpisodes, onSelectVersion = onSelectVersion,
-        onLongPressEpisode = { ep -> val d = data.downloads[ep.remoteId]; if (d != null) dlVm.act(d, dlStrings) else dlVm.downloadEpisode(series, ep, dlStrings) },
+        onLongPressEpisode = onLongPressEpisode,
         downloadLabel = dlStrings.downloadSeason,
         onDownloadSeason = { dlVm.downloadSeason(series, data.episodes.filter { it.season == data.activeSeason }, dlStrings) },
         favorite = { FavoriteIconButton("SERIES", data.favoriteRemoteId ?: series.remoteId) },
