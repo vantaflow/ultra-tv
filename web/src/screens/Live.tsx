@@ -50,7 +50,7 @@ function ChanRow({ c, num, source, sel, playing, onPick, extra, extraCls = "", o
         <span className="nm ellipsis">{c.display}</span>
         <span className="sub ellipsis">{nn.now?.title ?? ""}</span>
       </span>
-      <span className="tags">{c.country && <span className="cbadge">{c.country}</span>}<QBadge q={c.q} /></span>
+      <span className="tags">{c.country && <span className="cbadge">{c.country}</span>}<QBadge q={c.q} flags={c.flags} /></span>
     </button>
   );
 }

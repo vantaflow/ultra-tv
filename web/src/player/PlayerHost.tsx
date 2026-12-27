@@ -7,7 +7,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { orderedList } from "@/db/channelOrder";
 import { FAVORITES_SCOPE } from "@/lib/channelOrder";
 import { channelsCol, favKey, nowNext, programsFor, toggleFavorite } from "@/db/queries";
-import { qualityLabel } from "@/lib/channelName";
+import { flagsLabel, qualityLabel } from "@/lib/channelName";
 import { ribbonSegments, type RibbonSeg } from "./ribbon";
 import { Img } from "@/ui/Img";
 import { VList, arrayRows, type VListHandle } from "@/ui/Virtual";
@@ -860,7 +860,7 @@ export function PlayerHost() {
     if (!tg || tg.kind !== "live" || tg.replay || !tg.channel) return;
     const c = tg.channel;
     usePlayer.setState((s) => ({
-      recents: pushRecent(s.recents, { streamId: tg.refId, num: c.num, name: tg.title, logo: c.logo, ord: c.ord, catExt: c.catExt, epg: c.epg, archive: c.archive, q: c.q, url: tg.url }),
+      recents: pushRecent(s.recents, { streamId: tg.refId, num: c.num, name: tg.title, logo: c.logo, ord: c.ord, catExt: c.catExt, epg: c.epg, archive: c.archive, q: c.q, flags: c.flags, url: tg.url }),
     }));
   }, [target?.refId, target?.kind, target?.replay]);
 
@@ -1266,7 +1266,7 @@ export function PlayerHost() {
     if (!tg) return;
     usePlayer.getState().open({
       ...tg, refId: c.streamId, title: c.name, subtitle: undefined, image: c.logo, url: c.url, replay: undefined,
-      channel: { ord: c.ord, catExt: c.catExt, num: c.num, epg: c.epg, archive: c.archive, q: c.q, logo: c.logo },
+      channel: { ord: c.ord, catExt: c.catExt, num: c.num, epg: c.epg, archive: c.archive, q: c.q, flags: c.flags, logo: c.logo },
     }, "full");
   }, []);
   const clearNum = useCallback(() => {
@@ -1284,7 +1284,7 @@ export function PlayerHost() {
     const view = viewOf(tg.sourceId);
     const row = await db.channels.where("[sourceId+ord]").between([tg.cid, -1], [tg.cid, Infinity], true, true).filter((c) => !c.sep && (!view.keep || view.keep(c)) && view.num(c) === n).first();
     if (!row || usePlayer.getState().target?.refId === row.streamId) { showBanner(); return; }
-    tune({ streamId: row.streamId, num: view.num(row), name: row.display, logo: row.logo, ord: row.ord, catExt: row.catExt, epg: row.epg, archive: !!row.archive, q: row.q, url: row.url });
+    tune({ streamId: row.streamId, num: view.num(row), name: row.display, logo: row.logo, ord: row.ord, catExt: row.catExt, epg: row.epg, archive: !!row.archive, q: row.q, flags: row.flags, url: row.url });
   }, [clearNum, showBanner, tune]);
   const uiRef = useRef(ui);
   uiRef.current = ui;
@@ -1585,6 +1585,7 @@ export function PlayerHost() {
               <div className="pills">
                 <span className="pill live"><i />{t("common.live")}</span>
                 {target.channel && target.channel.q > 0 && <span className="pill">{qualityLabel(target.channel.q)}</span>}
+                {flagsLabel(target.channel?.flags) && <span className="pill">{flagsLabel(target.channel?.flags)}</span>}
                 {HDR_RE.test(target.title) && <span className="pill">{(target.title.match(HDR_RE) ?? [""])[0]!.toUpperCase()}</span>}
                 {isFav && <span className="pill">{t("player.favPill")}</span>}
               </div>
@@ -1980,7 +1981,7 @@ function ChannelsPanel({ cid, cat, onZap }: { cid: number; cat: string | null; o
     if (!tg) return;
     usePlayer.getState().open({
       ...tg, refId: c.streamId, title: c.display, image: c.logo, url: c.url, replay: undefined,
-      channel: { ord: c.ord, catExt: c.catExt, num: view.num(c), epg: c.epg, archive: !!c.archive, q: c.q, logo: c.logo },
+      channel: { ord: c.ord, catExt: c.catExt, num: view.num(c), epg: c.epg, archive: !!c.archive, q: c.q, flags: c.flags, logo: c.logo },
     }, "full");
     onZap();
   }, [onZap, view]);

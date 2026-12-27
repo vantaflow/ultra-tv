@@ -9,6 +9,15 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 ### Ajouté
 - Réglages › Affichage › « Rubriques du menu latéral » (TV et tablette) : masquer les entrées dont on ne se sert pas. Accueil et Réglages restent toujours visibles (#347).
 - Tablette : « Catégories du Direct en colonne » affiche les catégories en liste verticale à gauche. Désactivé par défaut (#347).
+- Fiche série : appui long sur un épisode commencé pour choisir « Reprendre », « Depuis le début » ou « Télécharger ». Sur un épisode pas commencé, l'appui long télécharge comme avant à la télécommande (#342).
+
+### Corrigé
+- Un épisode vu en entier ne pouvait plus être revu : il reprenait à sa toute fin et passait aussitôt au suivant. Un film ou un épisode terminé repart maintenant du début (#342).
+
+## [Non publié] (bureau et web)
+
+### Corrigé
+- Les mentions RAW, HEVC, HDR, 50/60 FPS, LQ et BACKUP étaient retirées du nom des chaînes sans être affichées : les versions d'une même chaîne se confondaient. Elles sont affichées à côté de la qualité dans le Direct, les Favoris, la Recherche et le lecteur, comme sur Android (#343).
 
 ## [1.3.86] — 2026-12-05 (Android)
 

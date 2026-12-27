@@ -123,7 +123,7 @@ private fun SeriesDetailBody(
     val progress = remember(watched) { watched.associateBy { it.remoteId } }
     // Épisode à reprendre : le dernier regardé non terminé, sinon le suivant du dernier terminé, sinon le tout premier.
     val target: EpisodeEntity? = remember(eps, watched, traktSeen) { resumeTarget(eps, watched, traktSeen) }
-    val resuming = target != null && com.ultratv.tv.nativeapp.ui.detail.isResuming(progress[target.remoteId]?.positionMs)
+    val resuming = target != null && isStarted(progress[target.remoteId])
     var season by remember(series.id) { mutableStateOf<Int?>(null) }
     val activeSeason = com.ultratv.tv.nativeapp.ui.detail.activeSeasonOf(seasons, season, target?.season)
     val shown = remember(eps, activeSeason) { eps.filter { it.season == activeSeason } }
@@ -138,6 +138,19 @@ private fun SeriesDetailBody(
     val onPlayEpisode: (String, String) -> Unit = { u, t ->
         eps.firstOrNull { it.streamUrl == u }?.let { dlVm.warnBeforePlay(series.providerId, "EPISODE", it.remoteId, dlStrings) }
         playOnline(u, t)
+    }
+
+    // Appui long sur un épisode commencé (#342) : reprendre, depuis le début, ou télécharger.
+    var episodeMenu by remember(series.id) { mutableStateOf<EpisodeEntity?>(null) }
+    val toggleDownload: (EpisodeEntity) -> Unit = { ep -> downloads[ep.remoteId]?.let { dlVm.act(it, dlStrings) } ?: dlVm.downloadEpisode(series, ep, dlStrings) }
+    val episodeMenuDialog: @Composable () -> Unit = {
+        episodeMenu?.let { ep ->
+            EpisodeMenu(
+                ep, com.ultratv.tv.nativeapp.ui.downloads.downloadLabel(downloads[ep.remoteId], dlStrings), onDismiss = { episodeMenu = null },
+                onPlay = { fromStart -> vm.playEpisode(series.name, series.remoteId, series.providerId, ep, fromStart, onPlayEpisode) },
+                onDownload = { toggleDownload(ep) },
+            )
+        }
     }
 
     // Versions (copies) de la série : la rangée n'existe que s'il y en a au moins deux ; les saisons et épisodes suivent la version choisie.
@@ -162,7 +175,7 @@ private fun SeriesDetailBody(
             )
             if (target != null) com.ultratv.tv.nativeapp.ui.mobile.MobilePrimaryButton(
                 if (resuming) D.resumeEpisode(target.season, target.episode) else D.playEpisodeLabel(target.season, target.episode),
-                { vm.playEpisode(series.name, series.remoteId, series.providerId, target, onPlayEpisode) },
+                { vm.playEpisode(series.name, series.remoteId, series.providerId, target, onReady = onPlayEpisode) },
             )
             com.ultratv.tv.nativeapp.ui.mobile.MobileActionTile(Icons.Heart, if (isFav) M.inMyList else M.myList, { fav.toggle() }, Modifier.fillMaxWidth(), active = isFav, fill = isFav)
             if (trailerKey != null) com.ultratv.tv.nativeapp.ui.mobile.MobileActionTile(com.ultratv.tv.nativeapp.ui.mobile.MobileIcons.Trailer, D.trailerLabel, { trailerOpen = true }, Modifier.fillMaxWidth())
@@ -192,7 +205,7 @@ private fun SeriesDetailBody(
             val epKeys = com.ultratv.tv.nativeapp.ui.common.uniqueKeys(shown) { "${it.season}:${it.episode}:${it.remoteId}" }
             itemsIndexed(shown, key = { i, _ -> epKeys[i] }) { _, ep ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    EpisodeRow(ep, cleanEpisodeTitle(ep.title, series.name, series.title), series.backdrop ?: series.poster, progress[ep.remoteId], D, traktSeen = com.ultratv.tv.nativeapp.data.trakt.TraktLibrary.episodeKey(ep.season, ep.episode) in traktSeen, modifier = Modifier.weight(1f)) { vm.playEpisode(series.name, series.remoteId, series.providerId, ep, onPlayEpisode) }
+                    EpisodeRow(ep, cleanEpisodeTitle(ep.title, series.name, series.title), series.backdrop ?: series.poster, progress[ep.remoteId], D, traktSeen = com.ultratv.tv.nativeapp.data.trakt.TraktLibrary.episodeKey(ep.season, ep.episode) in traktSeen, modifier = Modifier.weight(1f), onLongClick = { if (isStarted(progress[ep.remoteId])) episodeMenu = ep }) { vm.playEpisode(series.name, series.remoteId, series.providerId, ep, onReady = onPlayEpisode) }
                     com.ultratv.tv.nativeapp.ui.downloads.EpisodeDownloadButton(series, ep, downloads[ep.remoteId], dlVm)
                 }
             }
@@ -224,6 +237,7 @@ private fun SeriesDetailBody(
             versionsUi, titleLine = tc.tidy(series.title), seriesNoun = true,
             onPick = { vm.selectVersion(it); versionsPanel = false }, onClose = { versionsPanel = false },
         )
+        episodeMenuDialog()
         return
     }
 
@@ -236,10 +250,39 @@ private fun SeriesDetailBody(
             versions = versionsUi, favoriteRemoteId = vm.openedRemoteId,
         ),
         onSeason = { season = it },
-        onPlayTarget = { target?.let { vm.playEpisode(series.name, series.remoteId, series.providerId, it, onPlayEpisode) } },
-        onPlayEpisode = { vm.playEpisode(series.name, series.remoteId, series.providerId, it, onPlayEpisode) },
+        onPlayTarget = { target?.let { vm.playEpisode(series.name, series.remoteId, series.providerId, it, onReady = onPlayEpisode) } },
+        onPlayEpisode = { vm.playEpisode(series.name, series.remoteId, series.providerId, it, onReady = onPlayEpisode) },
         onOpenPerson = onOpenPerson,
         dlVm = dlVm, dlStrings = dlStrings, onBack = onBack, onRetryEpisodes = vm::retryEpisodes, onSelectVersion = vm::selectVersion,
+        // Épisode commencé : menu ; sinon l'appui long télécharge directement, comme avant.
+        onLongPressEpisode = { ep -> if (isStarted(progress[ep.remoteId])) episodeMenu = ep else toggleDownload(ep) },
+    )
+    episodeMenuDialog()
+}
+
+/** Épisode commencé et pas terminé : il a une position où reprendre. */
+private fun isStarted(h: com.ultratv.tv.nativeapp.data.db.WatchHistoryEntity?): Boolean =
+    h != null && com.ultratv.tv.nativeapp.ui.detail.isResuming(com.ultratv.tv.nativeapp.data.repo.resumeStartMs(h.positionMs, h.durationMs))
+
+private enum class EpisodeAction { RESUME, FROM_START, DOWNLOAD }
+
+@Composable
+private fun EpisodeMenu(ep: EpisodeEntity, downloadLabel: String, onDismiss: () -> Unit, onPlay: (fromStart: Boolean) -> Unit, onDownload: () -> Unit) {
+    val D = LocalDs.current
+    val M = com.ultratv.tv.nativeapp.ui.mobile.LocalMobileStrings.current
+    com.ultratv.tv.nativeapp.ui.design.ChoiceDialog(
+        D.episodeWord(ep.episode),
+        listOf(EpisodeAction.RESUME to D.resumeEpisode(ep.season, ep.episode), EpisodeAction.FROM_START to M.fromStart, EpisodeAction.DOWNLOAD to downloadLabel),
+        EpisodeAction.RESUME,
+        onPick = { a ->
+            onDismiss()
+            when (a) {
+                EpisodeAction.RESUME -> onPlay(false)
+                EpisodeAction.FROM_START -> onPlay(true)
+                EpisodeAction.DOWNLOAD -> onDownload()
+            }
+        },
+        onDismiss = onDismiss,
     )
 }
 
@@ -285,7 +328,7 @@ fun BackLink(label: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun EpisodeRow(ep: EpisodeEntity, title: String, fallbackImage: String?, h: com.ultratv.tv.nativeapp.data.db.WatchHistoryEntity?, D: com.ultratv.tv.nativeapp.i18n.DesignStrings, modifier: Modifier = Modifier, traktSeen: Boolean = false, onClick: () -> Unit) {
+private fun EpisodeRow(ep: EpisodeEntity, title: String, fallbackImage: String?, h: com.ultratv.tv.nativeapp.data.db.WatchHistoryEntity?, D: com.ultratv.tv.nativeapp.i18n.DesignStrings, modifier: Modifier = Modifier, traktSeen: Boolean = false, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     val dur = h?.durationMs ?: 0L
     val pos = h?.positionMs ?: 0L
     val done = dur > 0 && pos >= dur - 60_000
@@ -298,7 +341,7 @@ private fun EpisodeRow(ep: EpisodeEntity, title: String, fallbackImage: String?,
         else -> null
     }
     val meta = listOfNotNull(length, state).joinToString(" · ")
-    FocusSurface(onClick = onClick, shape = RoundedCornerShape(20.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = modifier.fillMaxWidth().height(150.design)) { f ->
+    FocusSurface(onClick = onClick, onLongClick = onLongClick, shape = RoundedCornerShape(20.design), bg = Ux.SurfaceDeep, ringWidth = 5.design, focusedScale = 1f, modifier = modifier.fillMaxWidth().height(150.design)) { f ->
         Row(Modifier.fillMaxSize().padding(horizontal = 20.design), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.design)) {
             Box(Modifier.width(240.design).aspectRatio(16f / 9f)) {
                 ThumbImage(ep.image ?: fallbackImage, "", Modifier.fillMaxSize(), radius = 14)

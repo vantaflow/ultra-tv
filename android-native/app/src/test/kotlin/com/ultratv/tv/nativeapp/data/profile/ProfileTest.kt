@@ -53,8 +53,8 @@ class ProfileTest {
         val h = db.watchHistoryDao()
         h.upsert(WatchHistoryEntity(1, "MOVIE", "x", "T", null, "u", 100, 9000, 1, profileId = 1))
         h.upsert(WatchHistoryEntity(1, "MOVIE", "x", "T", null, "u", 777, 9000, 1, profileId = other))
-        assertEquals(100L, h.positionFor(1, 1, "MOVIE", "x"))
-        assertEquals(777L, h.positionFor(other, 1, "MOVIE", "x"))
+        assertEquals(100L, h.get(1, 1, "MOVIE", "x")?.positionMs)
+        assertEquals(777L, h.get(other, 1, "MOVIE", "x")?.positionMs)
     }
 
     @Test fun suppression_purgeLesDonneesDuProfil_etRefuseLeDernier() = run {

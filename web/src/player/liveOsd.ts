@@ -123,6 +123,7 @@ export interface RecentChannel {
   epg: string | null;
   archive: boolean;
   q: number;
+  flags?: number;
   url?: string;
 }
 
