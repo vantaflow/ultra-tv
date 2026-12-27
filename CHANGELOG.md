@@ -15,6 +15,7 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 - Réglages › Synchronisation › « Étendue du guide » : normale (24 h), 3 jours ou 7 jours à venir. « 7 jours » garde aussi jusqu'à 15 jours passés pour les chaînes avec replay (#341).
 
 ### Corrigé
+- Accueil vide pendant plusieurs dizaines de secondes sur une box modeste, surtout en rouvrant l'appli après plusieurs jours : l'ancien guide était effacé en une seule fois et bloquait la base. Il l'est maintenant par petits lots.
 - Ajout d'une source Xtream, M3U ou Stalker : une adresse saisie sans « http:// » est complétée au lieu d'être refusée, comme sur le bureau (#353).
 - Guide : l'onglet « après-demain » était proposé alors que l'appli n'en gardait jamais les programmes. Le guide ne propose plus que les jours téléchargés (#341).
 - Le guide complémentaire ne remplissait que les prochaines 24 h. Il couvre maintenant les mêmes jours que le guide de la source (#341).
@@ -24,6 +25,7 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 - Finished episodes and movies start over instead of jumping to the next one. Long-press a started episode to resume, start over or download.
 - TV guide: choose 24 h, 3 days or 7 days ahead (Settings › Sync).
 - New display options: hide side menu items, group a channel's qualities, Live categories in a column on tablets.
+- Home screen no longer stays empty for a long time on low-end boxes while the old TV guide is being cleaned up.
 - Switch channel quality inside the player. Server addresses are accepted without http://.
 
 ## [Non publié] (bureau et web)

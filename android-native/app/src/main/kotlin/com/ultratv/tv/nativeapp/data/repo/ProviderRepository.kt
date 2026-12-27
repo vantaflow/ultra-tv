@@ -1785,7 +1785,7 @@ class ProviderRepository @Inject constructor(
      */
     private suspend fun purgePastEpg() {
         val now = System.currentTimeMillis()
-        runCatching { epgDao.deletePast(now - EpgRetention.PAST_KEEP_MS, now, guideSpan().pastDays) }
+        runCatching { EpgPurge.run(epgDao, now, guideSpan().pastDays) }
     }
 
     /** Plan d'import du guide : fenêtre normale, élargie au passé pour les seules chaînes avec archive (#248). */
