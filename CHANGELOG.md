@@ -37,6 +37,7 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 ## [Non publié] (bureau et web)
 
 ### Corrigé
+- User-Agent et Referer d'une source ignorés pendant la lecture en direct (HLS et MPEG-TS) : le fournisseur recevait toujours celui de VLC, et ceux qui le refusent renvoyaient une erreur 403. Ils sont maintenant transmis, comme pour la synchro. Les portails Stalker en profitent aussi (#368).
 - Les mentions RAW, HEVC, HDR, 50/60 FPS, LQ et BACKUP étaient retirées du nom des chaînes sans être affichées : les versions d'une même chaîne se confondaient. Elles sont affichées à côté de la qualité dans le Direct, les Favoris, la Recherche et le lecteur, comme sur Android (#343).
 
 ## [1.3.86] — 2026-12-05 (Android)
