@@ -34,7 +34,7 @@ Chaque version Android peut finir par une sous-section `### In English` : quelqu
 - Home screen no longer stays empty for a long time on low-end boxes while the old TV guide is being cleaned up.
 - Switch channel quality inside the player. Server addresses are accepted without http://.
 
-## [Non publié] (bureau et web)
+## [Bureau 1.2.80] — 2026-12-28
 
 ### Corrigé
 - User-Agent et Referer d'une source ignorés pendant la lecture en direct (HLS et MPEG-TS) : le fournisseur recevait toujours celui de VLC, et ceux qui le refusent renvoyaient une erreur 403. Ils sont maintenant transmis, comme pour la synchro. Les portails Stalker en profitent aussi (#368).
