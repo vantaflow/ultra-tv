@@ -39,14 +39,25 @@ export interface Tracks {
  * provoquait une coupure (« mises en mémoire tampon » signalées sur Mac, alors qu'ExoPlayer sur TV Android garde une large réserve).
  * Désormais : saut seulement au-delà de 30 s de retard, en gardant 6 s de réserve.
  */
-export function mpegtsConfig(a: { live: boolean; continuous?: boolean }) {
+export function mpegtsConfig(a: { live: boolean; continuous?: boolean }, headers: Record<string, string> = {}) {
   return {
+    // Lus ici par mpegts.js, et non dans la description du média : posés là-bas, ils étaient ignorés (#368).
+    headers,
     enableWorker: true,
     liveBufferLatencyChasing: !a.continuous && a.live,
     liveBufferLatencyMaxLatency: 30,
     liveBufferLatencyMinRemain: 6,
     lazyLoadMaxDuration: 60,
   };
+}
+
+/**
+ * En-têtes de la source (User-Agent, Referer) ajoutés à une requête de hls.js. Ils passent par `context.headers`, que hls.js pose
+ * après avoir ouvert la requête. Avant (#368), `xhrSetup` les posait AVANT l'ouverture : le navigateur refusait, l'erreur était
+ * avalée, et le fournisseur recevait toujours le User-Agent de repli.
+ */
+export function addSourceHeaders(context: { headers?: Record<string, string> }, headers: Record<string, string>): void {
+  if (Object.keys(headers).length > 0) context.headers = { ...context.headers, ...headers };
 }
 
 export interface Stats { engine: string; width: number; height: number; bitrate: number; buffer: number; dropped: number; codec: string }
@@ -166,8 +177,9 @@ export class PlayerEngine {
     const BaseLoader = HlsCtor.DefaultConfig.loader;
     const wrap = (u: string) => (t.mode === "electron" && u.startsWith(t.base) ? u : wrapUrl(t, u));
     class ProxyLoader extends BaseLoader {
-      override load(context: { url: string }, config: unknown, callbacks: unknown) {
+      override load(context: { url: string; headers?: Record<string, string> }, config: unknown, callbacks: unknown) {
         context.url = wrap(context.url);
+        addSourceHeaders(context, headers);
         super.load(context as never, config as never, callbacks as never);
       }
     }
@@ -182,7 +194,6 @@ export class PlayerEngine {
       fragLoadingMaxRetry: 4,
       startPosition: a.startAt && a.startAt > 1 ? a.startAt : -1,
       loader: ProxyLoader as never,
-      xhrSetup: (xhr) => { for (const [k, val] of Object.entries(headers)) { try { xhr.setRequestHeader(k, val); } catch { /* interdit */ } } },
     });
     this.engineName = "hls.js";
     hls.on(HlsCtor.Events.MANIFEST_PARSED, () => { void this.video.play().catch(() => undefined); this.emitTracks(); });
@@ -215,10 +226,10 @@ export class PlayerEngine {
     if (my !== this.token) return;
     if (!mod.isSupported()) { this.fail("mpegts-unsupported"); return; }
     const player = mod.createPlayer(
-      { type: "mpegts", isLive: !!a.continuous || a.live, url: wrapUrl(t, a.url), headers } as never,
+      { type: "mpegts", isLive: !!a.continuous || a.live, url: wrapUrl(t, a.url) } as never,
       // Flux continu = conversion du bureau : jamais de rattrapage de latence (le convertisseur écrit plus vite
       // que le temps réel, le chasing sauterait des scènes). Le direct garde son comportement.
-      mpegtsConfig(a) as never,
+      mpegtsConfig(a, headers) as never,
     );
     this.engineName = "mpegts.js";
     player.on(mod.Events.ERROR, (_t: unknown, _d: unknown, info: unknown) => this.fail("mpegts", (info as { code?: number } | undefined)?.code));
