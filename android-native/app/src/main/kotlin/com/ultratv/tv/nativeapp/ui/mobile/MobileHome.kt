@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -458,7 +459,15 @@ fun MobileDetailFrame(backdrop: String?, poster: String?, title: String, onBack:
     Box(Modifier.fillMaxSize().background(Ux.Bg)) {
         if (twoPane) {
             Row(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(0.42f).fillMaxSize().background(Ux.Tone)) { com.ultratv.tv.nativeapp.ui.movies.DetailVisual(backdrop, poster, title) }
+                // Panneau étroit et haut : l'affiche entière sur fond flou. L'image de fond (16:9) y était agrandie jusqu'à ne
+                // montrer qu'un détail (#353) ; elle ne sert que si le titre n'a pas d'affiche.
+                Box(Modifier.weight(0.42f).fillMaxSize().background(Ux.Tone), contentAlignment = Alignment.Center) {
+                    if (poster.isNullOrBlank()) com.ultratv.tv.nativeapp.ui.movies.DetailVisual(backdrop, poster, title)
+                    else {
+                        com.ultratv.tv.nativeapp.ui.movies.BlurredFill(poster, Modifier.fillMaxSize())
+                        PosterImage(poster, title, Modifier.padding(horizontal = 32.dp, vertical = 72.dp).aspectRatio(2f / 3f).testTag("dt-poster"), radius = 28)
+                    }
+                }
                 Column(Modifier.weight(0.58f).fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 40.dp, vertical = 56.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { content() }
             }
         } else {
