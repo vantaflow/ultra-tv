@@ -136,4 +136,20 @@ class DetailTouchRegressionTest {
         val f = contentLeftFraction(800, 1280)
         assertTrue("un volet : le contenu part du bord gauche (à ${f * 100} %)", f < 0.1f)
     }
+
+    /** #353 : l'image de fond remplissait le panneau étroit de gauche, agrandie jusqu'à ne montrer qu'un détail. */
+    private fun afficheEntiere(w: Int, h: Int) {
+        rule.setDetail(tv = false, width = w, height = h) {
+            MobileDetailFrame("http://exemple.invalid/fond.jpg", "http://exemple.invalid/affiche.jpg", "Orbite basse", onBack = {}) { Text("Contenu", color = androidx.compose.ui.graphics.Color.White) }
+        }
+        val d = rule.density.density
+        val b = rule.onNodeWithTag("dt-poster", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertEquals("${w}x$h : proportions 2:3", 2f / 3f, b.width / b.height, 0.02f)
+        assertTrue("${w}x$h : dans le panneau de gauche", b.left >= 0f && b.right <= w * 0.42f * d)
+        assertTrue("${w}x$h : entière en hauteur", b.top >= 0f && b.bottom <= h * d)
+    }
+
+    @Test fun tactile_afficheEntiere_tablettePaysage() = afficheEntiere(1280, 800)
+    @Test fun tactile_afficheEntiere_tablettePortrait() = afficheEntiere(960, 1280)
+    @Test fun tactile_afficheEntiere_telephonePaysage() = afficheEntiere(844, 390)
 }
